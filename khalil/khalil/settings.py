@@ -76,8 +76,11 @@ WSGI_APPLICATION = 'khalil.wsgi.application'
 
 DATABASES = {
     'default': {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": "mydatabase",
+        "NAME":getenv('DATABASE_NAME'),
+        "ENGINE": "django.db.backends.postgresql",
+        "USER": getenv('DATABASE_USER'),
+        "PASSWORD": getenv('DATABASE_USER_PASSWORD'),
+        'HOST': getenv('DATABASE_HOST')
     }
 }
 
