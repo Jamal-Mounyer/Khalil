@@ -34,11 +34,6 @@ AUTH_USER_MODEL = 'users.User'
 # Application definition
 
 INSTALLED_APPS = [
-    'users.apps.UsersConfig',
-    'chat.apps.ChatConfig',
-    'courses.apps.CoursesConfig',
-    'notifications.apps.NotificationsConfig',
-    'reports.apps.ReportsConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -46,7 +41,11 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     #created
-    'accounts.apps.AccountsConfig'
+    'accounts.apps.AccountsConfig',
+    # 'chat.apps.ChatConfig',
+    # 'courses.apps.CoursesConfig',
+    # 'notifications.apps.NotificationsConfig',
+    # 'reports.apps.ReportsConfig',
 ]
 
 MIDDLEWARE = [

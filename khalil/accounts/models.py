@@ -9,7 +9,6 @@ class CustomUserManager(BaseUserManager):
         if not email:
             raise ValueError('You must provide an email address')
                 
-
         user = self.model(
             email = self.normalize_email(email),
             username = username,
@@ -22,21 +21,16 @@ class CustomUserManager(BaseUserManager):
             phone_number = phone_number,
             **other_fields 
         )
-        print(password)
         user.set_password(password)
         user.save(using = self._db)
-        print(user.password)
         return user
 
     def create_superuser(self, email, username, password, role, first_name, 
                     mid_name, last_name, gender, dob, phone_number, **other_fields):
         
 
-        other_fields.setdefault('is_staff', True)
-
-        if not email:
-            raise ValueError('You must provide an email address')
-                
+        other_fields.setdefault('is_staff', True)  
+        other_fields.setdefault('is_superuser', True)
 
         user = self.create_user(
             email = email,
@@ -71,14 +65,14 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     role = models.CharField(max_length=2, choices=roles)
     created_at = models.DateTimeField(auto_now_add=True)
     is_staff = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
     first_name = models.CharField(max_length=150)
     mid_name = models.CharField(max_length=150)
     last_name = models.CharField(max_length=150)
     gender = models.CharField(max_length=1, choices=genders)
     dob = models.DateField()
     phone_number = models.CharField(max_length=15)
-    status_message = models.CharField(max_length=200)
+    status_message = models.CharField(max_length=200, default="")
     # region = 
     #profile_image
 
