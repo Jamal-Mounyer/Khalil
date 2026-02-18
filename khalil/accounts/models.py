@@ -72,7 +72,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     gender = models.CharField(max_length=1, choices=genders)
     dob = models.DateField()
     phone_number = models.CharField(max_length=15)
-    status_message = models.CharField(max_length=200, default="")
+    status_message = models.CharField(max_length=200, blank=True)
     # region = 
     #profile_image
 

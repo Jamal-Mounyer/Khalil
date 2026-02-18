@@ -45,7 +45,7 @@ INSTALLED_APPS = [
     # 'chat.apps.ChatConfig',
     # 'courses.apps.CoursesConfig',
     # 'notifications.apps.NotificationsConfig',
-    # 'reports.apps.ReportsConfig',
+    'reports.apps.ReportsConfig',
 ]
 
 MIDDLEWARE = [
