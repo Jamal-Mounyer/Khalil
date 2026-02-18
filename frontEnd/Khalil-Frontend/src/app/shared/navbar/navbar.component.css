@@ -1,0 +1,178 @@
+:host {
+  /* Ultra-Premium Design System */
+  /* New Brand Colors */
+  --nav-bg: rgba(255, 255, 255, 0.85);
+  --nav-blur: 24px;
+  --nav-text: #013b27;
+  --nav-accent: #014d33;
+  --nav-accent-glow: rgba(1, 77, 51, 0.3);
+  --nav-border: rgba(1, 77, 51, 0.1);
+  --nav-height: 72px;
+  --nav-shadow:
+    0 10px 15px -3px rgba(1, 59, 39, 0.05),
+    0 4px 6px -2px rgba(1, 59, 39, 0.02);
+  --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+  display: block;
+  position: fixed;
+  top: 1.5rem;
+  /* Floating offset */
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 3rem);
+  max-width: 1100px;
+  z-index: 2000;
+}
+
+.navbar {
+  height: var(--nav-height);
+  background: var(--nav-bg);
+  backdrop-filter: blur(var(--nav-blur));
+  -webkit-backdrop-filter: blur(var(--nav-blur));
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--nav-border);
+  border-radius: 9999px;
+  /* Pill shape for the whole bar */
+  box-shadow: var(--nav-shadow);
+  transition: var(--transition);
+  padding: 0 0.5rem;
+  /* Inner spacing for brand and actions */
+}
+
+.navbar:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(1, 77, 51, 0.2);
+}
+
+.navbar-container {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1.25rem;
+}
+
+/* Brand Identity */
+.navbar-brand {
+  display: flex;
+  align-items: center;
+}
+
+.logo-link {
+  display: flex;
+  align-items: center;
+  transition: var(--transition);
+}
+
+.logo-link:hover {
+  transform: scale(1.05);
+}
+
+.navbar-logo {
+  height: 50px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Navigation Menu */
+.nav-menu {
+  display: flex;
+  list-style: none;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.03);
+  padding: 4px;
+  border-radius: 9999px;
+}
+
+.nav-item {
+  display: flex;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+}
+
+.nav-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  transition: var(--transition);
+  color: #64748b;
+}
+
+.nav-link:hover {
+  color: var(--nav-text);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* Active Pill State */
+.nav-link.active {
+  background: var(--bg-white, #ffffff);
+  color: var(--nav-accent);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Actions Area */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.7rem 1.75rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  transition: var(--transition);
+  cursor: pointer;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #016b47, #014d33);
+  color: white;
+  box-shadow: 0 4px 12px var(--nav-accent-glow);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px var(--nav-accent-glow);
+  filter: brightness(1.05);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Responsive Overrides */
+@media (max-width: 768px) {
+  :host {
+    top: 1rem;
+    width: calc(100% - 2rem);
+  }
+
+  .navbar-container {
+    padding: 0 1rem;
+  }
+
+  .nav-menu {
+    display: none;
+    /* Mobile menu implementation would go here */
+  }
+
+  .navbar-brand .logo-text {
+    font-size: 1.2rem;
+  }
+
+  .btn {
+    padding: 0.5rem 1.25rem;
+    font-size: 13px;
+  }
+}
