@@ -45,7 +45,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-
+    #created
+    'accounts.apps.AccountsConfig'
 ]
 
 MIDDLEWARE = [
@@ -130,3 +131,5 @@ STATIC_URL = 'static/'
 
 LOGIN_REDIRECT_URL = '/home'
 LOGOUT_REDIRECT_URL = '/login'
+
+AUTH_USER_MODEL = 'accounts.CustomUser'
