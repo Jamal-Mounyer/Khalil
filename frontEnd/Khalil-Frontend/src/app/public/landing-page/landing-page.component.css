@@ -168,6 +168,12 @@
   margin: 0 auto;
 }
 
+.feature-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
 .feature-card {
   background: var(--card-bg);
   backdrop-filter: blur(16px);

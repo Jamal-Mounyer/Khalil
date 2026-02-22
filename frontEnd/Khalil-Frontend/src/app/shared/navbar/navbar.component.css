@@ -1,6 +1,4 @@
 :host {
-  /* Ultra-Premium Design System */
-  /* New Brand Colors */
   --nav-bg: rgba(255, 255, 255, 0.85);
   --nav-blur: 24px;
   --nav-text: #013b27;
@@ -16,7 +14,6 @@
   display: block;
   position: fixed;
   top: 1.5rem;
-  /* Floating offset */
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 3rem);
@@ -33,11 +30,9 @@
   align-items: center;
   border: 1px solid var(--nav-border);
   border-radius: 9999px;
-  /* Pill shape for the whole bar */
   box-shadow: var(--nav-shadow);
   transition: var(--transition);
   padding: 0 0.5rem;
-  /* Inner spacing for brand and actions */
 }
 
 .navbar:hover {
@@ -53,7 +48,6 @@
   padding: 0 1.25rem;
 }
 
-/* Brand Identity */
 .navbar-brand {
   display: flex;
   align-items: center;
@@ -75,7 +69,6 @@
   object-fit: contain;
 }
 
-/* Navigation Menu */
 .nav-menu {
   display: flex;
   list-style: none;
@@ -109,14 +102,12 @@
   background: rgba(255, 255, 255, 0.5);
 }
 
-/* Active Pill State */
 .nav-link.active {
   background: var(--bg-white, #ffffff);
   color: var(--nav-accent);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
-/* Actions Area */
 .navbar-actions {
   display: flex;
   align-items: center;
@@ -151,7 +142,6 @@
   transform: translateY(0);
 }
 
-/* Responsive Overrides */
 @media (max-width: 768px) {
   :host {
     top: 1rem;
@@ -164,7 +154,6 @@
 
   .nav-menu {
     display: none;
-    /* Mobile menu implementation would go here */
   }
 
   .navbar-brand .logo-text {

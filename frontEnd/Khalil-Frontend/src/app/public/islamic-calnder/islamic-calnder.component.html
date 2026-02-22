@@ -1,0 +1,62 @@
+<div class="calendar-page">
+    <header class="hero-header">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <h1>Islamic <span class="accent">Calendar</span></h1>
+
+        <div class="month-navigation">
+            <button (click)="previousMonth()" class="nav-btn" aria-label="Previous Month">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <p class="current-month">{{ monthName }} {{ year }}</p>
+            <button (click)="nextMonth()" class="nav-btn" aria-label="Next Month">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="calendar-container">
+        <div class="calendar-table-wrapper">
+            <table class="calendar-table">
+                <thead>
+                    <tr>
+                        @for (day of weekdays; track day) {
+                        <th>{{ day }}</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (week of weeks; track $index) {
+                    <tr>
+                        @for (day of week; track $index) {
+                        <td [class.today]="day?.isToday" [class.holiday]="day?.holiday" [class.padding]="!day">
+                            @if (day) {
+                            <div class="day-content">
+                                <span class="gregorian-date">{{ day.gregorian }}</span>
+                                <span class="hijri-date">{{ day.hijri }}</span>
+
+                                @if (day.holiday) {
+                                <span class="holiday-name">{{ day.holiday }}</span>
+                                }
+
+                                @if (day.isToday) {
+                                <span class="today-badge">Today</span>
+                                }
+                            </div>
+                            }
+                        </td>
+                        }
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<app-footer></app-footer>

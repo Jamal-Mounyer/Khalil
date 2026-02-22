@@ -1,0 +1,251 @@
+:host {
+    --primary-gradient: linear-gradient(135deg, #014d33 0%, #013b27 100%);
+    --accent-color: #c19a4e;
+    --accent-hover: #b0893a;
+    --text-main: #012b1d;
+    --text-muted: #4b5563;
+    --bg-white: #ffffff;
+    --card-bg: rgba(255, 255, 255, 0.8);
+    --glass-border: rgba(1, 77, 51, 0.1);
+    --shadow-soft: 0 4px 6px -1px rgba(1, 59, 39, 0.1);
+    --shadow-hover: 0 20px 25px -5px rgba(1, 59, 39, 0.15);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    display: block;
+    min-height: 100vh;
+    background: #f9fafb;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.calendar-page {
+    position: relative;
+    padding-bottom: 4rem;
+}
+
+.hero-header {
+    position: relative;
+    background: var(--primary-gradient);
+    padding: 100px 2rem 140px;
+    text-align: center;
+    color: white;
+    overflow: hidden;
+}
+
+.hero-header h1 {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.025em;
+}
+
+.hero-header .accent {
+    background: linear-gradient(to right, #c19a4e, #f7e7c3);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-header p.current-month {
+    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+    color: white;
+    font-weight: 600;
+    margin: 0;
+}
+
+.month-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1rem;
+    position: relative;
+    z-index: 20;
+}
+
+.nav-btn {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.nav-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
+    border-color: var(--accent-color);
+}
+
+.nav-btn:active {
+    transform: scale(0.95);
+}
+
+.blob {
+    position: absolute;
+    filter: blur(80px);
+    border-radius: 50%;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.blob-1 {
+    width: 400px;
+    height: 400px;
+    background: rgba(193, 154, 78, 0.3);
+    top: -100px;
+    right: -100px;
+}
+
+.blob-2 {
+    width: 300px;
+    height: 300px;
+    background: rgba(1, 77, 51, 0.3);
+    bottom: -50px;
+    left: -50px;
+}
+
+.calendar-container {
+    max-width: 1200px;
+    margin: -80px auto 0;
+    padding: 0 1.5rem;
+    position: relative;
+    z-index: 10;
+}
+
+.calendar-table-wrapper {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 2rem;
+    box-shadow: var(--shadow-hover);
+    overflow-x: auto;
+}
+
+.calendar-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0.75rem;
+    table-layout: fixed;
+}
+
+.calendar-table th {
+    padding: 1rem 0;
+    color: white;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    letter-spacing: 0.1em;
+    text-align: center;
+}
+
+.calendar-table td {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    height: 100px;
+    transition: var(--transition);
+    vertical-align: middle;
+}
+
+.calendar-table td.padding {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.calendar-table td:not(.padding):hover {
+    background: white;
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-soft);
+    border-color: var(--accent-color);
+}
+
+.calendar-table td.today {
+    background: white;
+    border: 2px solid var(--accent-color);
+    box-shadow: 0 0 15px rgba(193, 154, 78, 0.2);
+}
+
+.calendar-table td.holiday {
+    border-bottom: 3px solid #ef4444;
+}
+
+.day-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+}
+
+.gregorian-date {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+}
+
+.hijri-date {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.holiday-name {
+    margin-top: 0.4rem;
+    font-size: 0.65rem;
+    color: #ef4444;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.today-badge {
+    display: inline-block;
+    background: var(--accent-color);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    margin-top: 0.4rem;
+    text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+    .hero-header {
+        padding: 80px 1.5rem 100px;
+    }
+
+    .calendar-container {
+        margin-top: -60px;
+    }
+
+    .calendar-table-wrapper {
+        padding: 1rem;
+        border-radius: 16px;
+    }
+
+    .calendar-table {
+        border-spacing: 0.4rem;
+    }
+
+    .calendar-table td {
+        height: 80px;
+    }
+
+    .gregorian-date {
+        font-size: 1.25rem;
+    }
+}
+
+app-footer {
+    margin-top: 5rem;
+}

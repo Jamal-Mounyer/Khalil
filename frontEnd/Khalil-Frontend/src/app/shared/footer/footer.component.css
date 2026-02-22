@@ -1,5 +1,4 @@
 :host {
-    /* Footer Design System - Green/Gold Brand */
     --footer-bg: #012b1d;
     --footer-text: #94a3b8;
     --footer-heading: #ffffff;
@@ -91,7 +90,6 @@
     -webkit-mask-position: center;
 }
 
-/* Placeholders for icons - using clip-paths or simple shapes */
 .fb-icon {
     clip-path: polygon(70% 0, 70% 30%, 100% 30%, 100% 45%, 70% 45%, 70% 100%, 50% 100%, 50% 45%, 35% 45%, 35% 30%, 50% 30%, 50% 0);
 }
@@ -185,21 +183,4 @@
 
 .copyright {
     font-size: 0.85rem;
-}
-
-@media (max-width: 992px) {
-    .brand-column {
-        grid-column: span 2;
-    }
-}
-
-@media (max-width: 768px) {
-    .footer-grid {
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 2.5rem;
-    }
-
-    .brand-column {
-        grid-column: auto;
-    }
 }
