@@ -4,30 +4,40 @@ from django.conf import settings
 # Create your models here.
 
 class Course(models.Model):
-    title = models.CharField(max_length=255)
+    title = models.CharField(max_length=255, unique=True)
     description = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     last_updated_at = models.DateTimeField(auto_now=True)
-    thumbnail_url = models.URLField(blank=True)
+    # thumbnail_url = models.URLField(blank=True)
 
     def __str__(self):
         return self.title
     
 
 class CourseElement(models.Model):
-    course = models.ForeignKey(Course, on_delete=models.CASCADE)
-    created_at = models.DateTimeField(auto_now_add=True)
-    title = models.CharField(max_length=255)
     ELEMENT_TYPE = (
         ('audio', 'Audio'),
         ('video', 'Video'),
+        ('quiz', 'quiz'),
         ('document', 'Document'),
     )
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    title = models.CharField(max_length=255)
     type = models.CharField(max_length=20, choices=ELEMENT_TYPE)
-    url = models.URLField(blank=True)
-    duration = models.IntegerField(null=True, blank=True)
-    position_index = models.IntegerField()
+    url = models.URLField(null=False, blank=False)
+    duration = models.DurationField(null=True, blank=True)
+    position_index = models.IntegerField(null=False, blank=False)
     brief_description = models.TextField(blank=True)
+
+    class Meta:
+        # to ensure a user course can't have the same element multiple times
+        unique_together = ('title', 'course') 
+
+
+    def __str__(self):
+        return self.title
 
 
 class CourseEnrollment(models.Model):
@@ -38,20 +48,29 @@ class CourseEnrollment(models.Model):
     enrolled_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ('user', 'course') # Ensure a user cannot enroll in the same course multiple times
+        # to ensure a user cannot enroll in the same course multiple times
+        unique_together = ('user', 'course') 
 
 
 class CourseElementProgress(models.Model):
+    status = (
+        ('not_started','not started'),
+        ('skipped', 'skipped'),
+        ('in_progress', 'in progress'),
+        ('finished', 'finished'),
+    )
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     course_element = models.ForeignKey(CourseElement, on_delete=models.CASCADE)
-    status = models.CharField(max_length=50, default='not_started')
+    status = models.CharField(max_length=50, default='not_started', choices=status)
     last_accessed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        unique_together = ('user', 'course_element') # Ensure a user cannot have multiple progress records for the same course element
+        # Ensure a user cannot have multiple progress records for the same course element
+        unique_together = ('user', 'course_element') 
 
 
-class CourseChatGroup(models.Model):
-    course = models.OneToOneField(Course, on_delete=models.CASCADE)
-    chat = models.ForeignKey('chat.Chat', on_delete=models.CASCADE)
+# class CourseChatGroup(models.Model):
+#     course = models.OneToOneField(Course, on_delete=models.CASCADE)
+#     chat = models.ForeignKey('chat.Chat', on_delete=models.CASCADE)
 
