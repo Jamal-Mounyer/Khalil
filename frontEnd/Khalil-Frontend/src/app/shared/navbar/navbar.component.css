@@ -48,6 +48,12 @@
   padding: 0 1.25rem;
 }
 
+.navbar-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
 .navbar-brand {
   display: flex;
   align-items: center;
@@ -82,19 +88,17 @@
 
 .nav-item {
   display: flex;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
+  font-family: 'Inter', sans-serif;
 }
 
 .nav-link {
-  color: var(--text-muted);
+  color: #64748b;
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;
   padding: 8px 16px;
   border-radius: 9999px;
   transition: var(--transition);
-  color: #64748b;
 }
 
 .nav-link:hover {
@@ -103,7 +107,7 @@
 }
 
 .nav-link.active {
-  background: var(--bg-white, #ffffff);
+  background: #ffffff;
   color: var(--nav-accent);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
@@ -111,6 +115,39 @@
 .navbar-actions {
   display: flex;
   align-items: center;
+  gap: 1rem;
+}
+
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 26px;
+  height: 18px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.menu-toggle span {
+  width: 100%;
+  height: 2.5px;
+  background: var(--nav-text);
+  border-radius: 10px;
+  transition: var(--transition);
+}
+
+.menu-toggle.active span:nth-child(1) {
+  transform: translateY(7.5px) rotate(45deg);
+}
+
+.menu-toggle.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle.active span:nth-child(3) {
+  transform: translateY(-7.5px) rotate(-45deg);
 }
 
 .btn {
@@ -122,8 +159,8 @@
   text-decoration: none;
   transition: var(--transition);
   cursor: pointer;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
+  font-family: 'Inter', sans-serif;
+  border: none;
 }
 
 .btn-primary {
@@ -142,6 +179,66 @@
   transform: translateY(0);
 }
 
+@media (max-width: 968px) {
+  .navbar-brand-group {
+    gap: 1rem;
+  }
+
+  .nav-menu {
+    display: none;
+    position: absolute;
+    top: calc(var(--nav-height) + 1rem);
+    left: 0;
+    right: 0;
+    background: var(--nav-bg);
+    backdrop-filter: blur(var(--nav-blur));
+    -webkit-backdrop-filter: blur(var(--nav-blur));
+    border: 1px solid var(--nav-border);
+    border-radius: 1.5rem;
+    flex-direction: column;
+    padding: 1.5rem;
+    gap: 0.75rem;
+    box-shadow: var(--nav-shadow);
+    animation: navSlideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .nav-menu.mobile-open {
+    display: flex;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  @keyframes navSlideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .nav-item {
+    width: 100%;
+  }
+
+  .nav-link {
+    width: 100%;
+    display: block;
+    text-align: center;
+    padding: 12px;
+    font-size: 16px;
+  }
+
+  .nav-link.active {
+    background: rgba(1, 107, 71, 0.05);
+  }
+}
+
 @media (max-width: 768px) {
   :host {
     top: 1rem;
@@ -152,16 +249,12 @@
     padding: 0 1rem;
   }
 
-  .nav-menu {
-    display: none;
-  }
-
-  .navbar-brand .logo-text {
-    font-size: 1.2rem;
+  .navbar-actions {
+    gap: 0.5rem;
   }
 
   .btn {
-    padding: 0.5rem 1.25rem;
+    padding: 0.5rem 1rem;
     font-size: 13px;
   }
 }

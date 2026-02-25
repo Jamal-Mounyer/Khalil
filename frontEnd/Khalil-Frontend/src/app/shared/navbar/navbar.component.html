@@ -1,21 +1,41 @@
 <nav class="navbar">
   <div class="navbar-container">
-    <div class="navbar-brand">
-      <a routerLink="/" class="logo-link">
-        <img src="/Khalil_logo.png" alt="Khalil Logo" class="navbar-logo">
-      </a>
-    </div>
-    <ul class="nav-menu">
-      <li class="nav-item"><a routerLink="/" class="nav-link" routerLinkActive="active"
-          [routerLinkActiveOptions]="{exact: true}">Home</a></li>
-      <li class="nav-item"><a routerLink="/learning" class="nav-link" routerLinkActive="active">Learning</a></li>
-      <li class="nav-item"><a routerLink="/calendar" class="nav-link" routerLinkActive="active">Calendar</a></li>
-      <li class="nav-item"><a routerLink="/chatbot" class="nav-link" routerLinkActive="active">AI Chat</a></li>
-      <li class="nav-item"><a routerLink="/Community" class="nav-link" routerLinkActive="active">Community Chat</a></li>
+    <div class="navbar-brand-group">
+      <button class="menu-toggle" (click)="toggleMenu()" [class.active]="isMenuOpen">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
 
+      <div class="navbar-brand">
+        <a routerLink="/" class="logo-link">
+          <img src="/Khalil_logo.png" alt="Khalil Logo" class="navbar-logo">
+        </a>
+      </div>
+    </div>
+
+    <ul class="nav-menu" [class.mobile-open]="isMenuOpen">
+      <li class="nav-item">
+        <a routerLink="/" class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"
+          (click)="closeMenu()">Home</a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/learning" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Learning</a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/calendar" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Calendar</a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/chatbot" class="nav-link" routerLinkActive="active" (click)="closeMenu()">AI Chat</a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/Community" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Community Chat</a>
+      </li>
     </ul>
+
     <div class="navbar-actions">
-      <a routerLink="/sign-in" class="btn btn-primary">Login</a>
+      <a routerLink="/signin" class="btn btn-primary" (click)="closeMenu()">Login</a>
+      <a routerLink="/signup" class="btn btn-primary" (click)="closeMenu()">Sign Up</a>
     </div>
   </div>
 </nav>

@@ -1,0 +1,128 @@
+<section class="auth-section">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <img src="Khalil_logo.png" alt="Khaleel Logo" class="auth-logo">
+                <h1>Create Account</h1>
+                <p>Join the Khaleel community today</p>
+            </div>
+
+            <form class="auth-form" [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+                <div class="name-grid">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <p class="field-error"
+                            *ngIf="signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched">
+                            Required</p>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="firstName" formControlName="firstName" placeholder="Mohannad">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="middleName">Middle Name</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="middleName" formControlName="middleName" placeholder="Ahmed">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <p class="field-error"
+                            *ngIf="signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched">Required
+                        </p>
+                        <div class="input-wrapper">
+                            <input type="text" id="lastName" formControlName="lastName" placeholder="Ba Mhraz">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <p class="field-error" *ngIf="signupForm.get('email')?.invalid && signupForm.get('email')?.touched">
+                        Invalid email format</p>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" formControlName="email" placeholder="email@example.com">
+                    </div>
+                </div>
+
+                <div class="grid-2-col">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <p class="field-error"
+                            *ngIf="signupForm.get('username')?.invalid && signupForm.get('username')?.touched">Min 3
+                            chars</p>
+                        <div class="input-wrapper">
+                            <i class="fas fa-at"></i>
+                            <input type="text" id="username" formControlName="username" placeholder="Mohannad23">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <p class="field-error"
+                            *ngIf="signupForm.get('phone')?.invalid && signupForm.get('phone')?.touched">Invalid phone
+                        </p>
+                        <div class="input-wrapper">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="phone" formControlName="phone" placeholder="+962 7912345678">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <p class="field-error"
+                        *ngIf="signupForm.get('gender')?.invalid && signupForm.get('gender')?.touched">Required</p>
+                    <div class="input-wrapper">
+                        <i class="fas fa-venus-mars"></i>
+                        <select id="gender" formControlName="gender" class="custom-select">
+                            <option value="" disabled selected>Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2-col">
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <p class="field-error"
+                            *ngIf="signupForm.get('password')?.invalid && signupForm.get('password')?.touched">
+                            Must have 8+ chars, capital, small, number, and &#64;
+                        </p>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="password" formControlName="password" placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm-password">Confirm Password</label>
+                        <p class="field-error"
+                            *ngIf="signupForm.hasError('mismatch') && signupForm.get('confirmPassword')?.touched">
+                            Passwords match required</p>
+                        <div class="input-wrapper">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="confirm-password" formControlName="confirmPassword"
+                                placeholder="••••••••">
+                        </div>
+                    </div>
+                </div>
+
+                <div *ngIf="successMessage" class="form-success">
+                    {{ successMessage }}
+                </div>
+                <div *ngIf="errorMessage" class="form-error-summary">
+                    {{ errorMessage }}
+                </div>
+
+                <button type="submit" class="btn btn-primary auth-submit" [disabled]="signupForm.invalid">Sign
+                    Up</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a routerLink="/signin">Sign In</a></p>
+            </div>
+        </div>
+    </div>
+</section>
