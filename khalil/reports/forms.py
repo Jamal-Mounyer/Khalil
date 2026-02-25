@@ -6,3 +6,4 @@ class ReportForm(forms.ModelForm):
     class Meta:
         model = Report
         fields = ['type', 'title', 'content']
+        
