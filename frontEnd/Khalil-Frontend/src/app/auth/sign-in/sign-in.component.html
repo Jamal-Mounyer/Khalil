@@ -1,1 +1,52 @@
-<p>sign-in works!</p>
+<section class="auth-section">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <img src="Khalil_logo.png" alt="Khaleel Logo" class="auth-logo">
+                <h1>Welcome Back</h1>
+                <p>Sign in to your Khalil account</p>
+            </div>
+
+            <form class="auth-form" [formGroup]="signinForm" (ngSubmit)="onSubmit()">
+                <div class="form-group">
+                    <label for="username">Username or Email</label>
+                    <p class="field-error"
+                        *ngIf="signinForm.get('username')?.invalid && signinForm.get('username')?.touched">
+                        Required</p>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="username" formControlName="username" placeholder="Username or Email">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <p class="field-error"
+                        *ngIf="signinForm.get('password')?.invalid && signinForm.get('password')?.touched">
+                        Required</p>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" formControlName="password" placeholder="••••••••">
+                    </div>
+                    <div class="forgot-password-wrapper">
+                        <a routerLink="/forgot-password" class="forgot-password-link">Forgot Password?</a>
+                    </div>
+                </div>
+
+                <div *ngIf="successMessage" class="form-success">
+                    {{ successMessage }}
+                </div>
+                <div *ngIf="errorMessage" class="form-error-summary">
+                    {{ errorMessage }}
+                </div>
+
+                <button type="submit" class="btn btn-primary auth-submit" [disabled]="signinForm.invalid">Sign
+                    In</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Don't have an account? <a routerLink="/signup">Sign Up</a></p>
+            </div>
+        </div>
+    </div>
+</section>

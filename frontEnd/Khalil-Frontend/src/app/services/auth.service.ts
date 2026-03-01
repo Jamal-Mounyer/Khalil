@@ -13,4 +13,8 @@ export class AuthService {
     signUp(userData: any): Observable<any> {
         return this.http.post(`${this.apiUrl}/sign-up`, userData);
     }
+
+    signIn(credentials: any): Observable<any> {
+        return this.http.post(`${this.apiUrl}/sign-in`, credentials);
+    }
 }

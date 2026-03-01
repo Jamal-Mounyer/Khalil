@@ -4,7 +4,7 @@
             <div class="auth-header">
                 <img src="Khalil_logo.png" alt="Khaleel Logo" class="auth-logo">
                 <h1>Create Account</h1>
-                <p>Join the Khaleel community today</p>
+                <p>Join the Khalil community today</p>
             </div>
 
             <form class="auth-form" [formGroup]="signupForm" (ngSubmit)="onSubmit()">
@@ -69,17 +69,29 @@
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="gender">Gender</label>
-                    <p class="field-error"
-                        *ngIf="signupForm.get('gender')?.invalid && signupForm.get('gender')?.touched">Required</p>
-                    <div class="input-wrapper">
-                        <i class="fas fa-venus-mars"></i>
-                        <select id="gender" formControlName="gender" class="custom-select">
-                            <option value="" disabled selected>Select Gender</option>
-                            <option value="male">Male</option>
-                            <option value="female">Female</option>
-                        </select>
+                <div class="grid-2-col">
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <p class="field-error"
+                            *ngIf="signupForm.get('gender')?.invalid && signupForm.get('gender')?.touched">Required</p>
+                        <div class="input-wrapper">
+                            <i class="fas fa-venus-mars"></i>
+                            <select id="gender" formControlName="gender" class="custom-select">
+                                <option value="" disabled selected>Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <p class="field-error" *ngIf="signupForm.get('dob')?.invalid && signupForm.get('dob')?.touched">
+                            Required</p>
+                        <div class="input-wrapper">
+                            <i class="fas fa-calendar-alt"></i>
+                            <input type="date" id="dob" formControlName="dob">
+                        </div>
                     </div>
                 </div>
 

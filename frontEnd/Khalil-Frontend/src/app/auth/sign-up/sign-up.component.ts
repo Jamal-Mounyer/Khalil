@@ -29,6 +29,7 @@ export class SignUpComponent {
       email: ['', [Validators.required, Validators.email]],
       phone: ['', [Validators.required, Validators.pattern('^[0-9+ ]*$')]],
       gender: ['', Validators.required],
+      dob: ['', Validators.required],
       password: ['', [
         Validators.required,
         Validators.minLength(8),
