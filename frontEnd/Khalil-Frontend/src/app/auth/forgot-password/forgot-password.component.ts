@@ -10,6 +10,7 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.css'
 })
+
 export class ForgotPasswordComponent {
   forgotForm: FormGroup;
   errorMessage: string = '';
