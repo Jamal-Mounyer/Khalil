@@ -17,4 +17,8 @@ export class AuthService {
     signIn(credentials: any): Observable<any> {
         return this.http.post(`${this.apiUrl}/sign-in`, credentials);
     }
+
+    forgotPassword(data: any): Observable<any> {
+        return this.http.post(`${this.apiUrl}/forgot-password`, data);
+    }
 }

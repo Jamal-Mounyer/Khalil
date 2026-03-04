@@ -10,9 +10,9 @@
             <form class="auth-form" [formGroup]="signinForm" (ngSubmit)="onSubmit()">
                 <div class="form-group">
                     <label for="username">Username or Email</label>
-                    <p class="field-error"
-                        *ngIf="signinForm.get('username')?.invalid && signinForm.get('username')?.touched">
-                        Required</p>
+                    @if (signinForm.get('username')?.invalid && signinForm.get('username')?.touched) {
+                    <p class="field-error">Required</p>
+                    }
                     <div class="input-wrapper">
                         <i class="fas fa-user"></i>
                         <input type="text" id="username" formControlName="username" placeholder="Username or Email">
@@ -21,9 +21,9 @@
 
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <p class="field-error"
-                        *ngIf="signinForm.get('password')?.invalid && signinForm.get('password')?.touched">
-                        Required</p>
+                    @if (signinForm.get('password')?.invalid && signinForm.get('password')?.touched) {
+                    <p class="field-error">Required</p>
+                    }
                     <div class="input-wrapper">
                         <i class="fas fa-lock"></i>
                         <input type="password" id="password" formControlName="password" placeholder="••••••••">
@@ -33,15 +33,20 @@
                     </div>
                 </div>
 
-                <div *ngIf="successMessage" class="form-success">
+                @if (successMessage) {
+                <div class="form-success">
                     {{ successMessage }}
                 </div>
-                <div *ngIf="errorMessage" class="form-error-summary">
+                }
+                @if (errorMessage) {
+                <div class="form-error-summary">
                     {{ errorMessage }}
                 </div>
+                }
 
-                <button type="submit" class="btn btn-primary auth-submit" [disabled]="signinForm.invalid">Sign
-                    In</button>
+                <button type="submit" class="btn btn-primary auth-submit" [disabled]="signinForm.invalid">
+                    Sign In
+                </button>
             </form>
 
             <div class="auth-footer">

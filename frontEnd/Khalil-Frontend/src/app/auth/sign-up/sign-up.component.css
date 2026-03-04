@@ -323,6 +323,7 @@
     font-weight: 600;
     margin-top: -0.25rem;
     margin-bottom: 0.25rem;
+    padding-left: 0.25rem;
     animation: fadeIn 0.3s ease;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }

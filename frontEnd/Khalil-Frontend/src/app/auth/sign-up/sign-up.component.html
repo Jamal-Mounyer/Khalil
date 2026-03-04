@@ -11,9 +11,9 @@
                 <div class="name-grid">
                     <div class="form-group">
                         <label for="firstName">First Name</label>
-                        <p class="field-error"
-                            *ngIf="signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched">
-                            Required</p>
+                        @if (signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched) {
+                        <p class="field-error">Required</p>
+                        }
                         <div class="input-wrapper">
                             <i class="fas fa-user"></i>
                             <input type="text" id="firstName" formControlName="firstName" placeholder="Mohannad">
@@ -27,9 +27,9 @@
                     </div>
                     <div class="form-group">
                         <label for="lastName">Last Name</label>
-                        <p class="field-error"
-                            *ngIf="signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched">Required
-                        </p>
+                        @if (signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched) {
+                        <p class="field-error">Required</p>
+                        }
                         <div class="input-wrapper">
                             <input type="text" id="lastName" formControlName="lastName" placeholder="Ba Mhraz">
                         </div>
@@ -38,8 +38,9 @@
 
                 <div class="form-group">
                     <label for="email">Email Address</label>
-                    <p class="field-error" *ngIf="signupForm.get('email')?.invalid && signupForm.get('email')?.touched">
-                        Invalid email format</p>
+                    @if (signupForm.get('email')?.invalid && signupForm.get('email')?.touched) {
+                    <p class="field-error">Invalid email format</p>
+                    }
                     <div class="input-wrapper">
                         <i class="fas fa-envelope"></i>
                         <input type="email" id="email" formControlName="email" placeholder="email@example.com">
@@ -49,9 +50,9 @@
                 <div class="grid-2-col">
                     <div class="form-group">
                         <label for="username">Username</label>
-                        <p class="field-error"
-                            *ngIf="signupForm.get('username')?.invalid && signupForm.get('username')?.touched">Min 3
-                            chars</p>
+                        @if (signupForm.get('username')?.invalid && signupForm.get('username')?.touched) {
+                        <p class="field-error">Min 3 chars</p>
+                        }
                         <div class="input-wrapper">
                             <i class="fas fa-at"></i>
                             <input type="text" id="username" formControlName="username" placeholder="Mohannad23">
@@ -59,9 +60,9 @@
                     </div>
                     <div class="form-group">
                         <label for="phone">Phone Number</label>
-                        <p class="field-error"
-                            *ngIf="signupForm.get('phone')?.invalid && signupForm.get('phone')?.touched">Invalid phone
-                        </p>
+                        @if (signupForm.get('phone')?.invalid && signupForm.get('phone')?.touched) {
+                        <p class="field-error">Invalid phone</p>
+                        }
                         <div class="input-wrapper">
                             <i class="fas fa-phone"></i>
                             <input type="tel" id="phone" formControlName="phone" placeholder="+962 7912345678">
@@ -72,8 +73,9 @@
                 <div class="grid-2-col">
                     <div class="form-group">
                         <label for="gender">Gender</label>
-                        <p class="field-error"
-                            *ngIf="signupForm.get('gender')?.invalid && signupForm.get('gender')?.touched">Required</p>
+                        @if (signupForm.get('gender')?.invalid && signupForm.get('gender')?.touched) {
+                        <p class="field-error">Required</p>
+                        }
                         <div class="input-wrapper">
                             <i class="fas fa-venus-mars"></i>
                             <select id="gender" formControlName="gender" class="custom-select">
@@ -86,8 +88,9 @@
 
                     <div class="form-group">
                         <label for="dob">Date of Birth</label>
-                        <p class="field-error" *ngIf="signupForm.get('dob')?.invalid && signupForm.get('dob')?.touched">
-                            Required</p>
+                        @if (signupForm.get('dob')?.invalid && signupForm.get('dob')?.touched) {
+                        <p class="field-error">Required</p>
+                        }
                         <div class="input-wrapper">
                             <i class="fas fa-calendar-alt"></i>
                             <input type="date" id="dob" formControlName="dob">
@@ -98,10 +101,10 @@
                 <div class="grid-2-col">
                     <div class="form-group">
                         <label for="password">Password</label>
-                        <p class="field-error"
-                            *ngIf="signupForm.get('password')?.invalid && signupForm.get('password')?.touched">
-                            Must have 8+ chars, capital, small, number, and &#64;
-                        </p>
+                        @if (signupForm.get('password')?.invalid && signupForm.get('password')?.touched) {
+                        <p class="field-error">Must have 8+ chars, capital and small letter, number, and special
+                            charecter</p>
+                        }
                         <div class="input-wrapper">
                             <i class="fas fa-lock"></i>
                             <input type="password" id="password" formControlName="password" placeholder="••••••••">
@@ -110,9 +113,9 @@
 
                     <div class="form-group">
                         <label for="confirm-password">Confirm Password</label>
-                        <p class="field-error"
-                            *ngIf="signupForm.hasError('mismatch') && signupForm.get('confirmPassword')?.touched">
-                            Passwords match required</p>
+                        @if (signupForm.hasError('mismatch') && signupForm.get('confirmPassword')?.touched) {
+                        <p class="field-error">Passwords match required</p>
+                        }
                         <div class="input-wrapper">
                             <i class="fas fa-lock"></i>
                             <input type="password" id="confirm-password" formControlName="confirmPassword"
@@ -121,15 +124,20 @@
                     </div>
                 </div>
 
-                <div *ngIf="successMessage" class="form-success">
+                @if (successMessage) {
+                <div class="form-success">
                     {{ successMessage }}
                 </div>
-                <div *ngIf="errorMessage" class="form-error-summary">
+                }
+                @if (errorMessage) {
+                <div class="form-error-summary">
                     {{ errorMessage }}
                 </div>
+                }
 
-                <button type="submit" class="btn btn-primary auth-submit" [disabled]="signupForm.invalid">Sign
-                    Up</button>
+                <button type="submit" class="btn btn-primary auth-submit" [disabled]="signupForm.invalid">
+                    Sign Up
+                </button>
             </form>
 
             <div class="auth-footer">
