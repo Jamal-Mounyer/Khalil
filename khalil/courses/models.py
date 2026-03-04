@@ -8,6 +8,7 @@ class Course(models.Model):
     description = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     last_updated_at = models.DateTimeField(auto_now=True)
+    slug = models.SlugField(max_length=250, unique=True, default='')
     # thumbnail_url = models.URLField(blank=True)
 
     def __str__(self):
