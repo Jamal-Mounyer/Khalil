@@ -53,9 +53,16 @@ export class SignUpComponent {
         },
         error: (error) => {
           console.error('Signup error:', error);
-          this.errorMessage = error.error?.errors ?
-            Object.values(error.error.errors).flat().join(', ') :
-            'An error occurred during sign up.';
+          if (error.error && typeof error.error === 'object') {
+            this.errorMessage = Object.entries(error.error)
+              .map(([field, errors]) => {
+                const fieldName = field.charAt(0).toUpperCase() + field.slice(1).replace('_', ' ');
+                return `${fieldName}: ${Array.isArray(errors) ? errors.join(', ') : errors}`;
+              })
+              .join(' | ');
+          } else {
+            this.errorMessage = 'An error occurred during sign up.';
+          }
         }
       });
     }
