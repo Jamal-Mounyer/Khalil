@@ -1,5 +1,11 @@
 from rest_framework import serializers
 from .models import CustomUser
+from rest_framework_simplejwt.serializers import TokenObtainSerializer
+from rest_framework_simplejwt.settings import api_settings
+from django.contrib.auth.models import update_last_login
+from django.contrib.auth import get_user_model, authenticate
+from rest_framework_simplejwt.tokens import RefreshToken
+from typing import Any
 
 class RegisterNormalUserSerializer(serializers.ModelSerializer):
     
@@ -20,3 +26,39 @@ class RegisterNormalUserSerializer(serializers.ModelSerializer):
         instance.save()
 
         return instance 
+    
+
+class CustomTokenObtainPairSerializer(TokenObtainSerializer):
+    token_class = RefreshToken
+    username_field = get_user_model().USERNAME_FIELD
+
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, str]:
+        authenticate_kwargs = {
+            self.username_field: attrs[self.username_field],
+            "password": attrs["password"],
+        }
+        try:
+            authenticate_kwargs["request"] = super().context["request"]
+        except KeyError:
+            pass
+
+        user = authenticate(**authenticate_kwargs)
+        
+        
+        if user is None:        
+            UserModel = get_user_model()
+            user_name = UserModel.objects.get(email = attrs[self.username_field]).username
+            attrs[self.username_field] = user_name
+
+        data = super().validate(attrs)
+
+        refresh = self.get_token(self.user)
+
+        data["refresh"] = str(refresh)
+        data["access"] = str(refresh.access_token)
+
+        if api_settings.UPDATE_LAST_LOGIN:
+            update_last_login(None, self.user)
+
+        return data
