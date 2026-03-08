@@ -20,7 +20,8 @@
           (click)="closeMenu()">Home</a>
       </li>
       <li class="nav-item">
-        <a routerLink="/learning" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Learning</a>
+        <a routerLink="/admin/manage-learning-content" class="nav-link" routerLinkActive="active"
+          (click)="closeMenu()">Learning</a>
       </li>
       <li class="nav-item">
         <a routerLink="/calendar" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Calendar</a>
@@ -34,8 +35,14 @@
     </ul>
 
     <div class="navbar-actions">
-      <a routerLink="/signin" class="btn btn-primary" (click)="closeMenu()">Log in</a>
-      <a routerLink="/signup" class="btn btn-primary" (click)="closeMenu()">Sign Up</a>
+      <ng-container *ngIf="isLoggedIn$ | async; else authButtons">
+        <a routerLink="/profile" class="btn btn-primary" (click)="closeMenu()">Profile</a>
+        <button class="btn btn-primary" (click)="onLogout()">Logout</button>
+      </ng-container>
+      <ng-template #authButtons>
+        <a routerLink="/signin" class="btn btn-primary" (click)="closeMenu()">Log in</a>
+        <a routerLink="/signup" class="btn btn-primary" (click)="closeMenu()">Sign Up</a>
+      </ng-template>
     </div>
   </div>
 </nav>

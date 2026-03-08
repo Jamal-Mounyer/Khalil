@@ -34,7 +34,7 @@ export class SignInComponent {
         next: (response) => {
           console.log('Signin success:', response);
           this.successMessage = 'Logged in successfully! Redirecting...';
-          setTimeout(() => this.router.navigate(['/calendar']), 500);
+          setTimeout(() => this.router.navigate(['/calendar']), 100);
         },
         error: (error) => {
           console.error('Signin error:', error);

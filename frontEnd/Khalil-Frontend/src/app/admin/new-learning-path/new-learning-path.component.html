@@ -1,0 +1,31 @@
+<div class="modal-overlay" *ngIf="show">
+    <div class="modal-card">
+        <h2>{{ isEditing ? 'Edit' : 'Add' }} Path</h2>
+        <div class="modal-form">
+            <div class="form-field">
+                <label>Title</label>
+                <input [(ngModel)]="form.title" placeholder="e.g. Arabic Foundation">
+            </div>
+            <div class="form-field">
+                <label>Type</label>
+                <select [(ngModel)]="form.type">
+                    <option value="video">Video (YouTube/MP4)</option>
+                    <option value="audio">Audio</option>
+                    <option value="link">Link/External</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label>Path URL (Optional)</label>
+                <input [(ngModel)]="form.url" placeholder="https://...">
+            </div>
+            <div class="form-field">
+                <label>Description</label>
+                <textarea [(ngModel)]="form.description" rows="3"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" (click)="onCancel()">Cancel</button>
+            <button class="btn btn-primary" (click)="onSave()">Save</button>
+        </div>
+    </div>
+</div>

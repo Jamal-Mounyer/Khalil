@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
 @Injectable({
@@ -8,8 +8,17 @@ import { tap } from 'rxjs/operators';
 })
 export class AuthService {
     private apiUrl = 'http://127.0.0.1:8000';
+    private loggedIn = new BehaviorSubject<boolean>(this.hasToken());
 
     constructor(private http: HttpClient) { }
+
+    private hasToken(): boolean {
+        return !!localStorage.getItem('access_token');
+    }
+
+    get isLoggedIn$(): Observable<boolean> {
+        return this.loggedIn.asObservable();
+    }
 
     signUp(userData: any): Observable<any> {
         const mappedData = {
@@ -32,7 +41,19 @@ export class AuthService {
                 if (response.access) {
                     localStorage.setItem('access_token', response.access);
                     localStorage.setItem('refresh_token', response.refresh);
+                    this.loggedIn.next(true);
                 }
+            })
+        );
+    }
+
+    logout(): Observable<any> {
+        const refreshToken = localStorage.getItem('refresh_token');
+        return this.http.post(`${this.apiUrl}/api/accounts/logout/`, { refresh: refreshToken }).pipe(
+            tap(() => {
+                localStorage.removeItem('access_token');
+                localStorage.removeItem('refresh_token');
+                this.loggedIn.next(false);
             })
         );
     }
