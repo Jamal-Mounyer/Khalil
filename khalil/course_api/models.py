@@ -37,7 +37,19 @@ class CourseElement(models.Model):
 
     class Meta:
         # to ensure a user course can't have the same element multiple times
-        unique_together = ('title', 'course') 
+        constraints = [
+            models.UniqueConstraint(
+                fields=['course', 'title'],
+                name='unique_course_title'
+            ),
+            models.UniqueConstraint(
+                fields=['course', 'position_index'],
+                name='unique_course_position-index'
+            ),
+        ]
+
+        ordering = ('position_index',)
+
 
 
     def __str__(self):
