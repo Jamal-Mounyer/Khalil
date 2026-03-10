@@ -23,5 +23,5 @@ urlpatterns = [
     # path('', include('django.contrib.auth.urls')),
     path('api/accounts/', include('accounts.urls', namespace='accounts')),
     path('api/report/', include('report_api.urls', namespace='report_api'), ),
-    path('api/courses/', include('courses.urls',)),
+    path('api/course/', include('course_api.urls', namespace='course_api')),
 ]

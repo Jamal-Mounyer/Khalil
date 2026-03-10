@@ -48,7 +48,7 @@ INSTALLED_APPS = [
     #created
     'accounts.apps.AccountsConfig',
     # 'chat.apps.ChatConfig',
-    'courses.apps.CoursesConfig',
+    'course_api.apps.CourseApiConfig',
     # 'notifications.apps.NotificationsConfig',
     'report_api.apps.ReportApiConfig',
 ]

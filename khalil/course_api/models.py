@@ -11,6 +11,9 @@ class Course(models.Model):
     slug = models.SlugField(max_length=250, unique=True, default='')
     # thumbnail_url = models.URLField(blank=True)
 
+    class Meta:
+        ordering = ('-created_at',)
+        
     def __str__(self):
         return self.title
     
