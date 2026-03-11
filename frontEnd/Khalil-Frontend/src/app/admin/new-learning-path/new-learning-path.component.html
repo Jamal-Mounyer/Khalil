@@ -7,20 +7,9 @@
                 <input [(ngModel)]="form.title" placeholder="e.g. Arabic Foundation">
             </div>
             <div class="form-field">
-                <label>Type</label>
-                <select [(ngModel)]="form.type">
-                    <option value="video">Video (YouTube/MP4)</option>
-                    <option value="audio">Audio</option>
-                    <option value="link">Link/External</option>
-                </select>
-            </div>
-            <div class="form-field">
-                <label>Path URL (Optional)</label>
-                <input [(ngModel)]="form.url" placeholder="https://...">
-            </div>
-            <div class="form-field">
                 <label>Description</label>
-                <textarea [(ngModel)]="form.description" rows="3"></textarea>
+                <textarea [(ngModel)]="form.description" rows="3"
+                    placeholder="Describe the learning path..."></textarea>
             </div>
         </div>
         <div class="modal-footer">

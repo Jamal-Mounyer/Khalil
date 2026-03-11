@@ -1,0 +1,40 @@
+<div class="courses-page">
+    <header class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">Your <span class="accent">Learning Journey</span></h1>
+            <p class="hero-subtitle">Structured paths to master Islamic knowledge and technology</p>
+        </div>
+        <div class="hero-decoration">
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div *ngIf="isLoading" class="loading-container">
+            <div class="loader"></div>
+            <p>Gathering your lessons...</p>
+        </div>
+
+        <div *ngIf="!isLoading && courses.length > 0" class="courses-grid">
+            <div *ngFor="let course of courses" class="course-card" (click)="viewDetails(course.id!)">
+                <div class="card-image">
+                    <img src="/Khalil_logo.png" alt="Course" class="course-icon">
+                </div>
+                <div class="card-content">
+                    <h3>{{ course.title }}</h3>
+                    <p>{{ course.description }}</p>
+                </div>
+                <div class="card-footer">
+                    <a class="btn-start" (click)="viewDetails(course.id!); $event.stopPropagation()">Start Learning</a>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="!isLoading && courses.length === 0" class="empty-state">
+            <p>No learning paths available yet. Check back soon!</p>
+        </div>
+    </div>
+
+    <app-footer></app-footer>
+</div>

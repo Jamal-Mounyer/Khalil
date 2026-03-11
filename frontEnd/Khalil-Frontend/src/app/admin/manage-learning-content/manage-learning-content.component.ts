@@ -16,12 +16,17 @@ export class ManageLearningContentComponent implements OnInit {
   courses: Course[] = [];
   selectedCourse: Course | null = null;
   elements: CourseElement[] = [];
-  isEditingCourse = false;
+  isLoading = false;
   showCourseModal = false;
-  courseForm: Course = { title: '', description: '' };
-
+  showElementModal = false;
+  isEditingCourse = false;
   isEditingElement = false;
-  elementForm: CourseElement = { course: 0, title: '', type: 'video', url: '', position_index: 0 };
+  currentCourseId?: number;
+  currentElementId?: number;
+  courseForm: Course = { title: '', description: '' };
+  elementForm: CourseElement = { course: 0, title: '', type: 'video', url: '', position_index: 0, brief_description: '', duration: '' };
+  elementErrors: any = {};
+  courseErrors: any = {};
 
   constructor(private learningService: LearningContentService) { }
 
@@ -29,19 +34,16 @@ export class ManageLearningContentComponent implements OnInit {
     this.loadCourses();
   }
 
-  loadCourses(): void {
-    const fakeCourses: Course[] = [
-      { id: 1, title: 'Introduction to Islam', description: 'Learn the basics of the Islamic religion, from the fundamentals to the practices.' },
-      { id: 2, title: 'Islamic History 101', description: 'Explore the rich history of Islamic civilization and its global impact.' },
-      { id: 3, title: 'Quran Recitation (Tajweed)', description: 'Master the rules of Tajweed for beautiful and correct recitation.' }
-    ];
-
+  loadCourses() {
+    this.isLoading = true;
     this.learningService.getCourses().subscribe({
       next: (data) => {
-        this.courses = data.length > 0 ? data : fakeCourses;
+        this.courses = data;
+        this.isLoading = false;
       },
-      error: () => {
-        this.courses = fakeCourses;
+      error: (err) => {
+        console.error('Error loading courses:', err);
+        this.isLoading = false;
       }
     });
   }
@@ -54,52 +56,70 @@ export class ManageLearningContentComponent implements OnInit {
   }
 
   loadElements(courseId: number): void {
-    const fakeElements: { [key: number]: CourseElement[] } = {
-      1: [
-        { id: 101, course: 1, title: 'The Islamic History', type: 'video', url: 'https://www.youtube.com/watch?v=alphabet', position_index: 0 },
-        { id: 102, course: 1, title: 'Basic Islamic Teachings', type: 'video', url: 'https://www.youtube.com/watch?v=greetings', position_index: 1 }
-      ],
-      2: [
-        { id: 201, course: 2, title: 'The Golden Age for Islam', type: 'video', url: 'https://www.youtube.com/watch?v=goldenage', position_index: 0 }
-      ],
-      3: [
-        { id: 301, course: 3, title: 'Rules of Nun Sakinah', type: 'video', url: 'https://www.youtube.com/watch?v=tajweed1', position_index: 0 }
-      ]
-    };
-
     this.learningService.getCourseElements(courseId).subscribe({
       next: (data) => {
-        this.elements = data.length > 0 ? data : (fakeElements[courseId] || []);
+        this.elements = data;
       },
-      error: () => {
-        this.elements = fakeElements[courseId] || [];
+      error: (err) => {
+        console.error('Error loading elements', err);
       }
     });
   }
 
   // Course Actions
-  openCourseForm(course?: Course): void {
-    if (course) {
-      this.courseForm = { ...course };
-      this.isEditingCourse = true;
-    } else {
-      this.courseForm = { title: '', description: '' };
-      this.isEditingCourse = false;
-    }
+  openNewCourseModal() {
+    this.isEditingCourse = false;
+    this.currentCourseId = undefined;
+    this.courseForm = { title: '', description: '' };
     this.showCourseModal = true;
   }
 
-  onCourseSave(course: Course): void {
-    if (this.isEditingCourse && course.id) {
-      this.learningService.updateCourse(course.id, course).subscribe(() => {
-        this.loadCourses();
-        this.showCourseModal = false;
-      });
+  openEditCourseModal(course: Course) {
+    this.isEditingCourse = true;
+    this.currentCourseId = course.id;
+    this.courseForm = { ...course };
+    this.showCourseModal = true;
+  }
+
+  closeCourseModal() {
+    this.showCourseModal = false;
+    this.isEditingCourse = false;
+    this.currentCourseId = undefined;
+    this.courseErrors = {};
+  }
+
+  saveCourse(courseData?: Course) {
+    const course = courseData || this.courseForm;
+    this.courseErrors = {};
+
+    if (course.title && course.description) {
+      if (this.isEditingCourse && this.currentCourseId) {
+        this.learningService.updateCourse(this.currentCourseId, course).subscribe({
+          next: () => {
+            this.loadCourses();
+            this.closeCourseModal();
+          },
+          error: (err) => {
+            console.error('Error updating course:', err);
+            if (err.error) this.courseErrors = err.error;
+          }
+        });
+      } else {
+        this.learningService.createCourse(course).subscribe({
+          next: () => {
+            this.loadCourses();
+            this.showCourseModal = false;
+            this.courseErrors = {};
+          },
+          error: (err) => {
+            console.error('Error saving course:', err);
+            if (err.error) this.courseErrors = err.error;
+          }
+        });
+      }
     } else {
-      this.learningService.createCourse(course).subscribe(() => {
-        this.loadCourses();
-        this.showCourseModal = false;
-      });
+      if (!course.title) this.courseErrors.title = ['Title is required'];
+      if (!course.description) this.courseErrors.description = ['Description is required'];
     }
   }
 
@@ -110,40 +130,99 @@ export class ManageLearningContentComponent implements OnInit {
   }
 
   // Element Actions
-  openElementForm(element?: CourseElement): void {
-    if (element) {
-      this.elementForm = { ...element };
-      this.isEditingElement = true;
-    } else if (this.selectedCourse?.id) {
-      this.elementForm = {
-        course: this.selectedCourse.id,
-        title: '',
-        type: 'video',
-        url: '',
-        position_index: this.elements.length
-      };
-      this.isEditingElement = false;
-    }
+  openAddElementModal(): void {
+    if (!this.selectedCourse) return;
+    this.isEditingElement = false;
+    this.currentElementId = undefined;
+
+    const maxIndex = this.elements.reduce((max, el) => Math.max(max, el.position_index), 0);
+
+    this.elementForm = {
+      course: this.selectedCourse.id!,
+      title: '',
+      type: 'video',
+      url: '',
+      position_index: maxIndex + 1,
+      brief_description: '',
+      duration: ''
+    };
+    this.showElementModal = true;
+  }
+
+  openEditElementModal(element: CourseElement) {
+    this.isEditingElement = true;
+    this.currentElementId = element.id;
+    this.elementForm = { ...element };
+    this.showElementModal = true;
+  }
+
+  closeElementModal() {
+    this.showElementModal = false;
+    this.isEditingElement = false;
+    this.currentElementId = undefined;
+    this.elementErrors = {};
+    this.elementForm = {
+      course: 0,
+      title: '',
+      type: 'video',
+      url: '',
+      position_index: 0,
+      brief_description: '',
+      duration: ''
+    };
   }
 
   saveElement(): void {
-    if (this.isEditingElement && this.elementForm.id) {
-      this.learningService.updateCourseElement(this.elementForm.id, this.elementForm).subscribe(() => {
-        if (this.selectedCourse?.id) this.loadElements(this.selectedCourse.id);
-        this.isEditingElement = false;
+    this.elementErrors = {};
+    const titleVal = this.elementForm.title?.trim();
+    const urlVal = this.elementForm.url?.trim();
+
+    if (titleVal && urlVal) {
+      let url = urlVal;
+      if (url && !url.startsWith('http')) {
+        url = 'https://' + url;
+      }
+      this.elementForm.url = url;
+
+      if (this.elementForm.duration) {
+        this.elementForm.duration = this.formatDuration(this.elementForm.duration);
+      }
+
+      this.learningService.saveCourseElement(this.elementForm, this.isEditingElement).subscribe({
+        next: (res: any) => {
+          if (this.selectedCourse?.id) this.loadElements(this.selectedCourse.id);
+          this.showElementModal = false;
+        },
+        error: (err: any) => {
+          console.error('Error saving element payload:', this.elementForm);
+          if (err.error) {
+            this.elementErrors = err.error;
+          }
+        }
       });
     } else {
-      this.learningService.createCourseElement(this.elementForm).subscribe(() => {
-        if (this.selectedCourse?.id) this.loadElements(this.selectedCourse.id);
-      });
+      if (!titleVal) this.elementErrors.title = ['Title is required'];
+      if (!urlVal) this.elementErrors.url = ['Source URL is required'];
     }
   }
 
   deleteElement(id: number): void {
-    if (confirm('Delete this element?')) {
+    if (confirm('Are you sure you want to delete this lesson?')) {
       this.learningService.deleteCourseElement(id).subscribe(() => {
         if (this.selectedCourse?.id) this.loadElements(this.selectedCourse.id);
       });
     }
+  }
+
+  private formatDuration(val: string): string {
+    const parts = val.split(':').map(p => p.trim());
+    if (parts.length === 1) {
+      return `00:${parts[0].padStart(2, '0')}:00`;
+    } else if (parts.length === 2) {
+      return `00:${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}`;
+    } else if (parts.length === 3) {
+      return `${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}:${parts[2].padStart(2, '0')}`;
+    }
+    return val;
   }
 }

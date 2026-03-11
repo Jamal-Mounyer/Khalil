@@ -1,0 +1,44 @@
+<div class="details-page">
+    <div class="container" *ngIf="!isLoading && course">
+        <header class="course-header">
+            <div class="header-content">
+                <h1>{{ course.title }}</h1>
+                <p class="description">{{ course.description }}</p>
+            </div>
+        </header>
+
+        <div class="content-grid">
+            <section class="syllabus-card">
+                <h2>
+                    <img src="/courses.svg" alt="Syllabus" class="syllabus-icon-img">
+                    Course lessons
+                </h2>
+
+                <div class="lesson-list">
+                    <div *ngFor="let el of elements" class="lesson-item" (click)="startLesson(el.id!)">
+                        <div class="lesson-icon">
+                            <img *ngIf="el.type === 'video'" src="/Khalil_logo.png" alt="Video">
+                            <img *ngIf="el.type === 'audio'" src="/Khalil_logo.png" alt="Audio">
+                        </div>
+                        <div class="lesson-info">
+                            <h4>{{ el.title }}</h4>
+                            <span class="lesson-type">{{ el.type }}</span>
+                        </div>
+                        <div class="btn-play">
+                            <span>▶</span>
+                        </div>
+                    </div>
+
+                    <div *ngIf="elements.length === 0" class="empty-state">
+                        <h4>No lessons have been added to this path yet.</h4>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="center-content" *ngIf="isLoading">
+        <div class="loader"></div>
+        <p>Loading course details...</p>
+    </div>
+</div>

@@ -3,22 +3,22 @@
         <h1>Manage Learning Content</h1>
         <p class="subtitle">Admin Dashboard for paths and lessons</p>
         <div class="header-actions">
-            <button class="btn btn-primary-white" (click)="openCourseForm()">+ Add New Path</button>
+            <button class="btn btn-primary-white" (click)="openNewCourseModal()">+ Add New Path</button>
         </div>
     </div>
 
     <div class="admin-container">
         <div class="dashboard-grid">
-            <app-learning-path [courses]="courses" [selectedCourse]="selectedCourse"
-                (courseSelected)="selectCourse($event)" (courseEdited)="openCourseForm($event)"
-                (courseDeleted)="deleteCourse($event)">
+            <app-learning-path [courses]="courses" [isLoading]="isLoading" [selectedCourse]="selectedCourse"
+                (courseSelected)="selectCourse($event)" (courseDeleted)="deleteCourse($event)"
+                (courseEdited)="openEditCourseModal($event)">
             </app-learning-path>
 
             <main class="main-content" *ngIf="selectedCourse">
                 <div class="admin-card elements-view">
                     <div class="content-header">
                         <h2>{{ selectedCourse.title }} <span class="accent-sub">Lessons</span></h2>
-                        <button class="btn btn-primary-small" (click)="openElementForm()">+ Add Lesson</button>
+                        <button class="btn btn-primary-small" (click)="openAddElementModal()">+ Add Lesson</button>
                     </div>
 
                     <div class="elements-list">
@@ -26,14 +26,20 @@
                             <div class="element-type-icon">
                                 <img *ngIf="el.type === 'video'" src="video.svg" alt="Video" class="icon-img">
                                 <img *ngIf="el.type === 'audio'" src="audio.svg" alt="Audio" class="icon-img">
+                                <img *ngIf="el.type === 'document'" src="document.svg" alt="Document" class="icon-img">
+                                <img *ngIf="el.type === 'quiz'" src="quiz.svg" alt="Quiz" class="icon-img">
                             </div>
                             <div class="element-details">
                                 <h4>{{ el.title }}</h4>
                                 <p class="url-text">{{ el.url }}</p>
                             </div>
-                            <div class="element-row-actions">
-                                <button class="icon-btn" (click)="openElementForm(el)">Edit</button>
-                                <button class="icon-btn delete" (click)="deleteElement(el.id!)">Remove</button>
+                            <div class="element-actions">
+                                <button class="btn-icon edit" (click)="openEditElementModal(el)" title="Edit Lesson">
+                                    <span class="edit-icon"></span>
+                                </button>
+                                <button class="btn-icon delete" (click)="deleteElement(el.id!)" title="Delete Lesson">
+                                    <span class="delete-icon"></span>
+                                </button>
                             </div>
                         </div>
 
@@ -50,36 +56,59 @@
                 </div>
             </div>
         </div>
+
         <!-- Modals -->
         <app-new-learning-path [show]="showCourseModal" [isEditing]="isEditingCourse" [course]="courseForm"
-            (save)="onCourseSave($event)" (cancel)="showCourseModal = false">
+            (save)="saveCourse($event)" (cancel)="closeCourseModal()">
         </app-new-learning-path>
 
-        <div class="modal-overlay" *ngIf="elementForm.title || isEditingElement">
+        <div class="modal-overlay" *ngIf="showElementModal">
             <div class="modal-card">
                 <h2>{{ isEditingElement ? 'Edit' : 'Add' }} Lesson</h2>
                 <div class="modal-form">
                     <div class="form-field">
                         <label>Lesson Title</label>
-                        <input [(ngModel)]="elementForm.title">
+                        <input [(ngModel)]="elementForm.title" [class.input-error]="elementErrors.title"
+                            placeholder="Enter lesson title">
+                        <p class="error-msg" *ngIf="elementErrors.title">{{ elementErrors.title[0] }}</p>
                     </div>
                     <div class="form-field">
                         <label>Type</label>
                         <select [(ngModel)]="elementForm.type">
-                            <option value="video">Video (YouTube/MP4)</option>
+                            <option value="video">Video</option>
                             <option value="audio">Audio</option>
+                            <option value="document">Document</option>
+                            <option value="quiz">Quiz</option>
                         </select>
                     </div>
                     <div class="form-field">
                         <label>Source URL</label>
-                        <input [(ngModel)]="elementForm.url">
+                        <input [(ngModel)]="elementForm.url" [class.input-error]="elementErrors.url"
+                            placeholder="Paste URL here">
+                        <p class="error-msg" *ngIf="elementErrors.url">{{ elementErrors.url[0] }}</p>
+                    </div>
+                    <div class="form-field">
+                        <label>Duration (Optional)</label>
+                        <input [(ngModel)]="elementForm.duration" [class.input-error]="elementErrors.duration"
+                            placeholder="e.g. 10:30">
+                        <p class="error-msg" *ngIf="elementErrors.duration">{{ elementErrors.duration[0] }}</p>
+                    </div>
+                    <div class="form-field">
+                        <label>Brief Description</label>
+                        <textarea [(ngModel)]="elementForm.brief_description"
+                            [class.input-error]="elementErrors.brief_description"
+                            placeholder="Optional short summary"></textarea>
+                        <p class="error-msg" *ngIf="elementErrors.brief_description">{{
+                            elementErrors.brief_description[0] }}</p>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-outline"
-                        (click)="elementForm = {course:0, title:'', type:'video', url:'', position_index:0}; isEditingElement=false">Cancel</button>
-                    <button class="btn btn-primary-white" (click)="saveElement()">Save</button>
+                    <button class="btn btn-outline" (click)="closeElementModal()">Cancel</button>
+                    <button class="btn btn-primary-white" (click)="saveElement()">
+                        {{ isEditingElement ? 'Update Lesson' : 'Create Lesson' }}
+                    </button>
                 </div>
             </div>
         </div>
     </div>
+</div>
