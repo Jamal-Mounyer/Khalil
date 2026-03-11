@@ -9,12 +9,12 @@
                 <div class="item-info">
                     <h3>{{ course.title }}</h3>
                 </div>
-                <div class="item-actions">
-                    <button class="icon-btn" (click)="onEdit(course); $event.stopPropagation()">
-                        <img src="edit.svg" alt="Edit" class="icon-img">
+                <div class="path-actions">
+                    <button class="btn-icon edit" (click)="onEdit(course, $event)" title="Edit Path">
+                        <span class="edit-icon"></span>
                     </button>
-                    <button class="icon-btn" (click)="onDelete(course.id!); $event.stopPropagation()">
-                        <img src="delete.svg" alt="Delete" class="icon-img">
+                    <button class="btn-icon delete" (click)="onDelete(course.id!, $event)" title="Delete Path">
+                        <span class="delete-icon"></span>
                     </button>
                 </div>
             </div>

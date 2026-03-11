@@ -1,0 +1,229 @@
+:host {
+    --primary-gradient: linear-gradient(135deg, #014d33 0%, #013b27 100%);
+    --accent-color: #c19a4e;
+    --accent-hover: #b0893a;
+    --text-main: #012b1d;
+    --text-muted: #4b5563;
+    --card-bg: #ffffff;
+    --glass-border: rgba(1, 77, 51, 0.1);
+    --shadow-soft: 0 4px 6px -1px rgba(1, 59, 39, 0.1);
+    --shadow-hover: 0 20px 25px -5px rgba(1, 59, 39, 0.15);
+    --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.details-page {
+    padding: 140px 24px 80px;
+    min-height: 100vh;
+    background: #f9fafb;
+    position: relative;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+.course-header {
+    background: var(--primary-gradient);
+    border-radius: 40px;
+    padding: 50px 40px;
+    color: white;
+    margin-bottom: 40px;
+    box-shadow: 0 25px 50px -12px rgba(1, 77, 51, 0.3);
+    position: relative;
+    overflow: hidden;
+    animation: slideDownFade 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.course-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+}
+
+.course-header h1 {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: 800;
+    margin-bottom: 16px;
+    letter-spacing: -0.025em;
+    position: relative;
+    z-index: 2;
+}
+
+.course-header .description {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.6;
+    max-width: 850px;
+    position: relative;
+    z-index: 2;
+    text-wrap: balance;
+}
+
+.syllabus-card {
+    background: var(--card-bg);
+    border-radius: 32px;
+    padding: 48px;
+    box-shadow: var(--shadow-soft);
+    border: 1px solid var(--glass-border);
+    animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.syllabus-card h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    color: var(--text-main);
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.syllabus-card h2 img.syllabus-icon-img {
+    width: 32px;
+    height: 32px;
+}
+
+.lesson-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.lesson-item {
+    display: flex;
+    align-items: center;
+    padding: 24px;
+    background: #f8fafc;
+    border-radius: 20px;
+    transition: var(--transition);
+    cursor: pointer;
+    border: 1px solid rgba(1, 77, 51, 0.05);
+}
+
+.lesson-item:hover {
+    background: white;
+    border-color: var(--accent-color);
+    transform: translateX(12px);
+    box-shadow: 0 15px 35px -5px rgba(1, 59, 39, 0.1);
+}
+
+.lesson-icon {
+    width: 60px;
+    height: 60px;
+    background: white;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 24px;
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
+    flex-shrink: 0;
+    transition: var(--transition);
+}
+
+.lesson-item:hover .lesson-icon {
+    background: var(--accent-color);
+    color: white;
+}
+
+.lesson-icon img {
+    width: 30px;
+    height: 30px;
+    transition: var(--transition);
+}
+
+.lesson-item:hover .lesson-icon img {
+    filter: brightness(0) invert(1);
+}
+
+.lesson-info h4 {
+    font-family: 'Inter', sans-serif;
+    color: var(--text-main);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.lesson-type {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: var(--accent-color);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-play {
+    font-family: 'Inter', sans-serif;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(1, 107, 71, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-color);
+    transition: var(--transition);
+    font-size: 1.2rem;
+    margin-left: auto;
+}
+
+.lesson-item:hover .btn-play {
+    background: var(--accent-color);
+    color: white;
+    transform: rotate(90deg);
+}
+
+@keyframes slideDownFade {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 768px) {
+    .details-page {
+        padding-top: 100px;
+    }
+
+    .course-header {
+        padding: 48px 32px;
+        margin-bottom: 32px;
+        border-radius: 32px;
+    }
+
+    .course-header h1 {
+        font-size: 2.25rem;
+    }
+
+    .syllabus-card {
+        padding: 24px;
+    }
+
+    .lesson-item {
+        padding: 16px;
+    }
+}

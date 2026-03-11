@@ -170,18 +170,51 @@
     background: var(--bg-light);
 }
 
-.icon-btn {
+.btn-icon {
     background: none;
     border: none;
     cursor: pointer;
-    padding: 0.4rem;
-    opacity: 0.6;
+    padding: 8px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     transition: var(--transition);
 }
 
-.icon-btn:hover {
-    opacity: 1;
-    transform: scale(1.1);
+.btn-icon:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.btn-icon.edit {
+    color: var(--primary-green);
+}
+
+.btn-icon.delete {
+    color: #e53e3e;
+}
+
+.edit-icon,
+.delete-icon {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.edit-icon {
+    background-image: url("/edit.svg");
+}
+
+.delete-icon {
+    background-image: url("/delete.svg");
+}
+
+.element-actions {
+    display: flex;
+    gap: 4px;
 }
 
 .empty-state {
@@ -275,4 +308,19 @@
     display: flex;
     justify-content: flex-end;
     gap: 1rem;
+}
+
+.error-msg {
+    color: #ff4d4d;
+    font-size: 0.8rem;
+    margin-top: 0.3rem;
+    font-family: inherit;
+}
+
+.input-error {
+    border-color: #ff4d4d !important;
+}
+
+.input-error:focus {
+    box-shadow: 0 0 0 2px rgba(255, 77, 77, 0.2) !important;
 }

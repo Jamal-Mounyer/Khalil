@@ -12,19 +12,21 @@ import { Course } from '../../services/learning-content.service';
 export class LearningPathComponent {
     @Input() courses: Course[] = [];
     @Input() selectedCourse: Course | null = null;
-    @Output() courseSelected = new EventEmitter<Course>();
-    @Output() courseEdited = new EventEmitter<Course>();
+    @Input() isLoading = false;
     @Output() courseDeleted = new EventEmitter<number>();
+    @Output() courseEdited = new EventEmitter<Course>();
+    @Output() courseSelected = new EventEmitter<Course>();
 
     onSelect(course: Course) {
         this.courseSelected.emit(course);
     }
 
-    onEdit(course: Course) {
+    onEdit(course: Course, event: Event) {
+        event.stopPropagation();
         this.courseEdited.emit(course);
     }
 
-    onDelete(id: number) {
+    onDelete(id: number, event: Event) {
         this.courseDeleted.emit(id);
     }
 }

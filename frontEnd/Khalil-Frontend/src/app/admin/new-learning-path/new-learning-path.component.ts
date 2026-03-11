@@ -13,12 +13,12 @@ import { Course } from '../../services/learning-content.service';
 export class NewLearningPathComponent implements OnChanges {
   @Input() show = false;
   @Input() isEditing = false;
-  @Input() course: Course = { title: '', description: '', url: '', type: 'video' };
+  @Input() course: Course = { title: '', description: '' };
 
   @Output() save = new EventEmitter<Course>();
   @Output() cancel = new EventEmitter<void>();
 
-  form: Course = { title: '', description: '', url: '', type: 'video' };
+  form: Course = { title: '', description: '' };
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['course'] && this.course) {
@@ -39,6 +39,6 @@ export class NewLearningPathComponent implements OnChanges {
   }
 
   private resetForm(): void {
-    this.form = { title: '', description: '', url: '', type: 'video' };
+    this.form = { title: '', description: '' };
   }
 }
