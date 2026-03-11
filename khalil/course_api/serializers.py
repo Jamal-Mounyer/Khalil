@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Course, CourseElement
+from .models import Course, CourseElement, CourseEnrollment
 
 class CourseSerializer(serializers.ModelSerializer):
     class Meta:
@@ -13,3 +13,9 @@ class ElementSerializer(serializers.ModelSerializer):
         model = CourseElement
         fields = ('id', 'course', 'title', 'type', 'created_at', 'url', 
                   'duration', 'position_index', 'brief_description')
+        
+# Under construction
+class CourseEnrollmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CourseEnrollment
+        fields = "__all__"

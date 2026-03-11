@@ -1,19 +1,26 @@
 from django.db import models
+from django.utils.text import slugify
 from django.conf import settings
 
 # Create your models here.
 
 class Course(models.Model):
     title = models.CharField(max_length=255, unique=True)
-    description = models.TextField()
+    description = models.TextField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     last_updated_at = models.DateTimeField(auto_now=True)
     slug = models.SlugField(max_length=250, unique=True, default='')
+    
     # thumbnail_url = models.URLField(blank=True)
 
     class Meta:
         ordering = ('-created_at',)
-        
+    
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.title
     
@@ -59,7 +66,7 @@ class CourseElement(models.Model):
 class CourseEnrollment(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
-    last_accessed_at = models.DateTimeField(null=True, blank=True)
+    last_accessed_at = models.DateTimeField(auto_now_add=True)
     progress_percentage = models.FloatField(default=0.0)
     enrolled_at = models.DateTimeField(auto_now_add=True)
 
