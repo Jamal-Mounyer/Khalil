@@ -14,8 +14,7 @@ class ElementSerializer(serializers.ModelSerializer):
         fields = ('id', 'course', 'title', 'type', 'created_at', 'url', 
                   'duration', 'position_index', 'brief_description')
         
-# Under construction
 class CourseEnrollmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = CourseEnrollment
-        fields = "__all__"
+        fields = ('__all__')
