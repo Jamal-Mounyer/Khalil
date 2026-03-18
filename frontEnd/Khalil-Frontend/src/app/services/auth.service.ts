@@ -20,6 +20,10 @@ export class AuthService {
         return this.loggedIn.asObservable();
     }
 
+    get isLoggedIn(): boolean {
+        return this.loggedIn.value;
+    }
+
     signUp(userData: any): Observable<any> {
         const mappedData = {
             email: userData.email,
@@ -60,6 +64,17 @@ export class AuthService {
 
     forgotPassword(data: any): Observable<any> {
         return this.http.post(`${this.apiUrl}/forgot-password`, data);
+    }
+
+    refreshToken(): Observable<any> {
+        const refreshToken = localStorage.getItem('refresh_token');
+        return this.http.post<any>(`${this.apiUrl}/api/accounts/token/refresh/`, { refresh: refreshToken }).pipe(
+            tap(response => {
+                if (response.access) {
+                    localStorage.setItem('access_token', response.access);
+                }
+            })
+        );
     }
 }
 

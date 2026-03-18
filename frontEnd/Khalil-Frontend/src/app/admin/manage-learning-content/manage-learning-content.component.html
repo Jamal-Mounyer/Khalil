@@ -33,6 +33,13 @@
                                 <h4>{{ el.title }}</h4>
                                 <p class="url-text">{{ el.url }}</p>
                             </div>
+                            <div class="element-order">
+                                <input type="number" min="0" 
+                                       class="position-input" 
+                                       [value]="el.position_index"
+                                       (change)="updateElementPosition(el, $any($event.target).value)"
+                                       title="Change lesson order">
+                            </div>
                             <div class="element-actions">
                                 <button class="btn-icon edit" (click)="openEditElementModal(el)" title="Edit Lesson">
                                     <span class="edit-icon"></span>
@@ -71,6 +78,12 @@
                         <input [(ngModel)]="elementForm.title" [class.input-error]="elementErrors.title"
                             placeholder="Enter lesson title">
                         <p class="error-msg" *ngIf="elementErrors.title">{{ elementErrors.title[0] }}</p>
+                    </div>
+                    <div class="form-field">
+                        <label>Position Index (Order)</label>
+                        <input type="number" min="0" [(ngModel)]="elementForm.position_index" [class.input-error]="elementErrors.position_index"
+                            placeholder="0">
+                        <p class="error-msg" *ngIf="elementErrors.position_index">{{ elementErrors.position_index[0] }}</p>
                     </div>
                     <div class="form-field">
                         <label>Type</label>

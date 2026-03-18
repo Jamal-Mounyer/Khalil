@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
+import { Observable, throwError, from, of } from 'rxjs';
+import { map, catchError, switchMap } from 'rxjs/operators';
+import { AuthService } from './auth.service';
+import { Router } from '@angular/router';
 
 export interface Course {
     id?: number;
@@ -29,7 +31,52 @@ export interface CourseElement {
 export class LearningContentService {
     private apiUrl = 'http://127.0.0.1:8000/api/course';
 
-    constructor(private http: HttpClient) { }
+    constructor(
+        private http: HttpClient,
+        private authService: AuthService,
+        private router: Router
+    ) { }
+
+    private getHeaders(): HttpHeaders {
+        let headers = new HttpHeaders();
+        const token = localStorage.getItem('access_token');
+        if (token) {
+            headers = headers.set('Authorization', `Bearer ${token}`);
+        }
+        return headers;
+    }
+
+    private handleRequest<T>(requestFn: (headers: HttpHeaders) => Observable<T>): Observable<T> {
+        return requestFn(this.getHeaders()).pipe(
+            catchError((error: HttpErrorResponse) => {
+                if (error.status === 401 && localStorage.getItem('refresh_token')) {
+                    // Try to refresh token
+                    return this.authService.refreshToken().pipe(
+                        switchMap((response: any) => {
+                            if (response && response.access) {
+                                // Retry the original request with new token
+                                return requestFn(this.getHeaders());
+                            } else {
+                                this.logoutAndRedirect();
+                                return throwError(() => new Error('Refresh failed'));
+                            }
+                        }),
+                        catchError((refreshErr) => {
+                            this.logoutAndRedirect();
+                            return throwError(() => refreshErr);
+                        })
+                    );
+                }
+                return throwError(() => error);
+            })
+        );
+    }
+
+    private logoutAndRedirect() {
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        this.router.navigate(['/signin']);
+    }
 
     // Course CRUD
     getCourses(): Observable<Course[]> {
@@ -42,22 +89,38 @@ export class LearningContentService {
 
     createCourse(course: Course): Observable<Course> {
         const payload = { title: course.title, description: course.description };
-        return this.http.post<Course>(`${this.apiUrl}/`, payload);
+        return this.handleRequest(headers => this.http.post<Course>(`${this.apiUrl}/`, payload, { headers }));
     }
 
     updateCourse(id: number, course: Course): Observable<Course> {
         const payload = { title: course.title, description: course.description };
-        return this.http.put<Course>(`${this.apiUrl}/${id}/`, payload);
+        return this.handleRequest(headers => this.http.put<Course>(`${this.apiUrl}/${id}/`, payload, { headers }));
     }
 
     deleteCourse(id: number): Observable<void> {
-        return this.http.delete<void>(`${this.apiUrl}/${id}/`);
+        return this.handleRequest(headers => this.http.delete<void>(`${this.apiUrl}/${id}/`, { headers }));
     }
 
     getCourseElements(courseId: number): Observable<CourseElement[]> {
         return this.http.get<CourseElement[]>(`${this.apiUrl}/element/`).pipe(
             map(elements => elements.filter(el => el.course === courseId))
         );
+    }
+
+    getCourseElement(elementId: number): Observable<CourseElement> {
+        return this.http.get<CourseElement>(`${this.apiUrl}/element/${elementId}/`);
+    }
+
+    enrollUser(courseId: number): Observable<any> {
+        return this.handleRequest(headers => this.http.post(`${this.apiUrl}/${courseId}/enroll/`, {}, { headers }));
+    }
+
+    unEnrollUser(courseId: number): Observable<any> {
+        return this.handleRequest(headers => this.http.delete(`${this.apiUrl}/${courseId}/unenroll/`, { headers }));
+    }
+
+    getMyEnrollments(): Observable<any[]> {
+        return this.handleRequest(headers => this.http.get<any[]>(`${this.apiUrl}/my-enrollments/`, { headers }));
     }
 
     saveCourseElement(element: CourseElement, isEdit: boolean): Observable<CourseElement> {
@@ -73,7 +136,7 @@ export class LearningContentService {
         payload.duration = (payload.duration && payload.duration.trim() !== '') ? payload.duration : null as any;
         payload.brief_description = (payload.brief_description && payload.brief_description.trim() !== '') ? payload.brief_description : null as any;
 
-        return this.http.post<CourseElement>(`${this.apiUrl}/element/`, payload);
+        return this.handleRequest(headers => this.http.post<CourseElement>(`${this.apiUrl}/element/`, payload, { headers }));
     }
 
     updateCourseElement(id: number, element: CourseElement): Observable<CourseElement> {
@@ -81,10 +144,10 @@ export class LearningContentService {
         payload.duration = (payload.duration && payload.duration.trim() !== '') ? payload.duration : null as any;
         payload.brief_description = (payload.brief_description && payload.brief_description.trim() !== '') ? payload.brief_description : null as any;
 
-        return this.http.put<CourseElement>(`${this.apiUrl}/element/${id}/`, payload);
+        return this.handleRequest(headers => this.http.put<CourseElement>(`${this.apiUrl}/element/${id}/`, payload, { headers }));
     }
 
     deleteCourseElement(id: number): Observable<any> {
-        return this.http.delete(`${this.apiUrl}/element/${id}/`);
+        return this.handleRequest(headers => this.http.delete(`${this.apiUrl}/element/${id}/`, { headers }));
     }
 }

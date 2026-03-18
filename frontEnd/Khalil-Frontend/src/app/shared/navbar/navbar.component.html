@@ -20,7 +20,7 @@
           (click)="closeMenu()">Home</a>
       </li>
       <li class="nav-item">
-        <a routerLink="/learning/courses" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Learning</a>
+        <a routerLink="/learning/courses" class="nav-link" [class.active]="isActive('/learning')" (click)="closeMenu()">Learning</a>
       </li>
       <li class="nav-item">
         <a routerLink="/calendar" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Calendar</a>

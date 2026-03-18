@@ -1,0 +1,17 @@
+<div class="course-card" [class.unclickable]="activeTab === 'explore'" (click)="onCardClick()">
+    <div class="card-image">
+        <img src="/Khalil_logo.png" alt="Course" class="course-icon">
+    </div>
+    <div class="card-content">
+        <h3>{{ course.title }}</h3>
+        <p>{{ course.description }}</p>
+    </div>
+    <div class="card-footer" [ngStyle]="{'justify-content': 'center', 'gap': '12px'}">
+        <a class="btn-enroll" *ngIf="activeTab === 'explore'"
+            (click)="onEnroll($event)">Enroll</a>
+        <a class="btn-start" *ngIf="activeTab === 'enrolled'"
+            (click)="onStart($event)">Start Learning</a>
+        <a class="btn-unenroll" *ngIf="activeTab === 'enrolled'"
+            (click)="onUnenroll($event)">Unenroll</a>
+    </div>
+</div>

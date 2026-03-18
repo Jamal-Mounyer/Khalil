@@ -1,0 +1,14 @@
+<div class="modal-overlay" (click)="onCancel()">
+    <div class="confirmation-modal" (click)="$event.stopPropagation()">
+        <div class="modal-icon" [ngStyle]="{'background-color': iconBgColor}">
+            <img *ngIf="iconType === 'warning'" src="/warning.svg" alt="Warning Icon" width="28" height="28">
+        </div>
+        <h3>{{ title }}</h3>
+        <p>{{ message }}</p>
+        <div class="modal-actions">
+            <button class="btn-cancel" (click)="onCancel()">{{ cancelText }}</button>
+            <button class="btn-confirm" [ngStyle]="{'background-color': confirmBtnColor}" (click)="onConfirm()">{{
+                confirmText }}</button>
+        </div>
+    </div>
+</div>

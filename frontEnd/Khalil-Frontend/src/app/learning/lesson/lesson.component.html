@@ -1,1 +1,53 @@
-<p>lesson works!</p>
+<div class="lesson-page">
+    <div *ngIf="isLoading" class="center-content">
+        <div class="loader"></div>
+        <p>Loading lesson...</p>
+    </div>
+
+    <div class="container" *ngIf="!isLoading && element">
+        <header class="lesson-header">
+            <button class="back-btn" (click)="goBack()">← Back to Course</button>
+            <h1>{{ element.title }}</h1>
+            <div class="meta-info">
+                <span class="badge">{{ element.type }}</span>
+                <span class="duration" *ngIf="element.duration">🕒 {{ element.duration }}</span>
+            </div>
+            <p class="description" *ngIf="element.brief_description">{{ element.brief_description }}</p>
+        </header>
+
+        <div class="lesson-content-area">
+            <div *ngIf="element.type === 'video'" class="media-container">
+                <video *ngIf="!isYouTube(element.url)" controls crossorigin playsinline>
+                    <source [src]="safeUrl" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <iframe *ngIf="isYouTube(element.url)" [src]="safeUrl" frameborder="0" allowfullscreen></iframe>
+            </div>
+
+            <div *ngIf="element.type === 'audio'" class="audio-container">
+                <audio controls>
+                    <source [src]="safeUrl" type="audio/mpeg">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+
+            <div *ngIf="element.type === 'document'" class="document-container">
+                <div class="doc-card">
+                    <div class="doc-icon">📄</div>
+                    <h3>Document Resource</h3>
+                    <p>Click below to view or download the attached document.</p>
+                    <a [href]="element.url" target="_blank" class="download-btn">Open Document</a>
+                </div>
+            </div>
+
+            <div *ngIf="element.type === 'quiz' || (!['video', 'audio', 'document'].includes(element.type))"
+                class="fallback-container">
+                <div class="generic-card">
+                    <h3>{{ element.title }}</h3>
+                    <p>Please follow the external link to access this resource.</p>
+                    <a [href]="element.url" target="_blank" class="download-btn">Access Resource</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

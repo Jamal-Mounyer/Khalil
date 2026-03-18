@@ -1,13 +1,11 @@
 :host {
     --primary-gradient: linear-gradient(135deg, #014d33 0%, #013b27 100%);
     --accent-color: #c19a4e;
-    --accent-hover: #b0893a;
     --text-main: #012b1d;
     --text-muted: #4b5563;
     --card-bg: #ffffff;
     --glass-border: rgba(1, 77, 51, 0.1);
     --shadow-soft: 0 4px 6px -1px rgba(1, 59, 39, 0.1);
-    --shadow-hover: 0 20px 25px -5px rgba(1, 59, 39, 0.15);
     --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 

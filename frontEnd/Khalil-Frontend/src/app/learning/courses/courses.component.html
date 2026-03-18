@@ -16,25 +16,36 @@
             <p>Gathering your lessons...</p>
         </div>
 
-        <div *ngIf="!isLoading && courses.length > 0" class="courses-grid">
-            <div *ngFor="let course of courses" class="course-card" (click)="viewDetails(course.id!)">
-                <div class="card-image">
-                    <img src="/Khalil_logo.png" alt="Course" class="course-icon">
-                </div>
-                <div class="card-content">
-                    <h3>{{ course.title }}</h3>
-                    <p>{{ course.description }}</p>
-                </div>
-                <div class="card-footer">
-                    <a class="btn-start" (click)="viewDetails(course.id!); $event.stopPropagation()">Start Learning</a>
-                </div>
-            </div>
+        <div class="course-tabs-container" *ngIf="!isLoading">
+            <app-course-tabs [activeTab]="activeTab" (tabChange)="setTab($event)">
+            </app-course-tabs>
         </div>
 
-        <div *ngIf="!isLoading && courses.length === 0" class="empty-state">
-            <p>No learning paths available yet. Check back soon!</p>
+
+        <div *ngIf="!isLoading && displayedCourses.length > 0" class="courses-grid">
+            <app-course-card *ngFor="let course of displayedCourses" [course]="course" [activeTab]="activeTab"
+                (enroll)="enroll($event)" (startLearning)="viewDetails($event)" (unenroll)="unenroll($event)">
+            </app-course-card>
+        </div>
+
+        <div *ngIf="!isLoading && displayedCourses.length === 0" class="empty-state">
+            <div class="empty-state-icon">
+                <img src="/book.svg" alt="Book Icon" width="48" height="48">
+            </div>
+            <h2>No Learning Paths Found</h2>
+            <p>There are no courses available in this category yet. Check back soon for new content!</p>
+            <button class="btn-explore-more" *ngIf="activeTab === 'enrolled'" (click)="setTab('explore')">Explore
+                Courses</button>
         </div>
     </div>
+
+    <app-toast-notification [show]="showSuccessPopup" message="Successfully registered for the course!">
+    </app-toast-notification>
+
+    <app-confirm-modal *ngIf="courseToDrop !== null" title="Drop Learning Path?"
+        message="Are you sure you want to unenroll from this course? You will lose any progress and need to re-enroll to access the material."
+        confirmText="Yes, Drop Course" cancelText="Cancel" (confirm)="confirmDrop()" (cancel)="cancelDrop()">
+    </app-confirm-modal>
 
     <app-footer></app-footer>
 </div>

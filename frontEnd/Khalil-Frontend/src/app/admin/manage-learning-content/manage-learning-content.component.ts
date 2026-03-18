@@ -214,6 +214,26 @@ export class ManageLearningContentComponent implements OnInit {
     }
   }
 
+  updateElementPosition(element: CourseElement, newPositionStr: string): void {
+    const newPosition = parseInt(newPositionStr, 10);
+    if (isNaN(newPosition) || newPosition < 0 || element.position_index === newPosition) {
+      if (this.selectedCourse?.id) this.loadElements(this.selectedCourse.id);
+      return;
+    }
+
+    const updatedElement = { ...element, position_index: newPosition };
+    this.learningService.saveCourseElement(updatedElement, true).subscribe({
+      next: () => {
+        if (this.selectedCourse?.id) this.loadElements(this.selectedCourse.id);
+      },
+      error: (err) => {
+        console.error('Failed to update element position', err);
+        if (this.selectedCourse?.id) this.loadElements(this.selectedCourse.id);
+        alert('Failed to update the lesson position.');
+      }
+    });
+  }
+
   private formatDuration(val: string): string {
     const parts = val.split(':').map(p => p.trim());
     if (parts.length === 1) {

@@ -1,0 +1,144 @@
+:host {
+    display: block;
+    --primary-gradient: linear-gradient(135deg, #014d33 0%, #013b27 100%);
+    --accent-color: #c19a4e;
+    --accent-hover: #b0893a;
+    --text-main: #012b1d;
+    --text-muted: #4b5563;
+    --card-bg: rgba(255, 255, 255, 0.8);
+    --glass-border: rgba(1, 77, 51, 0.1);
+    --shadow-soft: 0 4px 6px -1px rgba(1, 59, 39, 0.1);
+    --shadow-hover: 0 20px 25px -5px rgba(1, 59, 39, 0.15);
+    --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.course-card {
+    background: var(--card-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 32px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 60px;
+    height: 100%;
+}
+
+.course-card:not(.unclickable):hover {
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(193, 154, 78, 0.3);
+    background: #ffffff;
+}
+
+.course-card.unclickable {
+    cursor: default;
+}
+
+.card-image {
+    height: 180px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(1, 77, 51, 0.05);
+}
+
+.course-icon {
+    width: 80px;
+    height: 80px;
+    opacity: 0.9;
+}
+
+.card-content {
+    padding: 32px 32px 1px;
+    flex-grow: 1;
+}
+
+.card-content h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.75rem;
+    color: var(--text-main);
+    margin-bottom: 16px;
+    font-weight: 700;
+}
+
+.card-content p {
+    font-family: 'Inter', sans-serif;
+    color: var(--text-muted);
+    line-height: 1.7;
+    font-size: 1rem;
+    margin-bottom: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.card-footer {
+    padding: 16px 32px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-enroll {
+    font-family: 'Inter', sans-serif;
+    padding: 10px 22px;
+    background: transparent;
+    color: #014d33;
+    border: 2px solid #014d33;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-enroll:hover {
+    background: rgba(1, 77, 51, 0.05);
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(1, 77, 51, 0.1);
+}
+
+.btn-start {
+    font-family: 'Inter', sans-serif;
+    padding: 12px 24px;
+    background: var(--primary-gradient);
+    color: white;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: var(--transition);
+    box-shadow: 0 4px 12px rgba(1, 77, 51, 0.2);
+}
+
+.btn-start:hover {
+    background: var(--accent-hover);
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(193, 154, 78, 0.3);
+}
+
+.btn-unenroll {
+    font-family: 'Inter', sans-serif;
+    padding: 12px 24px;
+    background: #f1f5f9;
+    color: #ef4444;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    border: none;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-unenroll:hover {
+    background: #e2e8f0;
+    color: #dc2626;
+    transform: scale(1.05);
+}

@@ -1,0 +1,14 @@
+<div class="course-tabs-container">
+    <ul class="course-tabs" role="tablist">
+        <li class="tab-item">
+            <button class="tab-link" [class.active]="activeTab === 'explore'" (click)="onTabClick('explore')">
+                Explore
+            </button>
+        </li>
+        <li class="tab-item">
+            <button class="tab-link" [class.active]="activeTab === 'enrolled'" (click)="onTabClick('enrolled')">
+                Enrolled
+            </button>
+        </li>
+    </ul>
+</div>
