@@ -1,5 +1,5 @@
 from django.urls import path, include
-from .views import NormalCustomUserCreate
+from .views import NormalCustomUserCreate, AccountList, AccountDetailUpdateDestroy, AccountDetail
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView, TokenBlacklistView
 
 
@@ -11,5 +11,8 @@ urlpatterns = [
     path('logout/', TokenBlacklistView.as_view(), name = 'logout'),
     path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('', AccountList.as_view(), name = 'list_account'),
+    path('my-account/', AccountDetailUpdateDestroy.as_view(), name = 'detail_destroy_update_account'),
+    path('<int:pk>/', AccountDetail.as_view(), name = 'detail_account_for_admin')
 ]
 

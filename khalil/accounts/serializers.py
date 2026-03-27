@@ -7,6 +7,15 @@ from django.contrib.auth import get_user_model, authenticate
 from rest_framework_simplejwt.tokens import RefreshToken
 from typing import Any
 
+class AccountsSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = CustomUser
+        fields = ('id', 'email', 'username', 'role', 'first_name', 
+                  'mid_name', 'last_name', 'gender', 'dob', 'phone_number', 'status_message', 'created_at')
+        read_only_fields = ['created_at', 'role', 'id']
+
+
 class RegisterNormalUserSerializer(serializers.ModelSerializer):
     
     class Meta:
@@ -16,16 +25,7 @@ class RegisterNormalUserSerializer(serializers.ModelSerializer):
         extra_kwargs = {'password': {'write_only': True}}
 
     def create(self, validated_data):
-        password = validated_data.pop('password', None)
-        instance = self.Meta.model(**validated_data)
-        
-        if password is not None:
-            instance.set_password(password)
-        
-        instance.role = 'nu'
-        instance.save()
-
-        return instance 
+        return self.Meta.model.objects.create_user(**validated_data)
     
 
 class CustomTokenObtainPairSerializer(TokenObtainSerializer):

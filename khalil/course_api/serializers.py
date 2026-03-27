@@ -5,6 +5,7 @@ class CourseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Course
         fields = ('id', 'title', 'description', 'created_at', 'last_updated_at')
+        read_only_fields = ['id', 'created_at', 'last_updated_at']
 
 
 class ElementSerializer(serializers.ModelSerializer):
@@ -13,6 +14,7 @@ class ElementSerializer(serializers.ModelSerializer):
         model = CourseElement
         fields = ('id', 'course', 'title', 'type', 'created_at', 'url', 
                   'duration', 'position_index', 'brief_description')
+        read_only_fields = ['id', 'course', 'created_at']
         
 class CourseEnrollmentSerializer(serializers.ModelSerializer):
     class Meta:

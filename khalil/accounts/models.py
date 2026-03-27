@@ -1,15 +1,16 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin, BaseUserManager
+from django.contrib.auth.models import Group
 
 # Create your models here.
 class CustomUserManager(BaseUserManager):
-    def create_user(self,email, username, password, role, first_name, 
-                    mid_name, last_name, gender, dob, phone_number, **other_fields):
-        
+    def create_user(self, email, username, password, first_name, 
+                    mid_name, last_name, gender, dob, phone_number, role = "nu", **other_fields):
+
         if not email:
             raise ValueError('You must provide an email address')
                 
-        user = self.model(
+        user: CustomUser = self.model(
             email = self.normalize_email(email),
             username = username,
             role = role, 
@@ -23,19 +24,31 @@ class CustomUserManager(BaseUserManager):
         )
         user.set_password(password)
         user.save(using = self._db)
+
+        user_group, _ = Group.objects.get_or_create(name = "User")
+        user.groups.add(user_group)
+
+        if user.role == "nu":
+            normal_user_group, _ = Group.objects.get_or_create(name = "Normal_user")
+            user.groups.add(normal_user_group)
+        
+        elif user.role == "cu":
+            certified_user_group, _ = Group.objects.get_or_create(name = "Certified_user")
+            user.groups.add(certified_user_group)
+
         return user
 
-    def create_superuser(self, email, username, password, role, first_name, 
+    def create_superuser(self, email, username, password, first_name, 
                     mid_name, last_name, gender, dob, phone_number, **other_fields):
         
 
         other_fields.setdefault('is_staff', True)  
         other_fields.setdefault('is_superuser', True)
 
-        user = self.create_user(
+        user: CustomUser = self.create_user(
             email = email,
             username = username,
-            role = role, 
+            role = "au", 
             first_name = first_name,
             mid_name = mid_name,
             password= password,
@@ -47,6 +60,10 @@ class CustomUserManager(BaseUserManager):
         )
 
         user.save(using = self._db)
+
+        admin_user_group, _ = Group.objects.get_or_create(name = "Admin_user")
+        user.groups.add(admin_user_group)
+
         return user
 
 class CustomUser(AbstractBaseUser, PermissionsMixin):
@@ -62,7 +79,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     
     email = models.EmailField(unique=True)
     username = models.CharField(max_length=150, unique=True)
-    role = models.CharField(max_length=2, choices=roles)
+    role = models.CharField(max_length=2, choices=roles, null=False, blank=False, default="nu")
     created_at = models.DateTimeField(auto_now_add=True)
     is_staff = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
@@ -77,7 +94,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     #profile_image
 
     USERNAME_FIELD = 'username'
-    REQUIRED_FIELDS = ['email', 'role', 'first_name', 'mid_name', 'last_name',
+    REQUIRED_FIELDS = ['email', 'first_name', 'mid_name', 'last_name',
                        'gender', 'dob', 'phone_number']
     objects = CustomUserManager()
 
