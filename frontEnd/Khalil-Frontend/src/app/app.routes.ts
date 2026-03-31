@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { LandingPageComponent } from './public/landing-page/landing-page.component';
+import { ProfileComponent } from './auth/profile/profile.component';
 import { IslamicCalnderComponent } from './public/islamic-calnder/islamic-calnder.component';
 import { SignUpComponent } from './auth/sign-up/sign-up.component';
 import { SignInComponent } from './auth/sign-in/sign-in.component';
@@ -12,6 +13,7 @@ import { CourseProgressComponent } from './learning/course-progress/course-progr
 
 export const routes: Routes = [
       { path: '', component: LandingPageComponent },
+      { path: 'profile', component: ProfileComponent },
       { path: 'calendar', component: IslamicCalnderComponent },
       { path: 'signup', component: SignUpComponent },
       { path: 'signin', component: SignInComponent },

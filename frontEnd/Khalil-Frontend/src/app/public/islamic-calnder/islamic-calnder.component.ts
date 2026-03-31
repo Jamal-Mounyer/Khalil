@@ -54,7 +54,9 @@ export class IslamicCalnderComponent implements OnInit {
     ).subscribe(res => {
       const monthData = res.data.map((dayData: any) => {
         const filteredHolidays = dayData.hijri.holidays.filter((h: string) =>
-        !h.startsWith('Urs') && !h.startsWith('Birth')
+          !h.startsWith('Urs') && !h.startsWith('Birth') && !h.startsWith('Martyrdom ')
+          && !h.startsWith('Mawlid') && !h.startsWith('Veiling') && !h.startsWith("Lailat-ul-Ragha'ib") && !h.startsWith("Lailat-ul-Miraj") && !h.startsWith("Lailat-ul-Bara'at")
+          && !h.startsWith("Treaty") && !h.startsWith("First")
         );
 
         return {

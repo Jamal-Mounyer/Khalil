@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
@@ -75,6 +75,23 @@ export class AuthService {
                 }
             })
         );
+    }
+
+    private getHeaders(): HttpHeaders {
+        let headers = new HttpHeaders();
+        const token = localStorage.getItem('access_token');
+        if (token) {
+            headers = headers.set('Authorization', `Bearer ${token}`);
+        }
+        return headers;
+    }
+
+    getProfile(): Observable<any> {
+        return this.http.get(`${this.apiUrl}/api/accounts/my-account/`, { headers: this.getHeaders() });
+    }
+
+    updateProfile(data: any): Observable<any> {
+        return this.http.patch(`${this.apiUrl}/api/accounts/my-account/`, data, { headers: this.getHeaders() });
     }
 }
 
