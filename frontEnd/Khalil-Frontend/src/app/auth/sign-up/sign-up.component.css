@@ -113,6 +113,7 @@
 .input-wrapper input[type="date"] {
     min-height: 54px;
     cursor: pointer;
+    text-transform: uppercase;
 }
 
 .input-wrapper input[type="date"]::-webkit-calendar-picker-indicator {

@@ -1,0 +1,120 @@
+<section class="profile-section">
+    <div class="profile-container">
+        <div class="profile-card">
+            <div class="profile-header">
+                <h2>My Profile</h2>
+                <p>Manage your account information and preferences</p>
+            </div>
+
+            @if (isLoading) {
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading your profile...</p>
+            </div>
+            }
+
+            @if (!isLoading) {
+            <form class="auth-form" [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+                <div class="grid-2-col">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-at"></i>
+                            <input type="text" id="username" formControlName="username" class="form-control" readonly>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="email" formControlName="email" class="form-control" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="section-divider">
+
+                <div class="name-grid">
+                    <div class="form-group">
+                        <label for="first_name">First Name</label>
+                        @if (profileForm.get('first_name')?.invalid && profileForm.get('first_name')?.touched) {
+                        <p class="field-error">Required</p>
+                        }
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="first_name" formControlName="first_name" placeholder="First Name">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="mid_name">Middle Name</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="mid_name" formControlName="mid_name" placeholder="Middle Name">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="last_name">Last Name</label>
+                        @if (profileForm.get('last_name')?.invalid && profileForm.get('last_name')?.touched) {
+                        <p class="field-error">Required</p>
+                        }
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="last_name" formControlName="last_name" placeholder="Last Name">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2-col">
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        @if (profileForm.get('gender')?.invalid && profileForm.get('gender')?.touched) {
+                        <p class="field-error">Required</p>
+                        }
+                        <div class="input-wrapper">
+                            <i class="fas fa-venus-mars"></i>
+                            <select id="gender" formControlName="gender" class="custom-select">
+                                <option value="" disabled>Select Gender</option>
+                                <option value="m">Male</option>
+                                <option value="f">Female</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        @if (profileForm.get('dob')?.invalid && profileForm.get('dob')?.touched) {
+                        <p class="field-error">Required</p>
+                        }
+                        <div class="input-wrapper">
+                            <i class="fas fa-calendar-alt"></i>
+                            <input type="date" id="dob" formControlName="dob">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone_number">Phone Number</label>
+                    @if (profileForm.get('phone_number')?.invalid && profileForm.get('phone_number')?.touched) {
+                    <p class="field-error">Invalid phone number</p>
+                    }
+                    <div class="input-wrapper">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" id="phone_number" formControlName="phone_number" placeholder="+962 7912345678">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary auth-submit" [disabled]="profileForm.invalid || isSaving">
+                    @if (!isSaving) {
+                        Save Changes
+                    }
+                    @if (isSaving) {
+                        <span class="saving-spinner"></span> Saving...
+                    }
+                </button>
+            </form>
+            }
+        </div>
+    </div>
+</section>
+
+<app-toast-notification [show]="showToast" [message]="toastMessage"></app-toast-notification>

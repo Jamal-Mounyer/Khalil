@@ -58,11 +58,12 @@
 }
 
 .modal-card {
-    border-radius: 12px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
     width: 100%;
     max-width: 500px;
     padding: 2.5rem;
+    max-height: 90vh;
+    overflow-y: auto;
 }
 
 .elements-view {

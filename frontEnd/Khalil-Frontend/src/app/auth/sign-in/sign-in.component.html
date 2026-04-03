@@ -45,8 +45,13 @@
                 }
 
                 
-                <button type="submit" class="btn btn-primary auth-submit" [disabled]="signinForm.invalid">
-                    Sign In
+                <button type="submit" class="btn btn-primary auth-submit" [disabled]="signinForm.invalid || isSubmitting">
+                    @if (!isSubmitting) {
+                        Sign In
+                    }
+                    @if (isSubmitting) {
+                        <span class="saving-spinner"></span> Signing in...
+                    }
                 </button>
             </form>
 

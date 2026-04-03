@@ -187,6 +187,7 @@ export class ManageLearningContentComponent implements OnInit {
       if (this.elementForm.duration) {
         this.elementForm.duration = this.formatDuration(this.elementForm.duration);
       }
+      this.elementForm.course = this.selectedCourse!.id!;
 
       this.learningService.saveCourseElement(this.elementForm, this.isEditingElement).subscribe({
         next: (res: any) => {
@@ -244,5 +245,17 @@ export class ManageLearningContentComponent implements OnInit {
       return `${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}:${parts[2].padStart(2, '0')}`;
     }
     return val;
+  }
+
+
+
+  private formatSeconds(seconds: number): string {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    if (h > 0) {
+      return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   }
 }

@@ -14,6 +14,7 @@ export class SignInComponent {
   signinForm: FormGroup;
   errorMessage: string = '';
   successMessage: string = '';
+  isSubmitting: boolean = false;
 
 
   constructor(
@@ -29,15 +30,22 @@ export class SignInComponent {
 
   onSubmit() {
     if (this.signinForm.valid) {
+      this.isSubmitting = true;
+      this.errorMessage = '';
+      this.successMessage = '';
       console.log('SignIn data:', this.signinForm.value);
       this.authService.signIn(this.signinForm.value).subscribe({
         next: (response) => {
           console.log('Signin success:', response);
           this.successMessage = 'Logged in successfully! Redirecting...';
-          setTimeout(() => this.router.navigate(['/calendar']), 100);
+          setTimeout(() => {
+            this.router.navigate(['/']);
+            this.isSubmitting = false;
+          }, 400);
         },
         error: (error) => {
           console.error('Signin error:', error);
+          this.isSubmitting = false;
           this.errorMessage = error.error?.detail || error.error?.message || 'Invalid username or password.';
         }
       });

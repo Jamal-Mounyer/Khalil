@@ -48,8 +48,19 @@ export class SignUpComponent {
       this.authService.signUp(this.signupForm.value).subscribe({
         next: (response) => {
           console.log('Signup success:', response);
-          this.successMessage = 'Account created successfully! Redirecting...';
-          setTimeout(() => this.router.navigate(['/signin']), 2000);
+          this.successMessage = 'Account created successfully!';
+          this.authService.signIn({
+            username: this.signupForm.value.username,
+            password: this.signupForm.value.password
+          }).subscribe({
+            next: () => {
+              this.router.navigate(['/']);
+            },
+            error: (loginErr) => {
+              console.error('Auto-login failed:', loginErr);
+              this.router.navigate(['/signin']);
+            }
+          });
         },
         error: (error) => {
           console.error('Signup error:', error);
