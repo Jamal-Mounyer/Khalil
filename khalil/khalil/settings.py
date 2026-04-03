@@ -28,13 +28,14 @@ SECRET_KEY = getenv('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 AUTH_USER_MODEL = 'users.User'
 
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne', #installed
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -42,12 +43,13 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     #installed
+    'channels',
     'rest_framework',
     'corsheaders',
     'rest_framework_simplejwt.token_blacklist',
     #created
     'accounts.apps.AccountsConfig',
-    # 'chat.apps.ChatConfig',
+    'chat',
     'course_api.apps.CourseApiConfig',
     # 'notifications.apps.NotificationsConfig',
     'report_api.apps.ReportApiConfig',
@@ -63,6 +65,12 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
+    },
+}
 
 ROOT_URLCONF = 'khalil.urls'
 
@@ -81,8 +89,8 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'khalil.wsgi.application'
-
+# WSGI_APPLICATION = 'khalil.wsgi.application'
+ASGI_APPLICATION = "khalil.asgi.application"
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases

@@ -1,6 +1,6 @@
 from django.urls import path, include
-from .views import NormalCustomUserCreate, AccountList, AccountDetailUpdateDestroy, AccountDetail
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView, TokenBlacklistView
+from .views import *
+from rest_framework_simplejwt.views import TokenRefreshView, TokenBlacklistView, TokenObtainPairView
 
 
 app_name = 'accounts'

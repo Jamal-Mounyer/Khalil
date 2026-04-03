@@ -10,6 +10,7 @@ psycopg2 = "*"
 djangorestframework = "*"
 django-cors-headers = "*"
 djangorestframework-simplejwt = "*"
+channels = {extras = ["daphne"], version = "*"}
 
 [dev-packages]
 

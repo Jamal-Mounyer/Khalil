@@ -24,4 +24,6 @@ urlpatterns = [
     path('api/accounts/', include('accounts.urls', namespace='accounts')),
     path('api/report/', include('report_api.urls', namespace='report_api'), ),
     path('api/course/', include('course_api.urls', namespace='course_api')),
+    # temp:
+    path('api/chat/', include('chat.urls',)),
 ]
