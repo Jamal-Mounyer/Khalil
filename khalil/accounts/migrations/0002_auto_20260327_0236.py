@@ -29,7 +29,7 @@ def create_default_users(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('accounts', '0001_initial'),
+        ('accounts', '0004_userblocklist_usercontactlist_usersettings'),
     ]
 
     operations = [
