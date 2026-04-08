@@ -93,5 +93,19 @@ export class AuthService {
     updateProfile(data: any): Observable<any> {
         return this.http.patch(`${this.apiUrl}/api/accounts/my-account/`, data, { headers: this.getHeaders() });
     }
+
+    getAllUsers(): Observable<any[]> {
+        return this.http.get<any[]>(`${this.apiUrl}/api/accounts/`, { headers: this.getHeaders() });
+    }
+
+    getUserById(id: number): Observable<any> {
+        return this.http.get<any>(`${this.apiUrl}/api/accounts/${id}/`, { headers: this.getHeaders() });
+    }
+
+    addToContactList(contactUserId: number): Observable<any> {
+        return this.http.post(`${this.apiUrl}/api/accounts/contact-list/`, {
+            contact_user_id: contactUserId
+        }, { headers: this.getHeaders() });
+    }
 }
 

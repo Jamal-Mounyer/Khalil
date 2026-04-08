@@ -1,0 +1,133 @@
+<div class="users-management-container">
+    <div class="header-section">
+        <h1>User Management</h1>
+        <p class="subtitle">View and manage all members of the Khalil community</p>
+    </div>
+
+    <div *ngIf="error" class="alert alert-error">
+        {{ error }}
+    </div>
+    <div *ngIf="successMessage" class="alert alert-success">
+        {{ successMessage }}
+    </div>
+
+    <div *ngIf="isLoading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Fetching community members...</p>
+    </div>
+
+    <div *ngIf="!isLoading && users.length > 0" class="table-card">
+        <div class="table-responsive">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Email</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let user of users" [class.active-row]="selectedUser?.id === user.id">
+                        <td>
+                            <div class="user-cell">
+                                <div class="avatar-small">
+                                    <img src="https://ui-avatars.com/api/?name={{user.first_name}}+{{user.last_name}}&background=014d33&color=fff"
+                                        alt="Avatar">
+                                </div>
+                                <div class="user-identity">
+                                    <span class="username">&#64;{{user.username}}</span>
+                                    <span class="full-name">{{user.first_name}} {{user.last_name}}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="role-badge" [ngClass]="user.role">
+                                {{ getRoleName(user.role) }}
+                            </span>
+                        </td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.created_at | date:'mediumDate' }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-view" (click)="viewUserDetails(user.id)"
+                                    title="View Profile">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                                <button class="btn-action btn-add" (click)="addUserToContacts(user.id)"
+                                    title="Add to Contacts">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="8.5" cy="7" r="4"></circle>
+                                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div *ngIf="!isLoading && users.length === 0" class="empty-state">
+        <p>No community members found.</p>
+    </div>
+
+    <div class="detail-overlay" [class.open]="selectedUser" (click)="closeDetails()">
+        <div class="detail-sidebar" (click)="$event.stopPropagation()">
+            <div class="sidebar-header">
+                <h3>User Profile</h3>
+                <button class="btn-close" (click)="closeDetails()">&times;</button>
+            </div>
+
+            <div class="sidebar-content" *ngIf="selectedUser">
+                <div class="profile-header">
+                    <div class="avatar-large">
+                        <img src="https://ui-avatars.com/api/?name={{selectedUser.first_name}}+{{selectedUser.last_name}}&background=014d33&color=fff&size=128"
+                            alt="Avatar">
+                    </div>
+                    <h2>{{selectedUser.first_name}} {{selectedUser.last_name}}</h2>
+                    <span class="user-handle">&#64;{{selectedUser.username}}</span>
+                    <span class="role-badge" [ngClass]="selectedUser.role">{{getRoleName(selectedUser.role)}}</span>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Email Address</label>
+                        <p>{{selectedUser.email}}</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Phone Number</label>
+                        <p>{{selectedUser.phone_number || 'Not provided'}}</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Date of Birth</label>
+                        <p>{{selectedUser.dob | date:'longDate'}}</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Gender</label>
+                        <p>{{selectedUser.gender === 'm' ? 'Male' : 'Female'}}</p>
+                    </div>
+                    <div class="info-item full-width">
+                        <label>Status Message</label>
+                        <p class="status-msg">{{selectedUser.status_message || 'No status message set.'}}</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-actions">
+                    <button class="btn btn-primary full-width" (click)="addUserToContacts(selectedUser.id)">
+                        Add to my Contacts
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

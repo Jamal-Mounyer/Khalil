@@ -2,6 +2,9 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
+  width: 100%;
+  flex: 1;
   --primary-gradient: linear-gradient(135deg, #014d33 0%, #013b27 100%);
   --accent-color: #c19a4e;
   --accent-hover: #b0893a;
@@ -108,6 +111,7 @@
   background-image: radial-gradient(rgba(1, 77, 51, 0.1) 1px, transparent 1px);
   background-size: 32px 32px;
   background-color: rgba(250, 252, 255, 0.4);
+  max-height: 50vh;
 }
 
 .message {
@@ -299,6 +303,8 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  overflow: hidden;
+  min-height: 0;
 }
 
 .no-chat-selected {
@@ -331,6 +337,45 @@
   color: var(--text-muted);
   opacity: 0.6;
   font-style: italic;
+}
+
+.loading-overlay {
+  position: absolute;
+  top: 80px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 5;
+  color: var(--primary-color);
+  font-weight: 600;
+  gap: 12px;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(1, 77, 51, 0.1);
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-blur {
+  filter: blur(2px);
+  pointer-events: none;
+  opacity: 0.6;
 }
 
 @media (max-width: 600px) {

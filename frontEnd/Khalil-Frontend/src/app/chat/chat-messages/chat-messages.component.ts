@@ -14,13 +14,14 @@ import { Subscription } from 'rxjs';
 })
 export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
   @Input() activeChat: any = null; // Can be Chat or GroupChat
-  
+
   messages: Message[] = [];
   newMessage: string = '';
   currentUser: any = null;
+  isLoadingHistory: boolean = false;
   private subscriptions: Subscription = new Subscription();
 
-  constructor(private chatService: ChatService, private authService: AuthService) {}
+  constructor(private chatService: ChatService, private authService: AuthService) { }
 
   ngOnInit(): void {
     this.authService.getProfile().subscribe(user => {
@@ -39,7 +40,24 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges(): void {
     if (this.activeChat) {
+      this.isLoadingHistory = true;
       this.messages = [];
+
+      const fetchObs = this.activeChat.group_name
+        ? this.chatService.fetchGroupMessages(this.activeChat.id)
+        : this.chatService.fetchPrivateMessages(this.activeChat.id);
+
+      fetchObs.subscribe({
+        next: (msgs) => {
+          this.messages = msgs.reverse();
+          this.isLoadingHistory = false;
+          this.scrollToBottom();
+        },
+        error: (err) => {
+          console.error('Error loading history:', err);
+          this.isLoadingHistory = false;
+        }
+      });
     }
   }
 
@@ -51,7 +69,7 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       this.chatService.sendMessage(this.activeChat.id, this.currentUser.id, this.newMessage);
     }
-    
+
     this.newMessage = '';
     this.scrollToBottom();
   }

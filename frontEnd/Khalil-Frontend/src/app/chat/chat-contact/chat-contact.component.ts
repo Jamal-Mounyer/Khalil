@@ -20,6 +20,7 @@ export class ChatContactComponent implements OnInit {
   chats$: Observable<Chat[]>;
   groups$: Observable<GroupChat[]>;
   currentUser: any = null;
+  activeTab: 'dm' | 'groups' | 'explore' = 'dm';
 
   constructor(private chatService: ChatService, private authService: AuthService) {
     this.chats$ = this.chatService.chats$;
@@ -44,5 +45,9 @@ export class ChatContactComponent implements OnInit {
     if (!this.currentUser) return `Chat ${chat.id}`;
     const otherId = chat.first_side === this.currentUser.id ? chat.second_side : chat.first_side;
     return `User ${otherId}`;
+  }
+
+  setTab(tab: 'dm' | 'groups' | 'explore'): void {
+    this.activeTab = tab;
   }
 }

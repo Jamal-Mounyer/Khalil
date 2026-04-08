@@ -11,6 +11,8 @@ import { CourseDetailsComponent } from './learning/course-details/course-details
 import { LessonComponent } from './learning/lesson/lesson.component';
 import { CourseProgressComponent } from './learning/course-progress/course-progress.component';
 import { ChatsComponent } from './chat/chats/chats.component';
+import { UsersComponent } from './admin/users/users/users.component';
+import { ChatAdminComponent } from './admin/chat-admin/chat-admin.component';
 
 export const routes: Routes = [
       { path: '', component: LandingPageComponent },
@@ -20,6 +22,8 @@ export const routes: Routes = [
       { path: 'signin', component: SignInComponent },
       { path: 'forgot-password', component: ForgotPasswordComponent },
       { path: 'admin/manage-learning-content', component: ManageLearningContentComponent },
+      { path: 'admin/users', component: UsersComponent },
+      { path: 'admin/chats', component: ChatAdminComponent },
       { path: 'learning/courses', component: CoursesComponent },
       { path: 'learning/course-details/:id', component: CourseDetailsComponent },
       { path: 'learning/lesson/:id', component: LessonComponent },

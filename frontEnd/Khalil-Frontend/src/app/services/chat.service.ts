@@ -161,10 +161,36 @@ export class ChatService {
       'Authorization': `Bearer ${localStorage.getItem('access_token')}`
     });
 
-    return this.http.get<GroupChat[]>(`${this.apiUrl}/`, { headers }).pipe(
+    return this.http.get<GroupChat[]>(`${this.apiUrl}/group-chat/`, { headers }).pipe(
       tap(groups => this.groupsSubject.next(groups)),
       catchError(err => {
         console.error('Error fetching groups:', err);
+        return EMPTY;
+      })
+    );
+  }
+
+  public fetchPrivateMessages(chatId: number): Observable<Message[]> {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+    });
+
+    return this.http.get<Message[]>(`${this.apiUrl}/private-chat/${chatId}/messages/`, { headers }).pipe(
+      catchError(err => {
+        console.error(`Error fetching messages for chat ${chatId}:`, err);
+        return EMPTY;
+      })
+    );
+  }
+
+  public fetchGroupMessages(groupId: number): Observable<Message[]> {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+    });
+
+    return this.http.get<Message[]>(`${this.apiUrl}/group-chat/${groupId}/messages/`, { headers }).pipe(
+      catchError(err => {
+        console.error(`Error fetching messages for group ${groupId}:`, err);
         return EMPTY;
       })
     );
@@ -185,6 +211,45 @@ export class ChatService {
         throw err;
       })
     );
+  }
+
+  public createGroupChat(groupName: string, type: string = 'group'): Observable<GroupChat> {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+    });
+    return this.http.post<GroupChat>(`${this.apiUrl}/group-chat/`, {
+      group_name: groupName,
+      type: type
+    }, { headers }).pipe(
+      tap(() => this.fetchGroupList().subscribe())
+    );
+  }
+
+  public deleteGroupChat(id: number): Observable<void> {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+    });
+    return this.http.delete<void>(`${this.apiUrl}/group-chat/${id}/`, { headers }).pipe(
+      tap(() => this.fetchGroupList().subscribe())
+    );
+  }
+
+  public updateGroupChatName(id: number, newName: string): Observable<GroupChat> {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+    });
+    return this.http.patch<GroupChat>(`${this.apiUrl}/group-chat/${id}/change-name/`, {
+      group_name: newName
+    }, { headers }).pipe(
+      tap(() => this.fetchGroupList().subscribe())
+    );
+  }
+
+  public getPrivateChatById(id: number): Observable<Chat> {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+    });
+    return this.http.get<Chat>(`${this.apiUrl}/private-chat/${id}/`, { headers });
   }
 
   public disconnect(): void {

@@ -2,21 +2,38 @@ import { Component } from '@angular/core';
 import { RouterOutlet, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { NavbarComponent } from './shared/navbar/navbar.component';
+import { AdminNavbarComponent } from './shared/admin-navbar/admin-navbar.component';
 import { ChatbotComponent } from './AI-chat/chatbot/chatbot.component';
 import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, NavbarComponent, CommonModule, ChatbotComponent],
+  imports: [RouterOutlet, NavbarComponent, AdminNavbarComponent, CommonModule, ChatbotComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 export class AppComponent {
   title = 'Khalil';
   isChatbotOpen = false;
+  isAdmin = false;
 
   constructor(public authService: AuthService, private router: Router) {}
+
+  ngOnInit() {
+    this.authService.isLoggedIn$.subscribe(loggedIn => {
+      if (loggedIn) {
+        this.authService.getProfile().subscribe({
+          next: (user) => {
+            this.isAdmin = user.role === 'admin' || user.role === 'au';
+          },
+          error: () => this.isAdmin = false
+        });
+      } else {
+        this.isAdmin = false;
+      }
+    });
+  }
 
   toggleChatbot() {
     if (this.authService.isLoggedIn) {

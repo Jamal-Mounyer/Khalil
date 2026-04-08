@@ -26,7 +26,12 @@
     </div>
   </div>
 
-  <div class="messages-container">
+  <div *ngIf="isLoadingHistory" class="loading-overlay">
+    <div class="spinner"></div>
+    <span>Loading history...</span>
+  </div>
+
+  <div class="messages-container" [class.loading-blur]="isLoadingHistory">
     <div *ngFor="let msg of messages" class="message" [class.sent]="msg.sender === currentUser?.id"
       [class.received]="msg.sender !== currentUser?.id">
 

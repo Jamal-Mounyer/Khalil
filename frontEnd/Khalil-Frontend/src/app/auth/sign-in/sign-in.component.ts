@@ -39,7 +39,11 @@ export class SignInComponent {
           console.log('Signin success:', response);
           this.successMessage = 'Logged in successfully! Redirecting...';
           setTimeout(() => {
-            this.router.navigate(['/']);
+            if (response.role === 'au' || response.role === 'admin') {
+              this.router.navigate(['/admin/manage-learning-content']);
+            } else {
+              this.router.navigate(['/']);
+            }
             this.isSubmitting = false;
           }, 400);
         },
