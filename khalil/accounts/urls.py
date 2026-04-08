@@ -9,10 +9,11 @@ urlpatterns = [
     # path('', include('rest_framework.urls', namespace='rest_framework')),
     path('register/', NormalCustomUserCreate.as_view(), name='create_user'),
     path('logout/', TokenBlacklistView.as_view(), name = 'logout'),
-    path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('token/', NormalUserLogin.as_view(), name='token_obtain_pair'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('', AccountList.as_view(), name = 'list_account'),
     path('my-account/', AccountDetailUpdateDestroy.as_view(), name = 'detail_destroy_update_account'),
-    path('<int:pk>/', AccountDetail.as_view(), name = 'detail_account_for_admin')
+    path('<int:pk>/', AccountDetail.as_view(), name = 'detail_account_for_admin'),
+    path('contact-list/', ContactListListCreate.as_view()),
 ]
 

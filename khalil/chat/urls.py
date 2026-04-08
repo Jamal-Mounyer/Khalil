@@ -1,9 +1,15 @@
 from django.urls import path
 from .views import *
 
-# Do not depend on them for creation they are not complete (Just for testing)
 urlpatterns = [
-    path('', Group.as_view(), name='list_create_groups'),
-    path('private-chat/', PrivateChatListCreate.as_view()),
+    path('group-chat/', GroupChatListCreate.as_view()),
+    path('group-chat/<int:pk>/', GroupChatRetrieveDelete.as_view()),
+    path('group-chat/<int:pk>/change-name/', GroupChatUpdate.as_view()),
+    path('group-chat/<int:pk>/messages/', GroupMessageList.as_view()),
+    # path('group-chat/<int:pk>/settings/', GroupSettingsRetrieveUpdate.as_view()),
+    path('private-chat/', PrivateChatList.as_view()),
+    path('private-chat/<int:pk>/', PrivateChatRetrieve.as_view()),
+    path('private-chat/<int:pk>/messages/', PrivateMessageList.as_view()),
+    
 ]
 

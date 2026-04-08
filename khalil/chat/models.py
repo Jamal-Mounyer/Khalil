@@ -20,6 +20,8 @@ class PrivateChat(models.Model):
                 name="first_side_not_equal_second_side"
             )
         ]
+        unique_together = ('first_side', 'second_side') 
+
 
 
 class PrivateMessage(models.Model):
@@ -55,10 +57,12 @@ class GroupChat(models.Model):
 
 
 class GroupSettings(models.Model):
-    group = models.OneToOneField(GroupChat, on_delete=models.CASCADE)
+    group = models.OneToOneField(GroupChat, on_delete=models.CASCADE, related_name='settings')
     is_only_admins_chat = models.BooleanField(default=False)
     group_icon_url = models.URLField(blank=True)
-
+    is_closed_enroll = models.BooleanField(default=False)
+    # is_request_needed = models.BooleanField(default=False)
+    
 
 class GroupMember(models.Model):
     RoleChoices = (

@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin, BaseUserManager
 from django.contrib.auth.models import Group
+from django.db.models import Q, F
+
 
 # Create your models here.
 class CustomUserManager(BaseUserManager):
@@ -35,6 +37,8 @@ class CustomUserManager(BaseUserManager):
         elif user.role == "cu":
             certified_user_group, _ = Group.objects.get_or_create(name = "Certified_user")
             user.groups.add(certified_user_group)
+        
+        UserSettings.objects.create(user_id = user)
 
         return user
 
@@ -65,6 +69,7 @@ class CustomUserManager(BaseUserManager):
         user.groups.add(admin_user_group)
 
         return user
+
 
 class CustomUser(AbstractBaseUser, PermissionsMixin):
     roles = [
@@ -100,4 +105,41 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.username
+
+
+class UserSettings(models.Model):
+    theme_choices = (
+        ('black theme', 'black theme'),
+        ('white theme', 'white theme')
+    )
+    language_choices = (
+        ('Arabic', 'Arabic'),
+        ('English', 'English')
+    )
+    user_id = models.OneToOneField(CustomUser, on_delete=models.CASCADE, null=False, blank=False)
+    theme = models.CharField(max_length=20, choices=theme_choices, default='white theme')
+    language = models.CharField(max_length=20, choices=language_choices, default='English')
+    is_only_contact_chat = models.BooleanField(default=False)
+
+
+class UserContactList(models.Model):
+    owner_id = models.ForeignKey(CustomUser, on_delete=models.CASCADE, null=False, blank=False, related_name='contact_list_owner')
+    contact_user_id = models.ForeignKey(CustomUser, on_delete=models.CASCADE, null=False, blank=False, related_name='contacted_user_id')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=~Q(owner_id=F('contact_user_id')),
+                name='owner_id_not_equal_contact_user_id'
+            )
+        ]
+        unique_together = ('owner_id', 'contact_user_id') 
+
+
+class UserBlockList(models.Model):
+    owner_id = models.ForeignKey(CustomUser, on_delete=models.CASCADE, null=False, blank=False, related_name='block_list_owner')
+    blocked_user_id = models.ForeignKey(CustomUser, on_delete=models.CASCADE, null=False, blank=False, related_name='blocked_user_id')
+    blocked_at = models.DateTimeField(auto_now_add=True)
+
 
