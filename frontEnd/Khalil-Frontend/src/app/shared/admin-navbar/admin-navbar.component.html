@@ -1,0 +1,44 @@
+<nav class="navbar">
+    <div class="navbar-container">
+        <div class="navbar-brand-group">
+            <button class="menu-toggle" (click)="toggleMenu()" [class.active]="isMenuOpen">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="navbar-brand">
+                <a routerLink="/" class="logo-link">
+                    <img src="/Khalil_logo.png" alt="Khalil Logo" class="navbar-logo">
+                </a>
+            </div>
+        </div>
+
+        <ul class="nav-menu" [class.mobile-open]="isMenuOpen">
+            <li class="nav-item">
+                <a routerLink="/admin/chats" class="nav-link" [class.active]="isActive('/admin/chats')" (click)="closeMenu()">Chats</a>
+            </li>
+            <li class="nav-item">
+                <a routerLink="/admin/users" class="nav-link" [class.active]="isActive('/admin/users')"
+                    (click)="closeMenu()">Users</a>
+            </li>
+            <li class="nav-item">
+                <a routerLink="/admin/manage-learning-content" class="nav-link" [class.active]="isActive('/admin/manage-learning-content')"
+                    (click)="closeMenu()">Learning Paths</a>
+            </li>
+        </ul>
+
+        <div class="navbar-actions">
+            <ng-container *ngIf="isLoggedIn$ | async; else authButtons">
+                <a routerLink="/profile" class="btn btn-primary btn-profile" (click)="closeMenu()">
+                    <img src="/profile.svg" alt="Profile" class="profile-icon">
+                </a>
+                <button class="btn btn-primary" (click)="onLogout()">Logout</button>
+            </ng-container>
+            <ng-template #authButtons>
+                <a routerLink="/signin" class="btn btn-primary" (click)="closeMenu()">Log in</a>
+                <a routerLink="/signup" class="btn btn-primary" (click)="closeMenu()">Sign Up</a>
+            </ng-template>
+        </div>
+    </div>
+</nav>

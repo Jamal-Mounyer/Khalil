@@ -1,0 +1,78 @@
+<div class="chat-admin-container">
+    <div class="header-section">
+        <h1>Community Groups Administration</h1>
+        <p class="subtitle">Manage community messaging groups, rename or remove groups</p>
+        <button class="btn-primary create-btn" (click)="showCreateForm = !showCreateForm">
+            {{ showCreateForm ? 'Cancel' : '+ Create New Group' }}
+        </button>
+    </div>
+
+    <!-- Create Group Form -->
+    <div *ngIf="showCreateForm" class="create-form-card">
+        <h3>Create New Community Group</h3>
+        <div class="form-group">
+            <input type="text" [(ngModel)]="newGroupName" placeholder="Enter group name..." class="form-input">
+            <button class="btn-primary" (click)="createGroup()" [disabled]="!newGroupName.trim()">Create Group</button>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    <div *ngIf="error" class="alert alert-error">{{ error }}</div>
+    <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading groups...</p>
+    </div>
+
+    <!-- Groups Table -->
+    <div *ngIf="!isLoading && groups.length > 0" class="table-card">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Group Name</th>
+                    <th>Type</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let group of groups">
+                    <td>#{{ group.id }}</td>
+                    <td>
+                        <ng-container *ngIf="editingGroupId !== group.id; else editField">
+                            <span class="group-name">{{ group.group_name }}</span>
+                        </ng-container>
+                        <ng-template #editField>
+                            <div class="edit-input-group">
+                                <input type="text" [(ngModel)]="editName" class="edit-input">
+                                <button class="btn-save" (click)="saveName(group.id)">Save</button>
+                                <button class="btn-cancel" (click)="cancelEdit()">Cancel</button>
+                            </div>
+                        </ng-template>
+                    </td>
+                    <td>
+                        <span class="type-badge">{{ group.type }}</span>
+                    </td>
+                    <td>{{ group.created_at | date:'medium' }}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-action" *ngIf="editingGroupId !== group.id" (click)="startEdit(group)">
+                                Rename
+                            </button>
+                            <button class="btn-action btn-danger" (click)="deleteGroup(group.id)">
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div *ngIf="!isLoading && groups.length === 0" class="empty-state">
+        <p>No group chats found.</p>
+    </div>
+</div>

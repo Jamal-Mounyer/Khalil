@@ -1,0 +1,77 @@
+<div class="sidebar-header">
+  <div class="header-top">
+    <h2>Conversations</h2>
+    <button class="new-chat-btn" (click)="openNewChatModal()" title="New Chat">
+      <img src="/add.svg" alt="Add" />
+    </button>
+  </div>
+  <div class="search-bar">
+    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    <input type="text" placeholder="Search community..." />
+  </div>
+</div>
+
+<div class="tabs-container">
+  <button class="tab-btn" [class.active]="activeTab === 'dm'" (click)="setTab('dm')">Private</button>
+  <button class="tab-btn" [class.active]="activeTab === 'groups'" (click)="setTab('groups')">Groups</button>
+  <button class="tab-btn" [class.active]="activeTab === 'explore'" (click)="setTab('explore')">Explore</button>
+</div>
+
+<div class="scrollable-list" *ngIf="{ chats: chats$ | async, groups: groups$ | async } as data">
+  
+  <!-- Private Messages Section -->
+  <ng-container *ngIf="activeTab === 'dm'">
+    <div *ngFor="let chat of data.chats" class="contact-item"
+      [class.active]="activeChat?.id === chat.id && !activeChat?.group_name" (click)="selectChat(chat)">
+      <div class="avatar-wrapper">
+        <div class="avatar">
+          <img src="https://ui-avatars.com/api/?name={{getDisplayName(chat)}}&background=014d33&color=fff" alt="Avatar" />
+        </div>
+      </div>
+      <div class="contact-info">
+        <h4>{{getDisplayName(chat)}}</h4>
+      </div>
+      <div class="meta">
+        <span class="time">{{chat.created_at | date:'shortTime'}}</span>
+      </div>
+    </div>
+    <div *ngIf="!data.chats || data.chats.length === 0" class="empty-state">
+      <p>No private messages.</p>
+    </div>
+  </ng-container>
+
+  <!-- Groups Section -->
+  <ng-container *ngIf="activeTab === 'groups'">
+    <div *ngFor="let group of data.groups" class="contact-item group-item"
+      [class.active]="activeChat?.id === group.id && activeChat?.group_name" (click)="selectChat(group)">
+      <div class="avatar-wrapper">
+        <div class="avatar group-avatar">
+          <img src="https://ui-avatars.com/api/?name={{group.group_name}}&background=c19a4e&color=fff&bold=true"
+            alt="Group" />
+        </div>
+      </div>
+      <div class="contact-info">
+        <h4>{{group.group_name}}</h4>
+        <p>{{group.type}}</p>
+      </div>
+      <div class="meta">
+        <span class="time">Group</span>
+      </div>
+    </div>
+    <div *ngIf="!data.groups || data.groups.length === 0" class="empty-state">
+      <p>No community groups.</p>
+    </div>
+  </ng-container>
+
+  <!-- Explore Section -->
+  <ng-container *ngIf="activeTab === 'explore'">
+    <div class="empty-state">
+      <p>Explore public communities (Coming Soon)</p>
+    </div>
+  </ng-container>
+
+</div>

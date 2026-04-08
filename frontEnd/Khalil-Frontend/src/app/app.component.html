@@ -1,2 +1,9 @@
-<app-navbar></app-navbar>
+<app-admin-navbar *ngIf="isAdmin"></app-admin-navbar>
+<app-navbar *ngIf="!isAdmin"></app-navbar>
 <router-outlet></router-outlet>
+
+<app-chatbot *ngIf="isChatbotOpen && (authService.isLoggedIn$ | async)" (closeChat)="toggleChatbot()"></app-chatbot>
+
+<button class="floating-chat-btn" id="floatingChatBtn" (click)="toggleChatbot()">
+  <img src="/icons8-chatbot-48.png" alt="Chat Bot" />
+</button>

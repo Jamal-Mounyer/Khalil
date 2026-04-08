@@ -1,0 +1,53 @@
+<div class="chats-page">
+  <section class="hero-section">
+    <div class="hero-decoration">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-2"></div>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="chat-wrapper">
+      <div class="chat-container">
+        <div class="chat-sidebar">
+          <app-chat-contact 
+            [activeChat]="activeChat" 
+            (chatSelected)="onChatSelected($event)"
+            (openNewChat)="openNewChatModal()">
+          </app-chat-contact>
+        </div>
+        <div class="chat-main">
+          <app-chat-messages [activeChat]="activeChat"></app-chat-messages>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Chat Modal Host (Global to Page) -->
+  <div class="modal-overlay" *ngIf="showNewChatModal" (click)="closeNewChatModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <h3>Start a New Chat</h3>
+      <p>Enter the User ID of the person you want to message.</p>
+
+      <div class="input-field">
+        <input 
+          type="number" 
+          [(ngModel)]="newChatRecipientId" 
+          placeholder="User ID (e.g., 5)"
+          (keyup.enter)="createNewChat()"
+          autofocus />
+      </div>
+
+      <div class="modal-actions">
+        <button class="cancel-btn" (click)="closeNewChatModal()">Cancel</button>
+        <button 
+          class="create-btn" 
+          [disabled]="!newChatRecipientId || isCreating" 
+          (click)="createNewChat()">
+          {{ isCreating ? 'Creating...' : 'Start Chat' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
