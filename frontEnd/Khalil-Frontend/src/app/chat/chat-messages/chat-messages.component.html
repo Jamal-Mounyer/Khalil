@@ -1,0 +1,86 @@
+<div *ngIf="activeChat; else noChat" class="chat-container-inner">
+  <div class="chat-header">
+    <div class="chat-header-info">
+      <div class="avatar-wrapper">
+        <div class="avatar" [class.group-avatar]="activeChat.group_name">
+          <img
+            src="https://ui-avatars.com/api/?name={{activeChat.group_name || 'User ' + activeChat.id}}&background={{activeChat.group_name ? 'c19a4e' : '014d33'}}&color=fff"
+            alt="Avatar" />
+        </div>
+        <div class="status-dot"></div>
+      </div>
+      <div>
+        <h3>{{ activeChat.group_name || 'User ' + (activeChat.id) }}</h3>
+        <span class="status">{{ activeChat.group_name ? (activeChat.type | titlecase) : 'Private Conversation' }}</span>
+      </div>
+    </div>
+    <div class="chat-actions">
+      <button class="action-btn" title="More">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="1"></circle>
+          <circle cx="12" cy="5" r="1"></circle>
+          <circle cx="12" cy="19" r="1"></circle>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="messages-container">
+    <div *ngFor="let msg of messages" class="message" [class.sent]="msg.sender === currentUser?.id"
+      [class.received]="msg.sender !== currentUser?.id">
+
+      <div class="avatar-small" *ngIf="msg.sender !== currentUser?.id">
+        <img src="https://ui-avatars.com/api/?name=User+{{msg.sender}}&background=014d33&color=fff" alt="Avatar" />
+      </div>
+
+      <div class="message-bubble">
+        <div class="sender-name" *ngIf="activeChat.group_name && msg.sender !== currentUser?.id">
+          User {{msg.sender}}
+        </div>
+        <div class="message-content">
+          <p>{{msg.content}}</p>
+        </div>
+        <div class="msg-footer">
+          <span class="msg-time">{{msg.created_at | date:'shortTime'}}</span>
+          <svg *ngIf="msg.sender === currentUser?.id" width="14" height="14" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="messages.length === 0" class="empty-messages">
+      <p *ngIf="!activeChat.group_name">Start a private conversation.</p>
+      <div *ngIf="activeChat.group_name" class="group-welcome">
+        <p>Welcome to <strong>{{activeChat.group_name}}</strong>!</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-input-container">
+    <div class="input-wrapper">
+      <input type="text" [(ngModel)]="newMessage" (keyup.enter)="onSendMessage()" placeholder="Type a message..."
+        dir="auto" />
+    </div>
+    <button class="send-btn" (click)="onSendMessage()">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" viewBox="0 0 24 24">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<ng-template #noChat>
+  <div class="no-chat-selected">
+    <div class="no-chat-icon">
+      <svg width="80" height="80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+    </div>
+    <h2>Your Khalil Community</h2>
+    <p>Select a learning group or a direct message to start connecting with others.</p>
+  </div>
+</ng-template>

@@ -10,6 +10,7 @@ import { CoursesComponent } from './learning/courses/courses.component';
 import { CourseDetailsComponent } from './learning/course-details/course-details.component';
 import { LessonComponent } from './learning/lesson/lesson.component';
 import { CourseProgressComponent } from './learning/course-progress/course-progress.component';
+import { ChatsComponent } from './chat/chats/chats.component';
 
 export const routes: Routes = [
       { path: '', component: LandingPageComponent },
@@ -24,4 +25,5 @@ export const routes: Routes = [
       { path: 'learning/lesson/:id', component: LessonComponent },
       { path: 'learning/course-progress', component: CourseProgressComponent },
       { path: 'community', component: LandingPageComponent },
+      { path: 'chats', component: ChatsComponent }
 ];

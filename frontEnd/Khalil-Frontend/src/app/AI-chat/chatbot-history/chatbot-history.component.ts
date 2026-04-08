@@ -1,0 +1,32 @@
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+export interface ChatSession {
+  id: string;
+  title: string;
+  lastMessage?: string;
+  time: Date;
+  messages: any[];
+}
+
+@Component({
+  selector: 'app-chatbot-history',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './chatbot-history.component.html',
+  styleUrl: './chatbot-history.component.css'
+})
+export class ChatbotHistoryComponent {
+  @Input() sessions: ChatSession[] = [];
+  @Input() activeSessionId: string = '';
+  @Output() selectSession = new EventEmitter<string>();
+  @Output() newChat = new EventEmitter<void>();
+
+  onSelect(sessionId: string) {
+    this.selectSession.emit(sessionId);
+  }
+
+  onNewChat() {
+    this.newChat.emit();
+  }
+}

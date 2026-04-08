@@ -1,0 +1,47 @@
+.floating-chat-btn {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border: none;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.floating-chat-btn:hover {
+  transform: translateY(-5px) scale(1.05);
+  box-shadow: 0 12px 32px rgba(16, 185, 129, 0.35);
+  background: #c19a4e;
+}
+
+.floating-chat-btn img {
+  width: 44px;
+  height: 44px;
+  transition: all 0.3s ease;
+}
+
+.floating-chat-btn:hover img {
+  transform: rotate(10deg);
+}
+
+@media (max-width: 600px) {
+  .floating-chat-btn {
+    bottom: 20px;
+    right: 20px;
+    width: 54px;
+    height: 54px;
+  }
+
+  .floating-chat-btn img {
+    width: 26px;
+    height: 26px;
+  }
+}
