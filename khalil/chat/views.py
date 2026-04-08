@@ -42,7 +42,7 @@ class GroupMessageList(generics.ListAPIView):
     serializer_class = GroupMessageSerializer
 
     def get(self, request: Request, *args, **kwargs):
-        self.queryset = GroupMessage.objects.filter(group = request.data['pk'])
+        self.queryset = GroupMessage.objects.filter(group = kwargs.get('pk'))
         return super().get(request, *args, **kwargs)
 
 
@@ -80,7 +80,7 @@ class PrivateMessageList(generics.ListAPIView):
     serializer_class = PrivateMessageSerializer
 
     def get(self, request: Request, *args, **kwargs):
-        self.queryset = PrivateMessage.objects.filter(chat = request.data['pk'])
+        self.queryset = PrivateMessage.objects.filter(chat = kwargs.get('pk'))
         return super().get(request, *args, **kwargs)
 
 

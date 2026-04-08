@@ -25,11 +25,11 @@ class IsGroupChatOwner(BasePermission):
     
 
 class IsGroupChatMember(BasePermission):
-    def has_permission(self, request, view):
-        return GroupMember.objects.filter(user = request.user, chat = request.data['pk']).exists()
+    def has_permission(self, request: Request, view):
+        return GroupMember.objects.filter(user = request.user, chat = view.kwargs.get('pk')).exists()
     
 
 class IsPrivateChatMember(BasePermission):
     def has_permission(self, request, view):
-        chat = PrivateChat.objects.get(id = request.data['pk'])
+        chat = PrivateChat.objects.get(pk = view.kwargs.get('pk'))
         return chat.first_side == request.user or chat.second_side == request.user
