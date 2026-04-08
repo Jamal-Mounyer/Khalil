@@ -12,7 +12,7 @@ class CanCreateGroup(BasePermission):
         if request.method in SAFE_METHODS:
             return True
         
-        if request.data['type'] == 'course group':
+        if request.data.get('type') == 'course group':
             return request.user.role == 'cu'
         
         return bool(request.user and request.user.is_authenticated)
