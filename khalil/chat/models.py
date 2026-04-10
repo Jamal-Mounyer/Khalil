@@ -56,10 +56,16 @@ class GroupChat(models.Model):
         return self.group_name    
 
 
+def group_image_path(instance, filename):
+    return f'group_icons/group_{instance.id}/{filename}'
+
 class GroupSettings(models.Model):
     group = models.OneToOneField(GroupChat, on_delete=models.CASCADE, related_name='settings')
     is_only_admins_chat = models.BooleanField(default=False)
-    group_icon_url = models.URLField(blank=True)
+    group_icon = models.ImageField(upload_to=group_image_path,
+        null=True,
+        blank=True
+    )
     is_closed_enroll = models.BooleanField(default=False)
     # is_request_needed = models.BooleanField(default=False)
     
@@ -94,9 +100,3 @@ class GroupMessage(models.Model):
         return self.content
 
 
-# class Prompt(models.Model):
-#     chat = models.ForeignKey(GroupChat, on_delete=models.CASCADE)
-#     created_at = models.DateTimeField(auto_now_add=True)
-#     content = models.TextField()
-#     response_message = models.TextField()
-#     rating = models.IntegerField(null=True, blank=True)

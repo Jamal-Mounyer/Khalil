@@ -15,5 +15,7 @@ urlpatterns = [
     path('my-account/', AccountDetailUpdateDestroy.as_view(), name = 'detail_destroy_update_account'),
     path('<int:pk>/', AccountDetail.as_view(), name = 'detail_account_for_admin'),
     path('contact-list/', ContactListListCreate.as_view()),
+    path("forgot-password/", ForgotPasswordView.as_view()),
+    path("reset-password/", ResetPasswordView.as_view()),
 ]
 

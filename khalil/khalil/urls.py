@@ -16,6 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
+
 
 
 urlpatterns = [
@@ -24,6 +27,7 @@ urlpatterns = [
     path('api/accounts/', include('accounts.urls', namespace='accounts')),
     path('api/report/', include('report_api.urls', namespace='report_api'), ),
     path('api/course/', include('course_api.urls', namespace='course_api')),
-    # temp:
     path('api/chat/', include('chat.urls',)),
-]
+    path('api/chatbot/', include('chatbot.urls',)),
+    
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

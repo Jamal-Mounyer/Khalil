@@ -16,6 +16,29 @@ class GroupChatUpdateSerializer(serializers.ModelSerializer):
         fields = ('group_name',)  
 
 
+class GroupSettingsSerializer(serializers.ModelSerializer):
+    group_icon_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = GroupSettings
+        fields = ('id', 'group', 'is_only_admins_chat', 
+                  'group_icon', 'is_closed_enroll', 'group_icon_url')
+        read_only_fields = ('group', 'id')
+
+    def get_group_icon_url(self, obj):
+        request = self.context.get('request')
+        if obj.group_icon:
+            return request.build_absolute_uri(obj.group_icon.url)
+        return None
+
+
+class GroupMemberSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = GroupMember
+        fields = ('user', 'chat', 'role')
+    
+
 class GroupMessageSerializer(serializers.ModelSerializer):
 
     class Meta:

@@ -1,6 +1,10 @@
 from .models import *
+from chat.models import PrivateChat
 from .serializers import *
+from .utils import create_reset_token
 from chat.serializers import PrivateChatSerializer
+from django.core.mail import send_mail
+from django.contrib.auth.hashers import make_password
 from rest_framework.response import Response
 from rest_framework.request import Request
 from rest_framework import status
@@ -9,6 +13,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser, B
 from rest_framework import generics
 from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.tokens import AccessToken
+
 
 # Create your views here.
 class NormalCustomUserCreate(APIView):
@@ -91,10 +97,70 @@ class ContactListListCreate(generics.ListCreateAPIView):
         self.perform_create(serializer)
         headers = self.get_success_headers(serializer.data)
 
-        serializer2 = PrivateChatSerializer(data = {'first_side': request.data['owner_id'],
-                                                    'second_side': request.data['contact_user_id']})
-        
-        serializer2.is_valid(raise_exception=True)
-        serializer2.save()
+        chat = PrivateChat.objects.filter(second_side = request.data['owner_id']
+                                          , first_side = request.data['contact_user_id'])
+        if(not chat.exists()):
+            serializer2 = PrivateChatSerializer(data = {'first_side': request.data['owner_id'],
+                                                        'second_side': request.data['contact_user_id']})
+            
+            serializer2.is_valid(raise_exception=True)
+            serializer2.save()
 
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+
+# For it to work, you need to connect to mobile hotpost because the wifi blocks smtp
+class ForgotPasswordView(APIView):
+    permission_classes = [AllowAny]
+    def post(self, request):
+        serializer = ForgotPasswordSerializer(data=request.data)
+
+        if serializer.is_valid():
+            email = serializer.validated_data['email']
+
+            # Always respond same message (security)
+            try:
+                user = CustomUser.objects.get(email=email)
+
+                token = create_reset_token(user)
+
+                reset_link = f"http://your-frontend.com/reset-password?token={token}"
+                send_mail(
+                    subject="Reset Password",
+                    message=f"Reset your password using this link: {reset_link}",
+                    from_email="jamal.aldeen.almoner1@gmail.com",
+                    recipient_list=[email],
+                )
+
+            except CustomUser.DoesNotExist:
+                pass
+
+            return Response({"message": "If email exists, reset link was sent"})
+
+        return Response(serializer.errors, status=400)
+    
+
+class ResetPasswordView(APIView):
+    def post(self, request):
+        token_str = request.data.get("token")
+        new_password = request.data.get("new_password")
+
+        if not token_str or not new_password:
+            return Response({"error": "Missing fields"}, status=400)
+
+        try:
+            token = AccessToken(token_str)
+
+            # Validate purpose
+            if token.get("type") != "password_reset":
+                return Response({"error": "Invalid token type"}, status=400)
+
+            user_id = token.get("user_id")
+            user = CustomUser.objects.get(id=user_id)
+
+            user.password = make_password(new_password)
+            user.save()
+
+            return Response({"message": "Password reset successful"})
+
+        except Exception:
+            return Response({"error": "Invalid or expired token"}, status=400)

@@ -66,8 +66,17 @@ class CustomTokenObtainPairSerializer(TokenObtainSerializer):
 
 
 class ContactListSerializer(serializers.ModelSerializer):
+    owner_username = serializers.CharField(source='owner_id.username', read_only=True)
+    contact_user_username = serializers.CharField(source='contact_user_id.username', read_only=True)
 
     class Meta:
         model = UserContactList
-        fields = ('__all__')
-        
+        fields = ('owner_id', 'owner_username', 'contact_user_id', 'contact_user_username', 'created_at')
+        read_only_fields = ('owner_username', 'contact_user_username')
+
+
+class ForgotPasswordSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+    def validate_email(self, value):
+        return value.lower().strip()

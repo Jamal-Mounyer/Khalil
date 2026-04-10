@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'course_api.apps.CourseApiConfig',
     # 'notifications.apps.NotificationsConfig',
     'report_api.apps.ReportApiConfig',
+    'chatbot.apps.ChatbotConfig',
 ]
 
 MIDDLEWARE = [
@@ -207,5 +208,15 @@ SIMPLE_JWT = {
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:4200',
 ]
+
+MEDIA_ROOT = 'media/'
+MEDIA_URL = '/media/'
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = getenv('EMAIL_PORT')
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = getenv('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = getenv('EMAIL_HOST_PASSWORD')
 
 AUTH_USER_MODEL = 'accounts.CustomUser'

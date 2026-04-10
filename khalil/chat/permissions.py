@@ -20,16 +20,34 @@ class CanCreateGroup(BasePermission):
 
 class IsGroupChatOwner(BasePermission):
     # what if created by is null?
-    def has_object_permission(self, request, view, obj):
+    def has_object_permission(self, request, view, obj: GroupChat):
         return request.user == obj.created_by
-    
+
+
+class IsGroupChatAdmin(BasePermission):
+    def has_permission(self, request, view):
+        return GroupMember.objects.get(
+                    chat = view.kwargs.get('pk'), 
+                    user = request.user
+                ).role == 'group admin'
+
 
 class IsGroupChatMember(BasePermission):
     def has_permission(self, request: Request, view):
         return GroupMember.objects.filter(user = request.user, chat = view.kwargs.get('pk')).exists()
-    
+
+
+class IsNotClosedEnrollGroup(BasePermission):
+    def has_permission(self, request, view):
+        return not GroupSettings.objects.get(group = view.kwargs.get('pk')).is_closed_enroll
+
 
 class IsPrivateChatMember(BasePermission):
     def has_permission(self, request, view):
         chat = PrivateChat.objects.get(pk = view.kwargs.get('pk'))
         return chat.first_side == request.user or chat.second_side == request.user
+    
+
+class IsSafeMethodsRequest(BasePermission):
+    def has_permission(self, request, view):
+        return request.method in SAFE_METHODS
