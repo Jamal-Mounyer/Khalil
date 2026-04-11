@@ -2,6 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChatService, GroupChat } from '../../services/chat.service';
+import { AuthService } from '../../services/auth.service';
+import { AdminService } from '../../services/admin.service';
+import { ChatApiService } from '../../services/chat-api.service';
+import { IdentityService } from '../../services/identity.service';
 
 @Component({
   selector: 'app-chat-admin',
@@ -15,27 +19,46 @@ export class ChatAdminComponent implements OnInit {
   isLoading = true;
   error: string | null = null;
   successMessage: string | null = null;
-  
+
   editingGroupId: number | null = null;
   editName: string = '';
-  
+
   showCreateForm = false;
   newGroupName = '';
 
-  constructor(private chatService: ChatService) {}
+  showMembersModal = false;
+  selectedMembers: any[] = [];
+  currentGroup: GroupChat | null = null;
+  loadingMembers = false;
+
+  showSettingsModal = false;
+  currentSettings: any = null;
+  savingSettings = false;
+  currentSettingsGroup: GroupChat | null = null;
+
+  constructor(
+    private chatService: ChatService,
+    private authService: AuthService,
+    private adminService: AdminService,
+    private chatApiService: ChatApiService,
+    public identityService: IdentityService
+  ) { }
 
   ngOnInit(): void {
     this.loadGroups();
+    this.identityService.fetchAllUsers();
   }
+
+
 
   loadGroups(): void {
     this.isLoading = true;
-    this.chatService.fetchGroupList().subscribe({
-      next: (data) => {
-        this.groups = data;
+    this.chatApiService.fetchGroupList().subscribe({
+      next: (data: GroupChat[]) => {
+        this.groups = data.sort((a, b) => a.id - b.id);
         this.isLoading = false;
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Error loading groups:', err);
         this.error = 'Failed to load group chats.';
         this.isLoading = false;
@@ -45,8 +68,8 @@ export class ChatAdminComponent implements OnInit {
 
   createGroup(): void {
     if (!this.newGroupName.trim()) return;
-    
-    this.chatService.createGroupChat(this.newGroupName).subscribe({
+
+    this.adminService.createGroupChat(this.newGroupName).subscribe({
       next: () => {
         this.successMessage = 'New group created successfully!';
         this.newGroupName = '';
@@ -64,7 +87,7 @@ export class ChatAdminComponent implements OnInit {
 
   deleteGroup(id: number): void {
     if (confirm('Are you sure you want to delete this group? This will remove all messages.')) {
-      this.chatService.deleteGroupChat(id).subscribe({
+      this.adminService.deleteGroupChat(id).subscribe({
         next: () => {
           this.successMessage = 'Group deleted successfully.';
           this.loadGroups();
@@ -91,8 +114,8 @@ export class ChatAdminComponent implements OnInit {
 
   saveName(id: number): void {
     if (!this.editName.trim()) return;
-    
-    this.chatService.updateGroupChatName(id, this.editName).subscribe({
+
+    this.adminService.updateGroupChatName(id, this.editName).subscribe({
       next: () => {
         this.successMessage = 'Group name updated.';
         this.editingGroupId = null;
@@ -105,5 +128,100 @@ export class ChatAdminComponent implements OnInit {
         setTimeout(() => this.error = null, 3000);
       }
     });
+  }
+
+  viewParticipants(group: GroupChat): void {
+    this.currentGroup = group;
+    this.showMembersModal = true;
+    this.loadingMembers = true;
+    this.selectedMembers = [];
+    this.error = null;
+
+    this.chatApiService.joinGroup(group.id).subscribe({
+      next: () => {
+        this.chatService.joinGroupLocally(group.id);
+        this.fetchMembersList(group.id);
+      },
+      error: (joinErr: any) => {
+        this.fetchMembersList(group.id);
+      }
+    });
+  }
+
+  private fetchMembersList(groupId: number): void {
+    this.adminService.getGroupMembers(groupId).subscribe({
+      next: (members) => {
+        this.selectedMembers = members
+          .filter(m => m.chat === groupId)
+          .sort((a, b) => a.user - b.user);
+        this.loadingMembers = false;
+      },
+      error: (err) => {
+        console.error('Final member fetch failed:', err);
+        this.error = err.status === 403
+          ? 'Access denied. You do not have permission to view members of this closed community.'
+          : 'Failed to load participants list.';
+        this.loadingMembers = false;
+      }
+    });
+  }
+
+  closeMembersModal(): void {
+    this.showMembersModal = false;
+    this.selectedMembers = [];
+    this.currentGroup = null;
+  }
+
+  getUserInfo(userId: number): any {
+    const userMap = (this.identityService as any).userMapSubject?.value || new Map();
+    return userMap.get(userId) || { username: 'Unknown', email: 'N/A' };
+  }
+
+  openSettings(group: GroupChat): void {
+    this.currentSettingsGroup = group;
+    this.showSettingsModal = true;
+    this.currentSettings = null;
+
+    this.adminService.getGroupSettings(group.id).subscribe({
+      next: (settings) => {
+        this.currentSettings = settings;
+      },
+      error: (err) => {
+        console.error('Error loading settings:', err);
+        this.error = 'Failed to load group settings.';
+        setTimeout(() => this.error = null, 3000);
+      }
+    });
+  }
+
+  saveSettings(): void {
+    if (!this.currentSettingsGroup || !this.currentSettings) return;
+
+    this.savingSettings = true;
+    const updateData = {
+      is_closed_enroll: this.currentSettings.is_closed_enroll,
+      is_only_admins_chat: this.currentSettings.is_only_admins_chat
+    };
+
+    this.adminService.updateGroupSettings(this.currentSettingsGroup.id, updateData).subscribe({
+      next: () => {
+        this.successMessage = 'Settings updated successfully.';
+        this.showSettingsModal = false;
+        this.savingSettings = false;
+        setTimeout(() => this.successMessage = null, 3000);
+      },
+      error: (err) => {
+        console.error('Error saving settings:', err);
+        this.error = 'Failed to save settings.';
+        this.savingSettings = false;
+        setTimeout(() => this.error = null, 3000);
+      }
+    });
+  }
+
+  closeSettingsModal(): void {
+    this.showSettingsModal = false;
+    this.currentSettings = null;
+    this.currentSettingsGroup = null;
   }
 }

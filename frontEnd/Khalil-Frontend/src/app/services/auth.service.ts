@@ -63,7 +63,7 @@ export class AuthService {
     }
 
     forgotPassword(data: any): Observable<any> {
-        return this.http.post(`${this.apiUrl}/forgot-password`, data);
+        return this.http.post(`${this.apiUrl}/api/accounts/forgot-password/`, data);
     }
 
     refreshToken(): Observable<any> {

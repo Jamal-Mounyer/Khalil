@@ -4,13 +4,13 @@
       <div class="avatar-wrapper">
         <div class="avatar" [class.group-avatar]="activeChat.group_name">
           <img
-            src="https://ui-avatars.com/api/?name={{activeChat.group_name || 'User ' + activeChat.id}}&background={{activeChat.group_name ? 'c19a4e' : '014d33'}}&color=fff"
+            src="{{ activeChat.group_name ? getGroupAvatarUrl(activeChat.group_name) : getAvatarUrl(getChatPartnerName()) }}"
             alt="Avatar" />
         </div>
         <div class="status-dot"></div>
       </div>
       <div>
-        <h3>{{ activeChat.group_name || 'User ' + (activeChat.id) }}</h3>
+        <h3>{{ getChatPartnerName() }}</h3>
         <span class="status">{{ activeChat.group_name ? (activeChat.type | titlecase) : 'Private Conversation' }}</span>
       </div>
     </div>
@@ -36,12 +36,12 @@
       [class.received]="msg.sender !== currentUser?.id">
 
       <div class="avatar-small" *ngIf="msg.sender !== currentUser?.id">
-        <img src="https://ui-avatars.com/api/?name=User+{{msg.sender}}&background=014d33&color=fff" alt="Avatar" />
+        <img [src]="getAvatarUrl(getUserName(msg.sender))" alt="Avatar" />
       </div>
 
       <div class="message-bubble">
         <div class="sender-name" *ngIf="activeChat.group_name && msg.sender !== currentUser?.id">
-          User {{msg.sender}}
+          {{ getUserName(msg.sender) }}
         </div>
         <div class="message-content">
           <p>{{msg.content}}</p>

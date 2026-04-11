@@ -241,7 +241,9 @@
 }
 
 @media (max-width: 768px) {
-  .sidebar-header, .section-label {
+
+  .sidebar-header,
+  .section-label {
     display: none;
   }
 
@@ -254,7 +256,8 @@
     margin-right: 0;
   }
 
-  .contact-info, .meta {
+  .contact-info,
+  .meta {
     display: none;
   }
 }
@@ -266,4 +269,116 @@
 .scrollable-list::-webkit-scrollbar-thumb {
   background: rgba(1, 77, 51, 0.1);
   border-radius: 10px;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(2px);
+  z-index: 9999;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 10vh;
+}
+
+.modal-content.join-modal {
+  background: #ffffff;
+  width: 90%;
+  max-width: 360px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 20px 24px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  animation: modalFadeIn 0.2s ease;
+}
+
+.community-icon-large {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.community-icon-large img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.join-modal h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.join-modal p {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.group-details {
+  font-size: 12px;
+  margin-bottom: 20px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.detail-item {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.modal-actions.full-width {
+  display: flex;
+  gap: 8px;
+}
+
+.join-confirm-btn {
+  flex: 2;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  background: var(--primary-color);
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: white;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }

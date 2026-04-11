@@ -14,22 +14,23 @@
     <input type="text" placeholder="Search community..." />
   </div>
 </div>
-
 <div class="tabs-container">
   <button class="tab-btn" [class.active]="activeTab === 'dm'" (click)="setTab('dm')">Private</button>
   <button class="tab-btn" [class.active]="activeTab === 'groups'" (click)="setTab('groups')">Groups</button>
   <button class="tab-btn" [class.active]="activeTab === 'explore'" (click)="setTab('explore')">Explore</button>
 </div>
 
-<div class="scrollable-list" *ngIf="{ chats: chats$ | async, groups: groups$ | async } as data">
-  
+<div class="scrollable-list"
+  *ngIf="{ chats: chats$ | async, groups: groups$ | async, joinedGroups: joinedGroups$ | async, exploreGroups: exploreGroups$ | async } as data">
+
   <!-- Private Messages Section -->
   <ng-container *ngIf="activeTab === 'dm'">
     <div *ngFor="let chat of data.chats" class="contact-item"
       [class.active]="activeChat?.id === chat.id && !activeChat?.group_name" (click)="selectChat(chat)">
       <div class="avatar-wrapper">
         <div class="avatar">
-          <img src="https://ui-avatars.com/api/?name={{getDisplayName(chat)}}&background=014d33&color=fff" alt="Avatar" />
+          <img src="https://ui-avatars.com/api/?name={{getDisplayName(chat)}}&background=014d33&color=fff"
+            alt="Avatar" />
         </div>
       </div>
       <div class="contact-info">
@@ -46,7 +47,7 @@
 
   <!-- Groups Section -->
   <ng-container *ngIf="activeTab === 'groups'">
-    <div *ngFor="let group of data.groups" class="contact-item group-item"
+    <div *ngFor="let group of data.joinedGroups" class="contact-item group-item"
       [class.active]="activeChat?.id === group.id && activeChat?.group_name" (click)="selectChat(group)">
       <div class="avatar-wrapper">
         <div class="avatar group-avatar">
@@ -59,19 +60,58 @@
         <p>{{group.type}}</p>
       </div>
       <div class="meta">
-        <span class="time">Group</span>
+        <span class="time">Member</span>
       </div>
     </div>
-    <div *ngIf="!data.groups || data.groups.length === 0" class="empty-state">
-      <p>No community groups.</p>
+    <div *ngIf="!data.joinedGroups || data.joinedGroups.length === 0" class="empty-state">
+      <p>No community groups joined yet.</p>
     </div>
   </ng-container>
 
   <!-- Explore Section -->
   <ng-container *ngIf="activeTab === 'explore'">
-    <div class="empty-state">
-      <p>Explore public communities (Coming Soon)</p>
+    <div *ngFor="let group of data.exploreGroups" class="contact-item group-item"
+      [class.active]="activeChat?.id === group.id && activeChat?.group_name" (click)="onGroupClick(group)">
+      <div class="avatar-wrapper">
+        <div class="avatar group-avatar" [class.joined]="isJoined(group.id) | async">
+          <img src="https://ui-avatars.com/api/?name={{group.group_name}}&background=c19a4e&color=fff&bold=true"
+            alt="Group" />
+        </div>
+      </div>
+      <div class="contact-info">
+        <h4>{{group.group_name}}</h4>
+        <p>{{group.type}}</p>
+      </div>
+      <div class="meta">
+        <span class="time" *ngIf="isJoined(group.id) | async">Joined</span>
+        <span class="time" *ngIf="!(isJoined(group.id) | async)">Public Group</span>
+      </div>
+    </div>
+    <div *ngIf="!data.exploreGroups || data.exploreGroups.length === 0" class="empty-state">
+      <p>No communities to explore.</p>
     </div>
   </ng-container>
 
+</div>
+
+<!-- Join Group Modal -->
+<div class="modal-overlay" *ngIf="showJoinModal" (click)="cancelJoin()">
+  <div class="modal-content join-modal" (click)="$event.stopPropagation()">
+    <div class="community-icon-large">
+      <img
+        src="https://ui-avatars.com/api/?name={{groupToJoin?.group_name}}&background=c19a4e&color=fff&size=128&bold=true"
+        alt="Community" />
+    </div>
+
+    <h3>Join Community</h3>
+    <p>Would you like to join <strong>{{groupToJoin?.group_name}}</strong> Group? You'll be able to participate in
+      discussions and see the community history.</p>
+
+    <div class="modal-actions full-width">
+      <button class="cancel-btn" (click)="cancelJoin()">Maybe Later</button>
+      <button class="join-confirm-btn" [disabled]="isJoining" (click)="confirmJoinAction()">
+        {{ isJoining ? 'Joining...' : 'Join Now' }}
+      </button>
+    </div>
+  </div>
 </div>

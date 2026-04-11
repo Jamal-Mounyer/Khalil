@@ -1,24 +1,32 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ChatbotService {
-  private apiUrl = 'http://127.0.0.1:8000/api/chatbot/ask/';
+  private apiUrl = 'http://127.0.0.1:8000/api/chatbot/chat/';
 
-  constructor(private http: HttpClient, private authService: AuthService) {}
+  constructor(private http: HttpClient) {}
 
-  sendMessage(content: string, sessionId: string): Observable<any> {
-    const headers = new HttpHeaders().set('Authorization', `Bearer ${localStorage.getItem('access_token')}`);
-    
-    const body = {
-      message: content,
-      session_id: sessionId
-    };
+  private getHeaders(): HttpHeaders {
+    return new HttpHeaders().set('Authorization', `Bearer ${localStorage.getItem('access_token')}`);
+  }
 
-    return this.http.post<any>(this.apiUrl, body, { headers });
+  getSessions(): Observable<any[]> {
+    return this.http.get<any[]>(this.apiUrl, { headers: this.getHeaders() });
+  }
+
+  createSession(): Observable<any> {
+    return this.http.post<any>(this.apiUrl, {}, { headers: this.getHeaders() });
+  }
+
+  getHistory(sessionId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}${sessionId}/prompts/`, { headers: this.getHeaders() });
+  }
+
+  sendPrompt(sessionId: number, prompt: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}${sessionId}/prompts/`, { prompt }, { headers: this.getHeaders() });
   }
 }

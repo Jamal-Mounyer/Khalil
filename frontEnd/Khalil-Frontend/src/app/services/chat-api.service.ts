@@ -1,0 +1,76 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable, EMPTY } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { Chat, GroupChat, Message } from './chat.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ChatApiService {
+  private apiUrl = 'http://127.0.0.1:8000/api/chat';
+
+  constructor(private http: HttpClient) { }
+
+  private getHeaders(): HttpHeaders {
+    return new HttpHeaders({
+      'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+    });
+  }
+
+  public fetchChatList(): Observable<Chat[]> {
+    return this.http.get<Chat[]>(`${this.apiUrl}/private-chat/`, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.error('Error fetching chats:', err);
+        return EMPTY;
+      })
+    );
+  }
+
+  public fetchGroupList(): Observable<GroupChat[]> {
+    return this.http.get<GroupChat[]>(`${this.apiUrl}/group-chat/`, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.error('Error fetching groups:', err);
+        return EMPTY;
+      })
+    );
+  }
+
+  public fetchPrivateMessages(chatId: number): Observable<Message[]> {
+    return this.http.get<Message[]>(`${this.apiUrl}/private-chat/${chatId}/messages/`, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.error(`Error fetching messages for chat ${chatId}:`, err);
+        return EMPTY;
+      })
+    );
+  }
+
+  public fetchGroupMessages(groupId: number): Observable<Message[]> {
+    return this.http.get<Message[]>(`${this.apiUrl}/group-chat/${groupId}/messages/`, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.error(`Error fetching messages for group ${groupId}:`, err);
+        return EMPTY;
+      })
+    );
+  }
+
+  public createPrivateChat(recipientId: number, currentUserId: number): Observable<any> {
+    return this.http.post<any>(`http://127.0.0.1:8000/api/accounts/contact-list/`, {
+      owner_id: currentUserId,
+      contact_user_id: recipientId
+    }, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.error('Error creating chat:', err);
+        throw err;
+      })
+    );
+  }
+
+  public joinGroup(groupId: number): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/group-chat/${groupId}/join/`, {}, { headers: this.getHeaders() });
+  }
+
+  public getPrivateChatById(id: number): Observable<Chat> {
+    return this.http.get<Chat>(`${this.apiUrl}/private-chat/${id}/`, { headers: this.getHeaders() });
+  }
+}

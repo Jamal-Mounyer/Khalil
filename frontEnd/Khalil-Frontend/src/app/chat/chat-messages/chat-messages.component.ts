@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChatService, Chat, Message, GroupChat } from '../../services/chat.service';
 import { AuthService } from '../../services/auth.service';
+import { ChatApiService } from '../../services/chat-api.service';
+import { IdentityService } from '../../services/identity.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -13,7 +15,7 @@ import { Subscription } from 'rxjs';
   styleUrl: './chat-messages.component.css'
 })
 export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
-  @Input() activeChat: any = null; // Can be Chat or GroupChat
+  @Input() activeChat: any = null;
 
   messages: Message[] = [];
   newMessage: string = '';
@@ -21,7 +23,12 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
   isLoadingHistory: boolean = false;
   private subscriptions: Subscription = new Subscription();
 
-  constructor(private chatService: ChatService, private authService: AuthService) { }
+  constructor(
+    private chatService: ChatService,
+    private authService: AuthService,
+    private chatApiService: ChatApiService,
+    public identityService: IdentityService
+  ) { }
 
   ngOnInit(): void {
     this.authService.getProfile().subscribe(user => {
@@ -44,8 +51,13 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
       this.messages = [];
 
       const fetchObs = this.activeChat.group_name
-        ? this.chatService.fetchGroupMessages(this.activeChat.id)
-        : this.chatService.fetchPrivateMessages(this.activeChat.id);
+        ? this.chatApiService.fetchGroupMessages(this.activeChat.id)
+        : (this.activeChat.id ? this.chatApiService.fetchPrivateMessages(this.activeChat.id) : null);
+
+      if (!fetchObs) {
+        this.isLoadingHistory = false;
+        return;
+      }
 
       fetchObs.subscribe({
         next: (msgs) => {
@@ -72,6 +84,26 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
 
     this.newMessage = '';
     this.scrollToBottom();
+  }
+
+  getChatPartnerName(): string {
+    if (!this.activeChat || !this.currentUser) return '';
+    if (this.activeChat.group_name) return this.activeChat.group_name;
+
+    const otherId = this.activeChat.first_side === this.currentUser.id ? this.activeChat.second_side : this.activeChat.first_side;
+    return this.identityService.getUserName(otherId);
+  }
+
+  getUserName(userId: number): string {
+    return this.identityService.getUserName(userId);
+  }
+
+  getAvatarUrl(name: string): string {
+    return this.identityService.getAvatarUrl(name);
+  }
+
+  getGroupAvatarUrl(name: string): string {
+    return this.identityService.getGroupAvatarUrl(name);
   }
 
   private scrollToBottom(): void {

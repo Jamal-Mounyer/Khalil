@@ -16,11 +16,9 @@
         </div>
     </div>
 
-    <!-- Alerts -->
     <div *ngIf="error" class="alert alert-error">{{ error }}</div>
     <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
 
-    <!-- Loading -->
     <div *ngIf="isLoading" class="loading-state">
         <div class="spinner"></div>
         <p>Loading groups...</p>
@@ -59,6 +57,12 @@
                     <td>{{ group.created_at | date:'medium' }}</td>
                     <td>
                         <div class="actions">
+                            <button class="btn-action btn-participants" (click)="viewParticipants(group)">
+                                Participants
+                            </button>
+                            <button class="btn-action" (click)="openSettings(group)">
+                                Settings
+                            </button>
                             <button class="btn-action" *ngIf="editingGroupId !== group.id" (click)="startEdit(group)">
                                 Rename
                             </button>
@@ -74,5 +78,103 @@
 
     <div *ngIf="!isLoading && groups.length === 0" class="empty-state">
         <p>No group chats found.</p>
+    </div>
+
+    <!-- Participants Modal -->
+    <div *ngIf="showMembersModal" class="modal-overlay" (click)="closeMembersModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3>Participants in {{ currentGroup?.group_name }}</h3>
+                <button class="close-modal" (click)="closeMembersModal()">×</button>
+            </div>
+
+            <div class="modal-body">
+                <div *ngIf="loadingMembers" class="loader-inline">
+                    <div class="spinner small"></div>
+                    <p>Fetching members...</p>
+                </div>
+
+                <div *ngIf="!loadingMembers && selectedMembers.length > 0">
+                    <table class="members-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let member of selectedMembers">
+                                <td>#{{ member.user }}</td>
+                                <td class="bold">{{ getUserInfo(member.user).username }}</td>
+                                <td class="text-muted">{{ getUserInfo(member.user).email }}</td>
+                                <td>
+                                    <span class="role-badge" [class.admin]="member.role === 'group admin'">
+                                        {{ member.role }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div *ngIf="!loadingMembers && selectedMembers.length === 0" class="empty-list">
+                    <p>No members found in this group.</p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-secondary" (click)="closeMembersModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Group Settings Modal -->
+    <div *ngIf="showSettingsModal" class="modal-overlay" (click)="closeSettingsModal()">
+        <div class="modal-content small-modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3>Group Settings: {{ currentSettingsGroup?.group_name }}</h3>
+                <button class="close-modal" (click)="closeSettingsModal()">×</button>
+            </div>
+
+            <div class="modal-body settings-body">
+                <div *ngIf="!currentSettings" class="loader-inline">
+                    <div class="spinner small"></div>
+                    <p>Loading configuration...</p>
+                </div>
+
+                <div *ngIf="currentSettings" class="settings-list">
+                    <div class="setting-control">
+                        <div class="setting-label">
+                            <span class="title">Closed Enrollment</span>
+                            <span class="desc">Private group. Users cannot join via Explore tab.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" [(ngModel)]="currentSettings.is_closed_enroll">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-control">
+                        <div class="setting-label">
+                            <span class="title">Admin-Only Chat</span>
+                            <span class="desc">Only group admins can send messages.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" [(ngModel)]="currentSettings.is_only_admins_chat">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-secondary" (click)="closeSettingsModal()">Cancel</button>
+                <button class="btn-primary" (click)="saveSettings()" [disabled]="savingSettings || !currentSettings">
+                    {{ savingSettings ? 'Saving...' : 'Save Settings' }}
+                </button>
+            </div>
+        </div>
     </div>
 </div>

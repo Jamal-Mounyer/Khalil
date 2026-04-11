@@ -4,6 +4,7 @@ import { ChatContactComponent } from '../chat-contact/chat-contact.component';
 import { ChatMessagesComponent } from '../chat-messages/chat-messages.component';
 import { ChatService, Chat } from '../../services/chat.service';
 import { AuthService } from '../../services/auth.service';
+import { ChatApiService } from '../../services/chat-api.service';
 import { Subscription } from 'rxjs';
 
 import { FormsModule } from '@angular/forms';
@@ -26,7 +27,8 @@ export class ChatsComponent implements OnInit, OnDestroy {
 
   constructor(
     private chatService: ChatService,
-    private authService: AuthService
+    private authService: AuthService,
+    private chatApiService: ChatApiService
   ) { }
 
   ngOnInit(): void {
@@ -60,12 +62,22 @@ export class ChatsComponent implements OnInit, OnDestroy {
   createNewChat(): void {
     if (!this.newChatRecipientId || !this.currentUser || this.isCreating) return;
 
-    this.isCreating = true;
-    this.chatService.createPrivateChat(this.newChatRecipientId, this.currentUser.id).subscribe({
-      next: (newChat) => {
+    const recipientId = this.newChatRecipientId;
+    this.chatApiService.createPrivateChat(recipientId, this.currentUser.id).subscribe({
+      next: () => {
         this.isCreating = false;
         this.closeNewChatModal();
-        this.onChatSelected(newChat);
+
+        this.subscriptions.add(
+          this.chatService.chats$.subscribe(chats => {
+            const newChatAccount = chats.find(c =>
+              c.first_side === recipientId || c.second_side === recipientId
+            );
+            if (newChatAccount) {
+              this.onChatSelected(newChatAccount);
+            }
+          })
+        );
       },
       error: (err) => {
         this.isCreating = false;

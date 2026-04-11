@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface ChatSession {
-  id: string;
+  id: number;
   title: string;
   lastMessage?: string;
   time: Date;
@@ -18,11 +18,11 @@ export interface ChatSession {
 })
 export class ChatbotHistoryComponent {
   @Input() sessions: ChatSession[] = [];
-  @Input() activeSessionId: string = '';
-  @Output() selectSession = new EventEmitter<string>();
+  @Input() activeSessionId: number | null = null;
+  @Output() selectSession = new EventEmitter<number>();
   @Output() newChat = new EventEmitter<void>();
 
-  onSelect(sessionId: string) {
+  onSelect(sessionId: number) {
     this.selectSession.emit(sessionId);
   }
 
