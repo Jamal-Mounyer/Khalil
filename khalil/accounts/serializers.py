@@ -16,6 +16,15 @@ class AccountsSerializer(serializers.ModelSerializer):
         read_only_fields = ['created_at', 'role', 'id']
 
 
+class AccountsSearchSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = CustomUser
+        fields = ('id', 'email', 'username', 'gender', 'dob', 'status_message', 'created_at')
+        read_only_fields = ['id', 'email', 'username', 'gender', 'dob', 'status_message', 'created_at']
+
+
+
 class RegisterNormalUserSerializer(serializers.ModelSerializer):
     
     class Meta:
@@ -80,3 +89,19 @@ class ForgotPasswordSerializer(serializers.Serializer):
 
     def validate_email(self, value):
         return value.lower().strip()
+    
+
+class UserSettingsSerializer(serializers.ModelSerializer):
+    profile_image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = UserSettings
+        fields = ('id', 'theme', 'language',
+                  'profile_image', 'is_only_contact_chat', 'profile_image_url')
+        read_only_fields = ('id', )
+
+    def get_profile_image_url(self, obj):
+        request = self.context.get('request')
+        if obj.profile_image:
+            return request.build_absolute_uri(obj.profile_image.url)
+        return None

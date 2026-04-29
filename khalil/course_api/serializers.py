@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Course, CourseElement, CourseEnrollment
+from .models import *
 
 class CourseSerializer(serializers.ModelSerializer):
     class Meta:
@@ -20,3 +20,14 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = CourseEnrollment
         fields = ('__all__')
+
+
+class CourseChatGroupSerializer(serializers.ModelSerializer):
+    course_title = serializers.CharField(source='course.title', read_only=True)
+    group_name = serializers.CharField(source='chat.group_name', read_only=True)
+    
+    class Meta:
+        model = CourseChatGroup
+        fields = ('id', 'course', 'course_title', 'chat', 'group_name')
+        read_only_fields = ('id',)
+

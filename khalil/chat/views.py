@@ -23,6 +23,17 @@ class GroupChatListCreate(generics.ListCreateAPIView):
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
 
+class GroupChatSearch(generics.ListAPIView):
+    serializer_class = GroupChatSerializer
+
+    def get_queryset(self):
+        query = self.request.query_params.get('group_name', '')
+        user = self.request.user
+        if query:
+            return GroupChat.objects.filter(group_name__icontains=query,)
+        return GroupChat.objects.none()
+
+
 
 class GroupChatRetrieveDelete(generics.RetrieveDestroyAPIView):
     permission_classes = [IsAuthenticated & IsGroupChatOwner | ReadOnly]
@@ -73,6 +84,36 @@ class GroupChatMembersList(generics.ListAPIView):
     permission_classes = [IsAuthenticated & IsGroupChatMember]
     queryset = GroupMember.objects.all()
     serializer_class = GroupMemberSerializer
+
+
+class GroupAdminsList(generics.ListAPIView):
+    permission_classes = [IsAuthenticated & IsGroupChatMember]
+    serializer_class = GroupMemberSerializer
+
+    def get_queryset(self):
+        return GroupMember.objects.filter(
+            chat=self.kwargs.get('pk'),
+            role='group admin'
+        )
+
+
+class PromoteMemberToAdmin(generics.UpdateAPIView):
+    # What if the owner is null
+    permission_classes = [IsAuthenticated & IsGroupChatOwner]
+    queryset = GroupMember.objects.all()
+    serializer_class = GroupMemberSerializer
+
+    def get_object(self):
+        return GroupMember.objects.get(
+            chat=self.kwargs.get('pk'),
+            user=self.kwargs.get('member_pk')
+        )
+
+    def update(self, request, *args, **kwargs):
+        member = self.get_object()
+        member.role = 'group admin'
+        member.save()
+        return Response(GroupMemberSerializer(member).data, status=status.HTTP_200_OK)
 
 
 

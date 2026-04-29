@@ -12,10 +12,11 @@ urlpatterns = [
     path('token/', NormalUserLogin.as_view(), name='token_obtain_pair'),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('', AccountList.as_view(), name = 'list_account'),
+    path('search/', UserSearch.as_view(), name='user_search'),
     path('my-account/', AccountDetailUpdateDestroy.as_view(), name = 'detail_destroy_update_account'),
+    path('my-account/settings/', AccountSettingsRetrieveUpdate.as_view()),
     path('<int:pk>/', AccountDetail.as_view(), name = 'detail_account_for_admin'),
     path('contact-list/', ContactListListCreate.as_view()),
     path("forgot-password/", ForgotPasswordView.as_view()),
     path("reset-password/", ResetPasswordView.as_view()),
 ]
-

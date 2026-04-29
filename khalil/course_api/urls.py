@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import CourseList, CourseDetail, ElementList, ElementDetail,EnrollUser, UnEnrollUser, MyEnrollmentsList
+from .views import *
 
 app_name = 'course_api'
 
@@ -11,4 +11,5 @@ urlpatterns = [
     path('<int:pk>/enroll/', EnrollUser.as_view(), name = 'enroll_user'),
     path('<int:pk>/unenroll/', UnEnrollUser.as_view(), name = 'unenroll_user'),
     path('my-enrollments/', MyEnrollmentsList.as_view(), name = 'list_user_enrollments'),
+    path('chat-groups/', CourseChatGroupListCreate.as_view(), name='list_course_chat_groups'),
 ]

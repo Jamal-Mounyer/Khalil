@@ -93,7 +93,7 @@ class CourseElementProgress(models.Model):
         unique_together = ('user', 'course_element') 
 
 
-# class CourseChatGroup(models.Model):
-#     course = models.OneToOneField(Course, on_delete=models.CASCADE)
-#     chat = models.ForeignKey('chat.Chat', on_delete=models.CASCADE)
+class CourseChatGroup(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    chat = models.OneToOneField('chat.GroupChat', on_delete=models.CASCADE)
 

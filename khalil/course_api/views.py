@@ -1,11 +1,12 @@
-from .models import Course, CourseElement, CourseEnrollment
-from .serializers import CourseSerializer, ElementSerializer, CourseEnrollmentSerializer
+from .models import *
+from .serializers import *
 from rest_framework import generics
 from rest_framework.views import APIView
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAdminUser, SAFE_METHODS, BasePermission, IsAuthenticated
+from chat.models import GroupChat, GroupSettings, GroupMember
 
 # Create your views here.
 class ReadOnly(BasePermission):
@@ -83,3 +84,63 @@ class MyEnrollmentsList(APIView):
         serializer = self.serializer_class(enrollments, many = True)
 
         return Response(serializer.data)
+
+
+# Course Chat Group Views
+class IsCertifiedUser(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_authenticated and request.user.role == 'cu'
+
+
+class CourseChatGroupListCreate(generics.ListCreateAPIView):
+    permission_classes = [IsCertifiedUser | ReadOnly]
+    serializer_class = CourseChatGroupSerializer
+    
+    def get_queryset(self):
+        queryset = CourseChatGroup.objects.select_related('course', 'chat').all()
+        course_id = self.request.query_params.get('course')
+        if course_id:
+            queryset = queryset.filter(course_id=course_id)
+        return queryset
+    
+    def post(self, request: Request):
+        course_id = request.data.get('course')
+        
+        if not course_id:
+            return Response(
+                {"error": "course is required"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            course = Course.objects.get(id=course_id)
+        except Course.DoesNotExist:
+            return Response(
+                {"error": "Course not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        
+        group_chat = GroupChat.objects.create(
+            created_by=request.user,
+            type='course group',
+            group_name=f"{course.title} Discussion" if not request.data.get('group_name') else str(request.data.get('group_name'))
+        )
+        
+        GroupSettings.objects.create(group=group_chat)
+        
+        GroupMember.objects.create(
+            user=request.user,
+            chat=group_chat,
+            role='group admin'
+        )
+        
+        course_chat_group = CourseChatGroup.objects.create(
+            course=course,
+            chat=group_chat
+        )
+        
+        serializer = CourseChatGroupSerializer(course_chat_group)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+

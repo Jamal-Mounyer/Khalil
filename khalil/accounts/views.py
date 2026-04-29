@@ -39,6 +39,16 @@ class AccountList(generics.ListAPIView):
     queryset = CustomUser.objects.all()
 
 
+class UserSearch(generics.ListAPIView):
+    serializer_class = AccountsSearchSerializer
+
+    def get_queryset(self):
+        query = self.request.query_params.get('username', '')
+        if query:
+            return CustomUser.objects.filter(username__icontains=query).exclude(id=self.request.user.id)
+        return CustomUser.objects.none()
+
+
 class IsMyOwnAccount(BasePermission):
     def has_object_permission(self, request: Request, view, obj):
         return obj.id == request.user.id
@@ -164,3 +174,14 @@ class ResetPasswordView(APIView):
 
         except Exception:
             return Response({"error": "Invalid or expired token"}, status=400)
+        
+
+class AccountSettingsRetrieveUpdate(generics.RetrieveUpdateAPIView):
+    permission_classes = [IsAuthenticated]
+    queryset = UserSettings.objects.all()
+    serializer_class = UserSettingsSerializer
+
+    def get_object(self):
+        obj = UserSettings.objects.get(user_id = self.request.user.id)
+        return obj if(obj.DoesNotExist()) else Response(status=status.HTTP_404_NOT_FOUND)
+

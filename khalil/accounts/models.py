@@ -106,6 +106,8 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     def __str__(self):
         return self.username
 
+def profile_image_path(instance, filename):
+    return f'profile_images/user_{instance.id}/{filename}'
 
 class UserSettings(models.Model):
     theme_choices = (
@@ -115,6 +117,10 @@ class UserSettings(models.Model):
     language_choices = (
         ('Arabic', 'Arabic'),
         ('English', 'English')
+    )
+    profile_image = models.ImageField(upload_to=profile_image_path,
+        null=True,
+        blank=True
     )
     user_id = models.OneToOneField(CustomUser, on_delete=models.CASCADE, null=False, blank=False)
     theme = models.CharField(max_length=20, choices=theme_choices, default='white theme')
