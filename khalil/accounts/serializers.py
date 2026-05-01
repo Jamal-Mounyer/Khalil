@@ -84,6 +84,27 @@ class ContactListSerializer(serializers.ModelSerializer):
         read_only_fields = ('owner_username', 'contact_user_username')
 
 
+class UserBlockListSerializer(serializers.ModelSerializer):
+    owner_username = serializers.CharField(source='owner_id.username', read_only=True)
+    blocked_username = serializers.CharField(source='blocked_user_id.username', read_only=True)
+
+    class Meta:
+        model = UserBlockList
+        fields = ('id', 'owner_id', 'owner_username', 'blocked_user_id', 'blocked_username', 'blocked_at')
+        read_only_fields = ('id', 'owner_id', 'owner_username', 'blocked_username', 'blocked_at')
+
+    def validate_blocked_user_id(self, value):
+        request = self.context.get('request')
+        if request and request.user == value:
+            raise serializers.ValidationError('Cannot block yourself.')
+        if request and UserBlockList.objects.filter(owner_id=request.user, blocked_user_id=value).exists():
+            raise serializers.ValidationError('User is already blocked.')
+        return value
+
+    def create(self, validated_data):
+        return UserBlockList.objects.create(owner_id=self.context['request'].user, **validated_data)
+
+
 class ForgotPasswordSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
@@ -105,3 +126,55 @@ class UserSettingsSerializer(serializers.ModelSerializer):
         if obj.profile_image:
             return request.build_absolute_uri(obj.profile_image.url)
         return None
+
+
+class CertificationRequestSerializer(serializers.ModelSerializer):
+    user_username = serializers.CharField(source='user_id.username', read_only=True)
+    user_email = serializers.CharField(source='user_id.email', read_only=True)
+    cv_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CertificationRequest
+        fields = ('id', 'user_id', 'user_username', 'user_email', 'cv', 'cv_url', 'status', 
+                  'created_at', 'reviewed_at', 'reviewed_by', 'rejection_reason')
+        read_only_fields = ('id', 'user_id', 'user_username', 'user_email', 'cv_url', 
+                           'status', 'created_at', 'reviewed_at', 'reviewed_by', 'rejection_reason')
+
+    def get_cv_url(self, obj):
+        request = self.context.get('request')
+        if obj.cv:
+            return request.build_absolute_uri(obj.cv.url)
+        return None
+
+
+class CertificationRequestCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CertificationRequest
+        fields = ('cv',)
+
+    def create(self, validated_data):
+        existing = CertificationRequest.objects.filter(
+            user_id=self.context['request'].user,
+            status='pending'
+        ).exists()
+        
+        if existing:
+            raise serializers.ValidationError('You already have a pending certification request.')
+        
+        if self.context['request'].user.role in ('cu', 'au'):
+            raise serializers.ValidationError('Only normal users may submit a certification request.')
+        
+        return CertificationRequest.objects.create(
+            user_id=self.context['request'].user,
+            **validated_data
+        )
+
+
+class CertificationRequestReviewSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=['approved', 'rejected'])
+    rejection_reason = serializers.CharField(required=False, allow_blank=True)
+
+    def validate(self, data):
+        if data['status'] == 'rejected' and not data.get('rejection_reason'):
+            raise serializers.ValidationError('Rejection reason is required when rejecting a request.')
+        return data

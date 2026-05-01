@@ -26,10 +26,11 @@ class IsGroupChatOwner(BasePermission):
 
 class IsGroupChatAdmin(BasePermission):
     def has_permission(self, request, view):
-        return GroupMember.objects.get(
-                    chat = view.kwargs.get('pk'), 
-                    user = request.user
-                ).role == 'group admin'
+        membership = GroupMember.objects.filter(
+            chat=view.kwargs.get('pk'),
+            user=request.user.id
+        ).first()
+        return bool(membership and membership.role == 'group admin')
 
 
 class IsGroupChatMember(BasePermission):

@@ -17,6 +17,11 @@ urlpatterns = [
     path('my-account/settings/', AccountSettingsRetrieveUpdate.as_view()),
     path('<int:pk>/', AccountDetail.as_view(), name = 'detail_account_for_admin'),
     path('contact-list/', ContactListListCreate.as_view()),
+    path('block-list/', BlockListListCreate.as_view()),
+    path('block-list/<int:blocked_user_id>/', BlockListDestroy.as_view()),
+    path('certification/request/', CertificationRequestListCreate.as_view()),
+    path('certification/request/<int:pk>/review/', CertificationRequestReview.as_view()),
+    path('user/<int:user_id>/downgrade/', UserDowngradeView.as_view()),
     path("forgot-password/", ForgotPasswordView.as_view()),
     path("reset-password/", ResetPasswordView.as_view()),
 ]

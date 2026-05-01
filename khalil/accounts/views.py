@@ -10,6 +10,7 @@ from rest_framework.request import Request
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser, BasePermission, SAFE_METHODS
+from rest_framework.exceptions import PermissionDenied
 from rest_framework import generics
 from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -101,22 +102,53 @@ class ContactListListCreate(generics.ListCreateAPIView):
         return super().get(request, *args, **kwargs)
 
     def post(self, request, *args, **kwargs):
-        request.data['owner_id'] = request.user.id
-        serializer = self.serializer_class(data=request.data)
+        data = request.data.copy()
+        data['owner_id'] = request.user.id
+        serializer = self.serializer_class(data=data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
         headers = self.get_success_headers(serializer.data)
 
-        chat = PrivateChat.objects.filter(second_side = request.data['owner_id']
-                                          , first_side = request.data['contact_user_id'])
-        if(not chat.exists()):
-            serializer2 = PrivateChatSerializer(data = {'first_side': request.data['owner_id'],
-                                                        'second_side': request.data['contact_user_id']})
-            
+        chat = PrivateChat.objects.filter(second_side=data['owner_id'],
+                                          first_side=data['contact_user_id'])
+        if not chat.exists():
+            serializer2 = PrivateChatSerializer(data={
+                'first_side': data['owner_id'],
+                'second_side': data['contact_user_id']
+            })
+
             serializer2.is_valid(raise_exception=True)
             serializer2.save()
 
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+
+
+class BlockListListCreate(generics.ListCreateAPIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = UserBlockListSerializer
+
+    def get_queryset(self):
+        return UserBlockList.objects.filter(owner_id=self.request.user)
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+
+
+class BlockListDestroy(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, blocked_user_id, *args, **kwargs):
+        block = UserBlockList.objects.filter(owner_id=request.user, blocked_user_id=blocked_user_id).first()
+        if not block:
+            return Response({'detail': 'Blocked user entry not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        block.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 # For it to work, you need to connect to mobile hotpost because the wifi blocks smtp
 class ForgotPasswordView(APIView):
@@ -184,4 +216,127 @@ class AccountSettingsRetrieveUpdate(generics.RetrieveUpdateAPIView):
     def get_object(self):
         obj = UserSettings.objects.get(user_id = self.request.user.id)
         return obj if(obj.DoesNotExist()) else Response(status=status.HTTP_404_NOT_FOUND)
+
+
+class CertificationRequestListCreate(generics.ListCreateAPIView):
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return [IsAdminUser()]
+        if self.request.method == 'POST':
+            if self.request.user.role == 'au':
+                raise PermissionDenied('Admin users cannot submit certification requests.')
+            return [IsAuthenticated()]
+
+    def get_serializer_class(self):
+        if self.request.method == 'POST':
+            return CertificationRequestCreateSerializer
+        return CertificationRequestSerializer
+
+    def get_queryset(self):
+        queryset = CertificationRequest.objects.all()
+        status_filter = self.request.query_params.get('status')
+        if status_filter in ('pending', 'approved', 'rejected'):
+            queryset = queryset.filter(status=status_filter)
+        return queryset
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        headers = self.get_success_headers(serializer.data)
+        return Response(
+            {'message': 'Certification request submitted successfully'},
+            status=status.HTTP_201_CREATED,
+            headers=headers
+        )
+
+
+class CertificationRequestReview(APIView):
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk, *args, **kwargs):
+        try:
+            cert_request = CertificationRequest.objects.get(id=pk, status='pending')
+        except CertificationRequest.DoesNotExist:
+            return Response(
+                {'detail': 'Certification request not found or already reviewed.'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = CertificationRequestReviewSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        status_choice = serializer.validated_data['status']
+        rejection_reason = serializer.validated_data.get('rejection_reason', '')
+
+        from django.utils import timezone
+
+        if status_choice == 'approved':
+            cert_request.user_id.role = 'cu'
+            cert_request.user_id.save()
+
+            certified_user_group, _ = Group.objects.get_or_create(name='Certified_user')
+            normal_user_group = Group.objects.filter(name='Normal_user').first()
+            
+            cert_request.user_id.groups.remove(normal_user_group)
+            cert_request.user_id.groups.add(certified_user_group)
+
+            cert_request.status = 'approved'
+        else:
+            cert_request.status = 'rejected'
+            cert_request.rejection_reason = rejection_reason
+
+        cert_request.reviewed_at = timezone.now()
+        cert_request.reviewed_by = request.user
+        cert_request.save()
+
+        return Response(
+            CertificationRequestSerializer(cert_request, context={'request': request}).data,
+            status=status.HTTP_200_OK
+        )
+
+
+class UserDowngradeView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, user_id, *args, **kwargs):
+        try:
+            user = CustomUser.objects.get(id=user_id)
+        except CustomUser.DoesNotExist:
+            return Response(
+                {'detail': 'User not found.'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        if user.role != 'cu':
+            return Response(
+                {'detail': 'User is not a certified user.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        user.role = 'nu'
+        user.save()
+
+        normal_user_group, _ = Group.objects.get_or_create(name='Normal_user')
+        certified_user_group = Group.objects.filter(name='Certified_user').first()
+        
+        if certified_user_group:
+            user.groups.remove(certified_user_group)
+        user.groups.add(normal_user_group)
+
+        from course_api.models import CourseChatGroup
+
+        course_groups = CourseChatGroup.objects.filter(chat__created_by=user)
+        for course_group in course_groups:
+            course_group.chat.type = 'group'
+            course_group.chat.save(update_fields=['type'])
+        course_groups.delete()
+
+        return Response(
+            {
+                'message': f'User {user.username} has been downgraded to normal user.',
+                'user': AccountsSerializer(user).data
+            },
+            status=status.HTTP_200_OK
+        )
 

@@ -5,6 +5,7 @@ from channels.db import database_sync_to_async
 from django.shortcuts import get_object_or_404
 from .models import *
 from .serializers import *
+from accounts.models import CustomUser
 
 class ChatConsumer(AsyncWebsocketConsumer):
 
@@ -87,19 +88,49 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def validate_and_save_private_message(self, data):
-        serializer = PrivateMessageSerializer(data = data)
+        from accounts.models import UserSettings, UserContactList
+        
+        chat_id = data.get('chat')
+        sender_id = data.get('sender')
+        
+        try:
+            chat = PrivateChat.objects.get(id=chat_id)
+            sender = CustomUser.objects.get(id=sender_id)
             
-        if serializer.is_valid():
-            serializer.save()
-            return {
-                "success": True,
-                "data": serializer.data
-            }
+            if chat.first_side.id == sender_id:
+                recipient = chat.second_side
+            else:
+                recipient = chat.first_side
+            
+            try:
+                recipient_settings = UserSettings.objects.get(user_id=recipient)
+                if recipient_settings.is_only_contact_chat:
+                    if not UserContactList.objects.filter(owner_id=recipient, contact_user_id=sender).exists():
+                        return {
+                            "success": False,
+                            "errors": {"permission": "This user does not allow you to send him messages."}
+                        }
+            except UserSettings.DoesNotExist:
+                pass
 
-        else:
+            serializer = PrivateMessageSerializer(data=data)
+                
+            if serializer.is_valid():
+                serializer.save()
+                return {
+                    "success": True,
+                    "data": serializer.data
+                }
+            else:
+                return {
+                    "success": False,
+                    "errors": serializer.errors
+                }
+                
+        except (PrivateChat.DoesNotExist, CustomUser.DoesNotExist):
             return {
                 "success": False,
-                "errors": serializer.errors
+                "errors": {"chat": "Invalid chat or sender."}
             }
 
     async def receive(self, text_data = None):
@@ -194,19 +225,39 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def validate_and_save_group_message(self, data):
-        serializer = GroupMessageSerializer(data = data)
-            
-        if serializer.is_valid():
-            serializer.save()
-            return {
-                "success": True,
-                "data": serializer.data
-            }
+        group_id = data.get('group')
+        sender_id = data.get('sender')
 
-        else:
+        try:
+            group = GroupChat.objects.get(id=group_id)
+            sender = CustomUser.objects.get(id=sender_id)
+
+            if GroupSettings.objects.filter(group=group, is_only_admins_chat=True).exists():
+                member = GroupMember.objects.filter(chat=group, user=sender).first()
+                if not member or member.role != 'group admin':
+                    return {
+                        "success": False,
+                        "errors": {"permission": "Only group admins may send messages in this group."}
+                    }
+
+            serializer = GroupMessageSerializer(data=data)
+            
+            if serializer.is_valid():
+                serializer.save()
+                return {
+                    "success": True,
+                    "data": serializer.data
+                }
+
+            else:
+                return {
+                    "success": False,
+                    "errors": serializer.errors
+                }
+        except (GroupChat.DoesNotExist, CustomUser.DoesNotExist):
             return {
                 "success": False,
-                "errors": serializer.errors
+                "errors": {"group": "Invalid group or sender."}
             }
 
     async def group_recieved_message_handler(self, data: dict):

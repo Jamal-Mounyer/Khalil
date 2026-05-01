@@ -149,3 +149,26 @@ class UserBlockList(models.Model):
     blocked_at = models.DateTimeField(auto_now_add=True)
 
 
+def certification_cv_path(instance, filename):
+    return f'certification_CVs/user_{instance.user_id}/{filename}'
+
+
+class CertificationRequest(models.Model):
+    STATUS_CHOICES = (
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+    )
+    
+    user_id = models.ForeignKey(CustomUser, on_delete=models.CASCADE, null=False, blank=False, related_name='certification_requests')
+    cv = models.FileField(upload_to=certification_cv_path, null=False, blank=False)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name='certification_reviews')
+    rejection_reason = models.TextField(null=True, blank=True)
+
+    class Meta:
+        ordering = ('-created_at',)
+        unique_together = ('user_id', 'status')  # Only one pending request per user
+
