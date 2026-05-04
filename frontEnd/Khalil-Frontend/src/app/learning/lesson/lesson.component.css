@@ -1,6 +1,6 @@
 .lesson-page {
     min-height: 100vh;
-    background: #f9fafb;
+    background: var(--bg-primary);
     font-family: 'Inter', sans-serif;
     padding-top: 120px;
 }
@@ -12,10 +12,11 @@
 }
 
 .lesson-header {
-    background: white;
+    background: var(--card-bg);
     padding: 32px;
     border-radius: 24px;
-    box-shadow: 0 4px 6px -1px rgba(1, 59, 39, 0.05);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
     margin-bottom: 32px;
 }
 
@@ -35,13 +36,13 @@
 }
 
 .back-btn:hover {
-    color: #014d33;
+    color: var(--primary-green);
 }
 
 .lesson-header h1 {
     font-family: 'Outfit', sans-serif;
     font-size: 2.25rem;
-    color: #012b1d;
+    color: var(--text-primary);
     margin: 0 0 16px 0;
 }
 
@@ -77,10 +78,11 @@
 }
 
 .lesson-content-area {
-    background: white;
+    background: var(--card-bg);
     padding: 40px;
     border-radius: 24px;
-    box-shadow: 0 4px 6px -1px rgba(1, 59, 39, 0.05);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
 }
 
 .media-container,
@@ -102,7 +104,7 @@
 }
 
 .audio-container {
-    background: #f3f4f6;
+    background: var(--bg-secondary);
     padding: 40px;
 }
 
@@ -121,9 +123,9 @@
 .generic-card {
     text-align: center;
     padding: 48px;
-    background: #f8fafc;
+    background: var(--bg-secondary);
     border-radius: 16px;
-    border: 1px solid rgba(1, 77, 51, 0.1);
+    border: 1px solid var(--border-color);
     max-width: 500px;
     width: 100%;
 }
@@ -135,7 +137,7 @@
 
 .doc-card h3,
 .generic-card h3 {
-    color: #012b1d;
+    color: var(--text-primary);
     font-family: 'Outfit', sans-serif;
     margin-bottom: 12px;
     font-size: 1.5rem;
@@ -181,7 +183,7 @@
     margin-bottom: 24px;
 }
 
-/*used for loading animation*/
+/*loading animation*/
 @keyframes rotation {
     0% {
         transform: rotate(0deg);

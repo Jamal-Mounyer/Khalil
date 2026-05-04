@@ -1,19 +1,19 @@
 :host {
-    --primary-gradient: linear-gradient(135deg, #014d33 0%, #013b27 100%);
-    --accent-color: #c19a4e;
+    --primary-gradient: linear-gradient(135deg, var(--primary-green) 0%, #013b27 100%);
+    --accent-color: var(--accent-color);
     --accent-hover: #b0893a;
-    --text-main: #012b1d;
-    --text-muted: #4b5563;
-    --bg-white: #ffffff;
-    --card-bg: rgba(255, 255, 255, 0.8);
-    --glass-border: rgba(1, 77, 51, 0.1);
-    --shadow-soft: 0 4px 6px -1px rgba(1, 59, 39, 0.1);
-    --shadow-hover: 0 20px 25px -5px rgba(1, 59, 39, 0.15);
+    --text-main: var(--text-primary);
+    --text-muted: var(--text-secondary);
+    --bg-white: var(--bg-primary);
+    --card-bg: var(--card-bg);
+    --glass-border: var(--border-color);
+    --shadow-soft: var(--shadow-sm);
+    --shadow-hover: var(--shadow-md);
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
     display: block;
     min-height: 100vh;
-    background: #f9fafb;
+    background: var(--bg-primary);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -147,7 +147,7 @@
 }
 
 .calendar-table td {
-    background: rgba(255, 255, 255, 0.5);
+    background: var(--bg-secondary);
     border: 1px solid var(--glass-border);
     border-radius: 16px;
     height: 100px;
@@ -161,14 +161,14 @@
 }
 
 .calendar-table td:not(.padding):hover {
-    background: white;
+    background: var(--bg-primary);
     transform: translateY(-4px);
     box-shadow: var(--shadow-soft);
     border-color: var(--accent-color);
 }
 
 .calendar-table td.today {
-    background: white;
+    background: var(--bg-primary);
     border: 2px solid var(--accent-color);
     box-shadow: 0 0 15px rgba(193, 154, 78, 0.2);
 }

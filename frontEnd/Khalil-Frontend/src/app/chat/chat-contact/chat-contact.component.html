@@ -1,6 +1,16 @@
 <div class="sidebar-header">
   <div class="header-top">
-    <h2>Conversations</h2>
+    <div class="title-group">
+      <h2>Conversations</h2>
+      <button *ngIf="currentUser?.role === 'cu'" class="create-group-icon-btn" (click)="openCreateGroupModal()" title="Create Course Group">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <line x1="19" y1="8" x2="19" y2="14"></line>
+          <line x1="16" y1="11" x2="22" y2="11"></line>
+        </svg>
+      </button>
+    </div>
     <button class="new-chat-btn" (click)="openNewChatModal()" title="New Chat">
       <img src="/add.svg" alt="Add" />
     </button>
@@ -111,6 +121,35 @@
       <button class="cancel-btn" (click)="cancelJoin()">Maybe Later</button>
       <button class="join-confirm-btn" [disabled]="isJoining" (click)="confirmJoinAction()">
         {{ isJoining ? 'Joining...' : 'Join Now' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Course Group Modal -->
+<div class="modal-overlay" *ngIf="showCreateGroupModal" (click)="closeCreateGroupModal()">
+  <div class="modal-content create-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Create Course Discussion Group</h3>
+      <button class="close-modal-btn" (click)="closeCreateGroupModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Select Course</label>
+        <select [(ngModel)]="selectedCourseId">
+          <option [ngValue]="null">-- Select a Course --</option>
+          <option *ngFor="let course of courses" [ngValue]="course.id">{{course.title}}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Custom Group Name (Optional)</label>
+        <input type="text" [(ngModel)]="newGroupName" placeholder="e.g. Advanced Quran Study">
+      </div>
+    </div>
+    <div class="modal-actions full-width">
+      <button class="cancel-btn" (click)="closeCreateGroupModal()">Cancel</button>
+      <button class="join-confirm-btn" (click)="createCourseGroup()" [disabled]="!selectedCourseId || isCreating">
+        {{ isCreating ? 'Creating...' : 'Create Group' }}
       </button>
     </div>
   </div>

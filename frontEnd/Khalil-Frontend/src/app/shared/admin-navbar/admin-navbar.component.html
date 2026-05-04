@@ -23,6 +23,10 @@
                     (click)="closeMenu()">Users</a>
             </li>
             <li class="nav-item">
+                <a routerLink="/admin/c-users" class="nav-link" [class.active]="isActive('/admin/c-users')"
+                    (click)="closeMenu()">Certified Users</a>
+            </li>
+            <li class="nav-item">
                 <a routerLink="/admin/manage-learning-content" class="nav-link" [class.active]="isActive('/admin/manage-learning-content')"
                     (click)="closeMenu()">Learning Paths</a>
             </li>

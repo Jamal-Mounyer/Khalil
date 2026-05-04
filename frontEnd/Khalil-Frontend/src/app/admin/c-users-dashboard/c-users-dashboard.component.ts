@@ -1,0 +1,122 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { AdminService } from '../../services/admin.service';
+import { AuthService } from '../../services/auth.service';
+
+@Component({
+  selector: 'app-c-users-dashboard',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './c-users-dashboard.component.html',
+  styleUrl: './c-users-dashboard.component.css'
+})
+export class CUsersDashboardComponent implements OnInit {
+  pendingRequests: any[] = [];
+  reviewedRequests: any[] = [];
+  certifiedUsers: any[] = [];
+  
+  activeTab: 'requests' | 'users' = 'requests';
+  loading: boolean = false;
+  
+  rejectionReason: string = '';
+  showRejectionModal: boolean = false;
+  selectedRequestId: number | null = null;
+
+  constructor(
+    private adminService: AdminService,
+    private authService: AuthService
+  ) {}
+
+  ngOnInit(): void {
+    this.loadData();
+  }
+
+  loadData(): void {
+    this.loading = true;
+    this.adminService.getCertificationRequests('pending').subscribe({
+      next: (data) => {
+        this.pendingRequests = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error fetching pending requests:', err);
+        this.loading = false;
+      }
+    });
+
+    this.adminService.getCertificationRequests().subscribe({
+      next: (data) => {
+        this.reviewedRequests = data.filter(r => r.status !== 'pending');
+      }
+    });
+
+    this.loadCertifiedUsers();
+  }
+
+  loadCertifiedUsers(): void {
+    this.authService.getAllUsers().subscribe({
+      next: (users) => {
+        this.certifiedUsers = users.filter(u => u.role === 'cu');
+      },
+      error: (err) => console.error('Error fetching certified users:', err)
+    });
+  }
+
+  approveRequest(id: number): void {
+    if (confirm('Are you sure you want to approve this certification request?')) {
+      this.adminService.reviewCertificationRequest(id, 'approved').subscribe({
+        next: () => {
+          this.loadData();
+          alert('Request approved successfully!');
+        },
+        error: (err) => alert('Error approving request: ' + (err.error?.detail || err.message))
+      });
+    }
+  }
+
+  openRejectModal(id: number): void {
+    this.selectedRequestId = id;
+    this.rejectionReason = '';
+    this.showRejectionModal = true;
+  }
+
+  closeRejectModal(): void {
+    this.showRejectionModal = false;
+    this.selectedRequestId = null;
+  }
+
+  rejectRequest(): void {
+    if (!this.selectedRequestId) return;
+    if (!this.rejectionReason.trim()) {
+      alert('Please provide a reason for rejection.');
+      return;
+    }
+
+    this.adminService.reviewCertificationRequest(this.selectedRequestId, 'rejected', this.rejectionReason).subscribe({
+      next: () => {
+        this.loadData();
+        this.closeRejectModal();
+        alert('Request rejected.');
+      },
+      error: (err) => alert('Error rejecting request: ' + (err.error?.detail || err.message))
+    });
+  }
+
+  downgradeUser(userId: number, username: string): void {
+    if (confirm(`Are you sure you want to downgrade ${username} to a normal user? This will also remove any course chat groups they manage.`)) {
+      this.adminService.downgradeUser(userId).subscribe({
+        next: () => {
+          this.loadCertifiedUsers();
+          alert('User downgraded successfully.');
+        },
+        error: (err) => alert('Error downgrading user: ' + (err.error?.detail || err.message))
+      });
+    }
+  }
+
+  getAbsoluteUrl(relativeUrl: string): string {
+    if (relativeUrl.startsWith('http')) return relativeUrl;
+    return `http://127.0.0.1:8000${relativeUrl}`;
+  }
+}

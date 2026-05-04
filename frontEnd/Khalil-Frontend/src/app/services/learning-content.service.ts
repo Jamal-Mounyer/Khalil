@@ -150,4 +150,20 @@ export class LearningContentService {
     deleteCourseElement(id: number): Observable<any> {
         return this.handleRequest(headers => this.http.delete(`${this.apiUrl}/element/${id}/`, { headers }));
     }
+
+    // Course Chat Groups
+    getCourseChatGroups(courseId?: number): Observable<any[]> {
+        let url = `${this.apiUrl}/chat-groups/`;
+        if (courseId) {
+            url += `?course=${courseId}`;
+        }
+        return this.handleRequest(headers => this.http.get<any[]>(url, { headers }));
+    }
+
+    createCourseChatGroup(courseId: number, groupName?: string): Observable<any> {
+        return this.handleRequest(headers => this.http.post(`${this.apiUrl}/chat-groups/`, {
+            course: courseId,
+            group_name: groupName
+        }, { headers }));
+    }
 }

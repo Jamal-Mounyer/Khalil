@@ -9,6 +9,7 @@ import { GroupChat } from './chat.service';
 })
 export class AdminService {
   private apiUrl = 'http://127.0.0.1:8000/api/chat';
+  private accountApiUrl = 'http://127.0.0.1:8000/api/accounts';
 
   constructor(private http: HttpClient) { }
 
@@ -50,5 +51,25 @@ export class AdminService {
     return this.http.patch<GroupChat>(`${this.apiUrl}/group-chat/${id}/change-name/`, {
       group_name: newName
     }, { headers: this.getHeaders() });
+  }
+
+  // Certification & User Management
+  public getCertificationRequests(status?: string): Observable<any[]> {
+    let url = `${this.accountApiUrl}/certification/request/`;
+    if (status) {
+      url += `?status=${status}`;
+    }
+    return this.http.get<any[]>(url, { headers: this.getHeaders() });
+  }
+
+  public reviewCertificationRequest(id: number, status: string, reason: string = ''): Observable<any> {
+    return this.http.post<any>(`${this.accountApiUrl}/certification/request/${id}/review/`, {
+      status: status,
+      rejection_reason: reason
+    }, { headers: this.getHeaders() });
+  }
+
+  public downgradeUser(userId: number): Observable<any> {
+    return this.http.post<any>(`${this.accountApiUrl}/user/${userId}/downgrade/`, {}, { headers: this.getHeaders() });
   }
 }

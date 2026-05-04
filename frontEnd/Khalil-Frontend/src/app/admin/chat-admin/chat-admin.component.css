@@ -3,6 +3,8 @@
     display: block;
     padding: 2rem;
     margin-top: 4rem;
+    background: var(--bg-primary);
+    color: var(--text-primary);
 }
 
 .chat-admin-container {
@@ -22,19 +24,20 @@
 }
 
 .header-section h1 {
-    color: #014d33;
+    color: var(--primary-green);
     margin: 0;
     flex: 1;
 }
 
-.create-btn {
-    padding: 0.5rem 1rem;
-    font-size: 0.9rem;
+.subtitle {
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+    width: 100%;
 }
 
 .create-form-card {
-    background: #f8f9fa;
-    border: 1px dashed #014d33;
+    background: var(--bg-secondary);
+    border: 1px dashed var(--primary-green);
     padding: 1.5rem;
     border-radius: 4px;
     margin-bottom: 2rem;
@@ -43,65 +46,82 @@
 .create-form-card h3 {
     margin: 0 0 1rem 0;
     font-size: 1rem;
-    color: #014d33;
+    color: var(--primary-green);
 }
 
-.form-group {
+.form-group,
+.edit-input-group {
     display: flex;
     gap: 10px;
+    align-items: center;
 }
 
-.form-input {
+.form-input,
+.edit-input {
     flex: 1;
     padding: 8px 12px;
-    border: 1px solid #ced4da;
+    border: 1px solid var(--border-color);
     border-radius: 4px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    outline: none;
 }
 
-.subtitle {
-    color: #666;
-    margin-top: 0.5rem;
-    width: 100%;
+.edit-input:focus {
+    border-color: #014d33;
 }
 
 .table-card {
-    background: #fff;
-    border: 1px solid #ddd;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
     border-radius: 4px;
     overflow: hidden;
 }
 
-.admin-table {
+.admin-table,
+.members-table {
     width: 100%;
     border-collapse: collapse;
 }
 
 .admin-table th,
-.admin-table td {
+.admin-table td,
+.members-table th,
+.members-table td {
     padding: 12px 15px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--border-color);
     text-align: left;
 }
 
-.admin-table th {
-    background: #f8f9fa;
+.admin-table th,
+.members-table th {
+    background: var(--bg-secondary);
     font-weight: bold;
-    color: #333;
+    color: var(--text-primary);
     text-transform: uppercase;
     font-size: 0.75rem;
     letter-spacing: 0.05em;
 }
 
 .admin-table tr:hover {
-    background: #fcfcfc;
+    background: var(--bg-primary);
+}
+
+.group-name,
+.bold {
+    font-weight: 600;
 }
 
 .group-name {
-    font-weight: 600;
-    color: #014d33;
+    color: var(--primary-green);
 }
 
-.type-badge {
+.bold {
+    color: var(--text-primary);
+}
+
+.type-badge,
+.role-badge {
     display: inline-block;
     padding: 2px 8px;
     background: #e9ecef;
@@ -111,21 +131,9 @@
     color: #495057;
 }
 
-.edit-input-group {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-}
-
-.edit-input {
-    padding: 4px 8px;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    outline: none;
-}
-
-.edit-input:focus {
-    border-color: #014d33;
+.role-badge.admin {
+    background: #e6fcf5;
+    color: #0ca678;
 }
 
 .actions {
@@ -133,13 +141,31 @@
     gap: 8px;
 }
 
-.btn-action {
+.btn-primary,
+.btn-save {
+    padding: 8px 16px;
+    background: #014d33;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-action,
+.btn-secondary {
     padding: 4px 10px;
-    border: 1px solid #ced4da;
-    background: #fff;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
     cursor: pointer;
     border-radius: 4px;
     font-size: 0.85rem;
+    color: var(--text-primary);
     transition: all 0.2s;
 }
 
@@ -157,13 +183,14 @@
     border-color: #dc3545;
 }
 
-.btn-save {
-    padding: 4px 10px;
-    background: #014d33;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
+.btn-participants {
+    color: #014d33 !important;
+    border-color: #014d33 !important;
+    font-weight: 600;
+}
+
+.btn-participants:hover {
+    background: #eef5f3 !important;
 }
 
 .btn-cancel {
@@ -193,7 +220,10 @@
     border: 1px solid #badbcc;
 }
 
-.loading-state {
+.loading-state,
+.empty-state,
+.loader-inline,
+.empty-list {
     text-align: center;
     padding: 3rem;
     color: #666;
@@ -209,26 +239,15 @@
     animation: spin 1s linear infinite;
 }
 
+.spinner.small {
+    width: 20px;
+    height: 20px;
+}
+
 @keyframes spin {
     to {
         transform: rotate(360deg);
     }
-}
-
-.empty-state {
-    padding: 3rem;
-    text-align: center;
-    color: #adb5bd;
-}
-
-.btn-participants {
-    color: #014d33 !important;
-    border-color: #014d33 !important;
-    font-weight: 600;
-}
-
-.btn-participants:hover {
-    background: #eef5f3 !important;
 }
 
 .modal-overlay {
@@ -246,11 +265,13 @@
 }
 
 .modal-content {
-    background: #fff;
+    background: var(--bg-primary);
+    color: var(--text-primary);
     width: 90%;
     max-width: 800px;
     max-height: 85vh;
     border-radius: 12px;
+    border: 1px solid var(--border-color);
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
     display: flex;
     flex-direction: column;
@@ -269,12 +290,20 @@
     }
 }
 
-.modal-header {
+.modal-header,
+.modal-footer {
     padding: 20px 24px;
-    border-bottom: 1px solid #eee;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border-bottom: 1px solid #eee;
+}
+
+.modal-footer {
+    border-bottom: none;
+    border-top: 1px solid #eee;
+    justify-content: flex-end;
+    gap: 12px;
 }
 
 .modal-header h3 {
@@ -302,102 +331,16 @@
     flex: 1;
 }
 
-.modal-footer {
-    padding: 16px 24px;
-    border-top: 1px solid #eee;
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-}
-
-.btn-secondary {
-    padding: 8px 16px;
-    background: #f8f9fa;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    cursor: pointer;
-    color: #666;
-}
-
-.members-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.members-table th {
-    padding: 12px 24px;
-    text-align: left;
-    background: #fcfcfc;
-    border-bottom: 1px solid #eee;
-    font-size: 0.8rem;
-    color: #888;
-    text-transform: uppercase;
-}
-
-.members-table td {
-    padding: 14px 24px;
-    border-bottom: 1px solid #f8f9fa;
-}
-
-.bold {
-    font-weight: 600;
-    color: #333;
-}
-
-.text-muted {
-    color: #888;
-    font-size: 0.9rem;
-}
-
-.role-badge {
-    padding: 4px 10px;
-    background: #f1f3f5;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #495057;
-    text-transform: capitalize;
-}
-
-.role-badge.admin {
-    background: #e6fcf5;
-    color: #0ca678;
-}
-
-.loader-inline {
-    padding: 40px;
-    text-align: center;
-}
-
-.spinner.small {
-    width: 20px;
-    height: 20px;
-}
-
-.empty-list {
-    padding: 40px;
-    text-align: center;
-    color: #999;
-}
-
 .small-modal {
     max-width: 480px !important;
-}
-
-.settings-list {
-    padding: 12px 24px;
 }
 
 .setting-control {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 18px 0;
+    padding: 18px 24px;
     border-bottom: 1px solid #f5f5f5;
-}
-
-.setting-control:last-child {
-    border-bottom: none;
 }
 
 .setting-label {
@@ -409,8 +352,7 @@
 
 .setting-label .title {
     font-weight: 600;
-    color: #333;
-    font-size: 1rem;
+    color: var(--text-primary);
 }
 
 .setting-label .desc {
@@ -441,6 +383,7 @@
     right: 0;
     bottom: 0;
     background-color: #e9ecef;
+    border-radius: 34px;
     transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -452,37 +395,43 @@
     left: 3px;
     bottom: 3px;
     background-color: white;
+    border-radius: 50%;
     transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 input:checked+.slider {
-    background-color: #014d33;
+    background-color: var(--primary-green);
 }
 
 input:checked+.slider:before {
     transform: translateX(24px);
 }
 
-.slider.round {
-    border-radius: 34px;
-}
+@media (max-width: 768px) {
+    :host {
+        padding: 1rem;
+        margin-top: 5rem;
+    }
 
-.slider.round:before {
-    border-radius: 50%;
-}
+    .header-section {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
 
-.modal-footer .btn-primary {
-    padding: 10px 20px;
-    background: #014d33;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    font-weight: 600;
-    cursor: pointer;
-}
+    .table-card,
+    .modal-body {
+        overflow-x: auto;
+    }
 
-.modal-footer .btn-primary:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    .admin-table,
+    .members-table {
+        min-width: 600px;
+    }
+
+    .modal-content {
+        width: 95%;
+        margin: 10px;
+    }
 }

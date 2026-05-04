@@ -169,7 +169,20 @@
   }
 
   .chat-sidebar {
-    width: 80px;
+    width: 100%;
+    border-right: none;
+  }
+
+  .chat-main {
+    display: none;
+    width: 100%;
+  }
+
+  .chat-container.show-messages .chat-sidebar {
+    display: none;
+  }
+
+  .chat-container.show-messages .chat-main {
     display: flex;
   }
 

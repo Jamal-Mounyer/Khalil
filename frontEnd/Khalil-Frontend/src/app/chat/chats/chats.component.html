@@ -9,7 +9,7 @@
 
   <div class="container">
     <div class="chat-wrapper">
-      <div class="chat-container">
+      <div class="chat-container" [class.show-messages]="activeChat">
         <div class="chat-sidebar">
           <app-chat-contact 
             [activeChat]="activeChat" 
@@ -18,7 +18,10 @@
           </app-chat-contact>
         </div>
         <div class="chat-main">
-          <app-chat-messages [activeChat]="activeChat"></app-chat-messages>
+          <app-chat-messages 
+            [activeChat]="activeChat"
+            (backToContacts)="deselectChat()">
+          </app-chat-messages>
         </div>
       </div>
     </div>

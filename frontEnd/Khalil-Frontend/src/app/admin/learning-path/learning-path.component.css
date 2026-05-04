@@ -13,13 +13,16 @@
     padding: 1.5rem;
     height: fit-content;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    margin-top: 2rem;
 }
 
 .sidebar-header h2 {
     margin: 0 0 1.25rem;
-    font-size: 1.1rem;
-    color: var(--primary-green);
-    font-weight: 600;
+    font-size: 1.25rem;
+    color: #014d33;
+    font-weight: 800;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: -0.01em;
 }
 
 .path-list {
@@ -46,10 +49,22 @@
 }
 
 .path-item.active {
-    background: #f0f7f4;
-    border-color: var(--primary-green);
-    color: var(--primary-green);
-    font-weight: 600;
+    background: linear-gradient(to right, #f0f7f4, #ffffff);
+    border-color: #014d33;
+    color: #014d33;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(1, 77, 51, 0.08);
+}
+
+.path-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 4px;
+    background: #014d33;
+    border-radius: 0 4px 4px 0;
 }
 
 .item-info {

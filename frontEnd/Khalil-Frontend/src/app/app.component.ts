@@ -5,6 +5,7 @@ import { NavbarComponent } from './shared/navbar/navbar.component';
 import { AdminNavbarComponent } from './shared/admin-navbar/admin-navbar.component';
 import { ChatbotComponent } from './AI-chat/chatbot/chatbot.component';
 import { AuthService } from './services/auth.service';
+import { ThemeService } from './services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -18,11 +19,23 @@ export class AppComponent {
   isChatbotOpen = false;
   isAdmin = false;
 
-  constructor(public authService: AuthService, private router: Router) {}
+  constructor(
+    public authService: AuthService, 
+    private router: Router,
+    private themeService: ThemeService
+  ) {}
 
   ngOnInit() {
     this.authService.isLoggedIn$.subscribe(loggedIn => {
       if (loggedIn) {
+        this.authService.getSettings().subscribe({
+          next: (settings) => {
+            if (settings.theme) {
+              this.themeService.setTheme(settings.theme);
+            }
+          }
+        });
+
         this.authService.getProfile().subscribe({
           next: (user) => {
             this.isAdmin = user.role === 'admin' || user.role === 'au';

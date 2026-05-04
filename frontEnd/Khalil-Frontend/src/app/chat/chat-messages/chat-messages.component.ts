@@ -1,4 +1,4 @@
-import { Component, OnInit, OnChanges, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnChanges, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChatService, Chat, Message, GroupChat } from '../../services/chat.service';
@@ -16,6 +16,7 @@ import { Subscription } from 'rxjs';
 })
 export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
   @Input() activeChat: any = null;
+  @Output() backToContacts = new EventEmitter<void>();
 
   messages: Message[] = [];
   newMessage: string = '';
@@ -29,6 +30,10 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
     private chatApiService: ChatApiService,
     public identityService: IdentityService
   ) { }
+
+  goBack(): void {
+    this.backToContacts.emit();
+  }
 
   ngOnInit(): void {
     this.authService.getProfile().subscribe(user => {
@@ -111,6 +116,21 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
       const el = document.querySelector('.messages-container');
       if (el) el.scrollTop = el.scrollHeight;
     }, 100);
+  }
+
+  canSendMessages(): boolean {
+    if (!this.activeChat || !this.currentUser) return false;
+    
+    // If it's a private chat, anyone can send
+    if (!this.activeChat.group_name) return true;
+    
+    // If it's an announcement-only group
+    if (this.activeChat.is_only_admins_chat) {
+      // Only admins or certified users can send messages in these groups
+      return this.currentUser.role === 'au' || this.currentUser.role === 'cu';
+    }
+    
+    return true;
   }
 
   ngOnDestroy(): void {

@@ -1,5 +1,11 @@
 <div *ngIf="activeChat; else noChat" class="chat-container-inner">
   <div class="chat-header">
+    <button class="back-btn" (click)="goBack()" title="Back to Contacts">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" viewBox="0 0 24 24">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
     <div class="chat-header-info">
       <div class="avatar-wrapper">
         <div class="avatar" [class.group-avatar]="activeChat.group_name">
@@ -62,7 +68,7 @@
     </div>
   </div>
 
-  <div class="chat-input-container">
+  <div *ngIf="canSendMessages(); else announcementOnly" class="chat-input-container">
     <div class="input-wrapper">
       <input type="text" [(ngModel)]="newMessage" (keyup.enter)="onSendMessage()" placeholder="Type a message..."
         dir="auto" />
@@ -75,6 +81,12 @@
       </svg>
     </button>
   </div>
+
+  <ng-template #announcementOnly>
+    <div class="announcement-bar">
+      <p><i class="fas fa-bullhorn"></i> Only administrators can send messages to this group.</p>
+    </div>
+  </ng-template>
 </div>
 
 <ng-template #noChat>

@@ -50,6 +50,10 @@ export class ChatsComponent implements OnInit, OnDestroy {
     this.activeChat = chat;
   }
 
+  deselectChat(): void {
+    this.activeChat = null;
+  }
+
   openNewChatModal(): void {
     this.showNewChatModal = true;
     this.newChatRecipientId = null;

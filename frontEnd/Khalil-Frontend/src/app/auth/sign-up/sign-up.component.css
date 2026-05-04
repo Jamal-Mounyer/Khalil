@@ -3,9 +3,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at top right, rgba(1, 107, 71, 0.1), transparent),
-        radial-gradient(circle at bottom left, rgba(1, 77, 51, 0.05), transparent),
-        #f8fafc;
+    background: var(--bg-primary);
     padding: 2rem;
     padding-top: 130px;
 }
@@ -16,13 +14,13 @@
 }
 
 .auth-card {
-    background: rgba(255, 255, 255, 0.8);
+    background: var(--card-bg);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(1, 77, 51, 0.1);
+    border: 1px solid var(--border-color);
     border-radius: 2rem;
     padding: 3rem;
-    box-shadow: 0 20px 40px rgba(1, 59, 39, 0.05);
+    box-shadow: var(--shadow-md);
     animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -50,7 +48,7 @@
 }
 
 .auth-header h1 {
-    color: #013b27;
+    color: var(--text-primary);
     font-size: 2.25rem;
     font-weight: 800;
     margin-bottom: 0.5rem;
@@ -59,7 +57,7 @@
 }
 
 .auth-header p {
-    color: #64748b;
+    color: var(--text-secondary);
     font-size: 1rem;
     font-family: 'Inter', sans-serif;
     font-weight: 500;
@@ -80,7 +78,7 @@
 .form-group label {
     font-size: 0.875rem;
     font-weight: 600;
-    color: #013b27;
+    color: var(--text-primary);
     padding-left: 0.25rem;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
@@ -102,11 +100,12 @@
 .input-wrapper input {
     width: 100%;
     padding: 1rem 1rem 1rem 3rem;
-    background: white;
-    border: 1.5px solid #e2e8f0;
+    background: var(--input-bg);
+    border: 1.5px solid var(--border-color);
     border-radius: 1rem;
     font-size: 0.9375rem;
     font-family: 'Inter', sans-serif;
+    color: var(--text-primary);
     transition: all 0.3s ease;
 }
 
@@ -195,15 +194,15 @@
     left: 0;
     right: 0;
     height: 1px;
-    background: #e2e8f0;
+    background: var(--border-color);
     z-index: 1;
 }
 
 .auth-divider span {
     position: relative;
-    background: rgba(255, 255, 255, 0.8);
+    background: var(--card-bg);
     padding: 0 1rem;
-    color: #94a3b8;
+    color: var(--text-secondary);
     font-size: 0.8125rem;
     font-weight: 500;
     z-index: 2;
@@ -221,10 +220,10 @@
     justify-content: center;
     gap: 0.75rem;
     padding: 0.75rem;
-    background: white;
-    border: 1px solid #e2e8f0;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
     border-radius: 1rem;
-    color: #013b27;
+    color: var(--text-primary);
     font-weight: 600;
     font-size: 0.875rem;
     cursor: pointer;
@@ -232,8 +231,8 @@
 }
 
 .btn-social:hover {
-    background: #f8fafc;
-    border-color: #cbd5e1;
+    background: var(--bg-secondary);
+    border-color: var(--accent-color);
     transform: translateY(-1px);
 }
 
@@ -281,12 +280,12 @@
 .custom-select {
     width: 100%;
     padding: 1rem 1rem 1rem 3rem;
-    background: white;
-    border: 1.5px solid #e2e8f0;
+    background: var(--input-bg);
+    border: 1.5px solid var(--border-color);
     border-radius: 1rem;
     font-size: 0.9375rem;
     font-family: 'Inter', sans-serif;
-    color: #013b27;
+    color: var(--text-primary);
     cursor: pointer;
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");

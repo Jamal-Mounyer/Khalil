@@ -3,11 +3,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at top right, rgba(1, 107, 71, 0.1), transparent),
-        radial-gradient(circle at bottom left, rgba(1, 77, 51, 0.05), transparent),
-        #f8fafc;
+    background: var(--bg-primary);
     padding: 2rem;
-    padding-top: 130px;
+    padding-top: 160px;
 }
 
 .profile-container {
@@ -16,13 +14,13 @@
 }
 
 .profile-card {
-    background: rgba(255, 255, 255, 0.8);
+    background: var(--card-bg);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(1, 77, 51, 0.1);
+    border: 1px solid var(--border-color);
     border-radius: 2rem;
     padding: 3rem;
-    box-shadow: 0 20px 40px rgba(1, 59, 39, 0.05);
+    box-shadow: var(--shadow-md);
     animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -43,7 +41,7 @@
 }
 
 .profile-header h2 {
-    color: #013b27;
+    color: var(--text-primary);
     font-size: 2.25rem;
     font-weight: 800;
     margin-bottom: 0.5rem;
@@ -52,7 +50,7 @@
 }
 
 .profile-header p {
-    color: #64748b;
+    color: var(--text-secondary);
     font-size: 1rem;
     font-family: 'Inter', sans-serif;
     font-weight: 500;
@@ -73,7 +71,7 @@
 .form-group label {
     font-size: 0.875rem;
     font-weight: 600;
-    color: #013b27;
+    color: var(--text-primary);
     padding-left: 0.25rem;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
@@ -95,8 +93,8 @@
 .input-wrapper input {
     width: 100%;
     padding: 1rem 1rem 1rem 3rem;
-    background: white;
-    border: 1.5px solid #e2e8f0;
+    background: var(--input-bg);
+    border: 1.5px solid var(--border-color);
     border-radius: 1rem;
     font-size: 0.9375rem;
     font-family: 'Inter', sans-serif;
@@ -134,21 +132,21 @@
 
 .input-wrapper input:disabled,
 .input-wrapper input[readonly] {
-    background: #f8fafc;
-    color: #64748b;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
     cursor: not-allowed;
-    border-color: #e2e8f0;
+    border-color: var(--border-color);
 }
 
 .custom-select {
     width: 100%;
     padding: 1rem 1rem 1rem 3rem;
-    background: white;
-    border: 1.5px solid #e2e8f0;
+    background-color: var(--input-bg);
+    border: 1.5px solid var(--border-color);
     border-radius: 1rem;
     font-size: 0.9375rem;
     font-family: 'Inter', sans-serif;
-    color: #013b27;
+    color: var(--text-primary);
     cursor: pointer;
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
@@ -272,7 +270,7 @@
 
 .section-divider {
     border: 0;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--border-color);
     margin: 1.5rem 0;
 }
 
@@ -292,6 +290,68 @@
     }
 
     .profile-section {
-        padding-top: 120px;
+        padding-top: 140px;
     }
+}
+
+.settings-header {
+    margin-bottom: 1.5rem;
+}
+
+.settings-header h3 {
+    color: #013b27;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    font-family: 'Outfit', sans-serif;
+}
+
+.settings-header p {
+    color: #64748b;
+    font-size: 0.875rem;
+}
+
+.profile-image-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.image-preview-container {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 8px 24px rgba(1, 77, 51, 0.12);
+    background: #f1f5f9;
+}
+
+.image-preview-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(1, 59, 39, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.25rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.image-preview-container:hover .image-overlay {
+    opacity: 1;
 }

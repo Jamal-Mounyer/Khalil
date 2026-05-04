@@ -107,5 +107,19 @@ export class AuthService {
             contact_user_id: contactUserId
         }, { headers: this.getHeaders() });
     }
+
+    submitCertificationRequest(cvFile: File): Observable<any> {
+        const formData = new FormData();
+        formData.append('cv', cvFile);
+        return this.http.post(`${this.apiUrl}/api/accounts/certification/request/`, formData, { headers: this.getHeaders() });
+    }
+
+    getSettings(): Observable<any> {
+        return this.http.get(`${this.apiUrl}/api/accounts/my-account/settings/`, { headers: this.getHeaders() });
+    }
+
+    updateSettings(data: any): Observable<any> {
+        return this.http.patch(`${this.apiUrl}/api/accounts/my-account/settings/`, data, { headers: this.getHeaders() });
+    }
 }
 

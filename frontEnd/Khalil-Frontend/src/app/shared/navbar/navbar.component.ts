@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
+import { ThemeService } from '../../services/theme.service';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -15,7 +16,11 @@ export class NavbarComponent implements OnInit {
   isMenuOpen = false;
   isLoggedIn$: Observable<boolean>;
 
-  constructor(private authService: AuthService, private router: Router) {
+  constructor(
+    private authService: AuthService, 
+    private router: Router,
+    public themeService: ThemeService
+  ) {
     this.isLoggedIn$ = this.authService.isLoggedIn$;
   }
 

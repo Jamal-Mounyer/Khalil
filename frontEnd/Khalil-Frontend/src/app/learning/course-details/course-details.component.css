@@ -1,18 +1,18 @@
 :host {
-    --primary-gradient: linear-gradient(135deg, #014d33 0%, #013b27 100%);
-    --accent-color: #c19a4e;
-    --text-main: #012b1d;
-    --text-muted: #4b5563;
-    --card-bg: #ffffff;
-    --glass-border: rgba(1, 77, 51, 0.1);
-    --shadow-soft: 0 4px 6px -1px rgba(1, 59, 39, 0.1);
+    --primary-gradient: linear-gradient(135deg, var(--primary-green) 0%, #013b27 100%);
+    --accent-color: var(--accent-gold);
+    --text-main: var(--text-primary);
+    --text-muted: var(--text-secondary);
+    --card-bg: var(--card-bg);
+    --glass-border: var(--border-color);
+    --shadow-soft: var(--shadow-sm);
     --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .details-page {
     padding: 140px 24px 80px;
     min-height: 100vh;
-    background: #f9fafb;
+    background: var(--bg-primary);
     position: relative;
 }
 
@@ -97,30 +97,30 @@
     display: flex;
     align-items: center;
     padding: 24px;
-    background: #f8fafc;
+    background: var(--bg-secondary);
     border-radius: 20px;
     transition: var(--transition);
     cursor: pointer;
-    border: 1px solid rgba(1, 77, 51, 0.05);
+    border: 1px solid var(--border-color);
 }
 
 .lesson-item:hover {
-    background: white;
+    background: var(--bg-primary);
     border-color: var(--accent-color);
     transform: translateX(12px);
-    box-shadow: 0 15px 35px -5px rgba(1, 59, 39, 0.1);
+    box-shadow: var(--shadow-md);
 }
 
 .lesson-icon {
     width: 60px;
     height: 60px;
-    background: white;
+    background: var(--bg-primary);
     border-radius: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin-right: 24px;
-    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--shadow-sm);
     flex-shrink: 0;
     transition: var(--transition);
 }

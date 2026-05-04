@@ -13,6 +13,8 @@ import { CourseProgressComponent } from './learning/course-progress/course-progr
 import { ChatsComponent } from './chat/chats/chats.component';
 import { UsersComponent } from './admin/users/users/users.component';
 import { ChatAdminComponent } from './admin/chat-admin/chat-admin.component';
+import { CUsersDashboardComponent } from './admin/c-users-dashboard/c-users-dashboard.component';
+import { CuRequestComponent } from './shared/footer/cu-request/cu-request.component';
 
 export const routes: Routes = [
       { path: '', component: LandingPageComponent },
@@ -21,9 +23,11 @@ export const routes: Routes = [
       { path: 'signup', component: SignUpComponent },
       { path: 'signin', component: SignInComponent },
       { path: 'forgot-password', component: ForgotPasswordComponent },
+      { path: 'become-certified', component: CuRequestComponent },
       { path: 'admin/manage-learning-content', component: ManageLearningContentComponent },
       { path: 'admin/users', component: UsersComponent },
       { path: 'admin/chats', component: ChatAdminComponent },
+      { path: 'admin/c-users', component: CUsersDashboardComponent },
       { path: 'learning/courses', component: CoursesComponent },
       { path: 'learning/course-details/:id', component: CourseDetailsComponent },
       { path: 'learning/lesson/:id', component: LessonComponent },

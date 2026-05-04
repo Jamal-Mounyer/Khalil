@@ -1,14 +1,14 @@
 :host {
     display: block;
-    --primary-gradient: linear-gradient(135deg, #014d33 0%, #013b27 100%);
-    --accent-color: #c19a4e;
-    --accent-hover: #b0893a;
-    --text-main: #012b1d;
-    --text-muted: #4b5563;
-    --card-bg: rgba(255, 255, 255, 0.8);
-    --glass-border: rgba(1, 77, 51, 0.1);
-    --shadow-soft: 0 4px 6px -1px rgba(1, 59, 39, 0.1);
-    --shadow-hover: 0 20px 25px -5px rgba(1, 59, 39, 0.15);
+    --primary-gradient: linear-gradient(135deg, var(--primary-green) 0%, #013b27 100%);
+    --accent-color: var(--accent-gold);
+    --accent-hover: var(--accent-gold-hover);
+    --text-main: var(--text-primary);
+    --text-muted: var(--text-secondary);
+    --card-bg: var(--card-bg);
+    --glass-border: var(--border-color);
+    --shadow-soft: var(--shadow-sm);
+    --shadow-hover: var(--shadow-md);
     --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -27,8 +27,8 @@
 
 .course-card:not(.unclickable):hover {
     box-shadow: var(--shadow-hover);
-    border-color: rgba(193, 154, 78, 0.3);
-    background: #ffffff;
+    border-color: var(--accent-color);
+    background: var(--bg-secondary);
 }
 
 .course-card.unclickable {
@@ -37,13 +37,13 @@
 
 .card-image {
     height: 180px;
-    background: #f8fafc;
+    background: var(--bg-secondary);
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
     overflow: hidden;
-    border-bottom: 1px solid rgba(1, 77, 51, 0.05);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .course-icon {
@@ -89,8 +89,8 @@
     font-family: 'Inter', sans-serif;
     padding: 10px 22px;
     background: transparent;
-    color: #014d33;
-    border: 2px solid #014d33;
+    color: var(--primary-green);
+    border: 2px solid var(--primary-green);
     border-radius: 9999px;
     font-weight: 600;
     font-size: 0.9rem;
@@ -126,7 +126,7 @@
 .btn-unenroll {
     font-family: 'Inter', sans-serif;
     padding: 12px 24px;
-    background: #f1f5f9;
+    background: var(--bg-secondary);
     color: #ef4444;
     font-weight: 600;
     font-size: 0.9rem;

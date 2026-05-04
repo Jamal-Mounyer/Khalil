@@ -1,0 +1,148 @@
+<div class="dashboard-container">
+    <div class="header">
+        <h1>Certified Users Management</h1>
+        <p>Review certification requests and manage certified accounts</p>
+    </div>
+
+    <div class="tabs">
+        <button [class.active]="activeTab === 'requests'" (click)="activeTab = 'requests'">
+            Certification Requests
+            <span class="badge" *ngIf="pendingRequests.length > 0">{{pendingRequests.length}}</span>
+        </button>
+        <button [class.active]="activeTab === 'users'" (click)="activeTab = 'users'">
+            Certified Users
+        </button>
+    </div>
+
+    <div class="content-area">
+        <!-- Requests Tab -->
+        <div *ngIf="activeTab === 'requests'" class="tab-content">
+            <section class="section">
+                <h2>Pending Requests</h2>
+                <div class="table-container" *ngIf="pendingRequests.length > 0; else noPending">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Submitted At</th>
+                                <th>CV / Portfolio</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let request of pendingRequests">
+                                <td>
+                                    <div class="user-info">
+                                        <span class="username">&#64;{{request.user_username}}</span>
+                                        <span class="email">{{request.user_email}}</span>
+                                    </div>
+                                </td>
+                                <td>{{request.created_at | date:'medium'}}</td>
+                                <td>
+                                    <a [href]="getAbsoluteUrl(request.cv)" target="_blank" class="cv-link">
+                                        <i class="fas fa-file-pdf"></i> View Document
+                                    </a>
+                                </td>
+                                <td>
+                                    <div class="actions">
+                                        <button class="btn approve" (click)="approveRequest(request.id)">
+                                            Approve
+                                        </button>
+                                        <button class="btn reject" (click)="openRejectModal(request.id)">
+                                            Reject
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <ng-template #noPending>
+                    <div class="empty-state">
+                        <p>No pending certification requests.</p>
+                    </div>
+                </ng-template>
+            </section>
+
+            <section class="section history" *ngIf="reviewedRequests.length > 0">
+                <h2>Review History</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Status</th>
+                                <th>Reviewed By</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let request of reviewedRequests">
+                                <td>&#64;{{request.user_username}}</td>
+                                <td>
+                                    <span class="status-badge" [class.approved]="request.status === 'approved'"
+                                        [class.rejected]="request.status === 'rejected'">
+                                        {{request.status | titlecase}}
+                                    </span>
+                                </td>
+                                <td>{{request.reviewed_by_username || 'System'}}</td>
+                                <td>
+                                    <span *ngIf="request.rejection_reason" class="reason"
+                                        [title]="request.rejection_reason">
+                                        Reason: {{request.rejection_reason}}
+                                    </span>
+                                    <span *ngIf="request.status === 'approved'" class="date">
+                                        Approved on {{request.reviewed_at | date:'shortDate'}}
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Certified Users Tab -->
+        <div *ngIf="activeTab === 'users'" class="tab-content">
+            <div class="users-grid">
+                <div *ngFor="let user of certifiedUsers" class="user-card">
+                    <div class="card-header">
+                        <div class="avatar">
+                            {{user.username[0].toUpperCase()}}
+                        </div>
+                        <div class="names">
+                            <h3>{{user.first_name}} {{user.last_name}}</h3>
+                            <span class="role-tag">Certified User</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p><i class="fas fa-envelope"></i> {{user.email}}</p>
+                        <p><i class="fas fa-phone"></i> {{user.phone_number}}</p>
+                        <p><i class="fas fa-calendar"></i> Joined {{user.created_at | date:'mediumDate'}}</p>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn downgrade" (click)="downgradeUser(user.id, user.username)">
+                            Downgrade to Normal
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="certifiedUsers.length === 0" class="empty-state">
+                <p>No certified users found.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rejection Modal -->
+    <div class="modal-backdrop" *ngIf="showRejectionModal">
+        <div class="modal">
+            <h3>Reject Certification Request</h3>
+            <p>Please provide a reason for rejecting this application. This will be visible to the user.</p>
+            <textarea [(ngModel)]="rejectionReason" placeholder="Reason for rejection..."></textarea>
+            <div class="modal-actions">
+                <button class="btn secondary" (click)="closeRejectModal()">Cancel</button>
+                <button class="btn reject" (click)="rejectRequest()">Confirm Rejection</button>
+            </div>
+        </div>
+    </div>
+</div>

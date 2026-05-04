@@ -1,14 +1,12 @@
 :host {
-  --nav-bg: rgba(255, 255, 255, 0.85);
+  --nav-bg: var(--card-bg);
   --nav-blur: 24px;
-  --nav-text: #013b27;
-  --nav-accent: #014d33;
+  --nav-text: var(--text-primary);
+  --nav-accent: var(--primary-green);
   --nav-accent-glow: rgba(1, 77, 51, 0.3);
-  --nav-border: rgba(1, 77, 51, 0.1);
+  --nav-border: var(--border-color);
   --nav-height: 72px;
-  --nav-shadow:
-    0 10px 15px -3px rgba(1, 59, 39, 0.05),
-    0 4px 6px -2px rgba(1, 59, 39, 0.02);
+  --nav-shadow: var(--shadow-md);
   --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 
   display: block;

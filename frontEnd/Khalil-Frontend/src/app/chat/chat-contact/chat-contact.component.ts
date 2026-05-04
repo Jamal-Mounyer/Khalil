@@ -5,6 +5,7 @@ import { ChatService, Chat, GroupChat } from '../../services/chat.service';
 import { AuthService } from '../../services/auth.service';
 import { ChatApiService } from '../../services/chat-api.service';
 import { IdentityService } from '../../services/identity.service';
+import { LearningContentService } from '../../services/learning-content.service';
 import { Observable, combineLatest, map } from 'rxjs';
 
 @Component({
@@ -18,7 +19,7 @@ export class ChatContactComponent implements OnInit {
   @Input() activeChat: any = null;
   @Output() chatSelected = new EventEmitter<any>();
   @Output() openNewChat = new EventEmitter<void>();
-  
+
   chats$: Observable<Chat[]>;
   groups$: Observable<GroupChat[]>;
   joinedGroups$: Observable<GroupChat[]>;
@@ -30,11 +31,18 @@ export class ChatContactComponent implements OnInit {
   showJoinModal: boolean = false;
   groupToJoin: GroupChat | null = null;
 
+  showCreateGroupModal: boolean = false;
+  courses: any[] = [];
+  selectedCourseId: number | null = null;
+  newGroupName: string = '';
+  isCreating: boolean = false;
+
   constructor(
-    private chatService: ChatService, 
+    private chatService: ChatService,
     private authService: AuthService,
     private chatApiService: ChatApiService,
-    private identityService: IdentityService
+    private identityService: IdentityService,
+    private learningContentService: LearningContentService
   ) {
     this.chats$ = this.chatService.chats$;
     this.groups$ = this.chatService.groups$;
@@ -45,9 +53,9 @@ export class ChatContactComponent implements OnInit {
     );
 
     this.exploreGroups$ = combineLatest([this.groups$, this.joinedGroupIds$]).pipe(
-      map(([allGroups, joinedIds]) => allGroups.filter(g => 
-        !joinedIds.includes(g.id) && 
-        !g.is_closed_enroll && 
+      map(([allGroups, joinedIds]) => allGroups.filter(g =>
+        !joinedIds.includes(g.id) &&
+        !g.is_closed_enroll &&
         !g.is_only_admins_chat
       ))
     );
@@ -68,7 +76,7 @@ export class ChatContactComponent implements OnInit {
   onGroupClick(group: GroupChat): void {
     this.chatService.joinedGroupIds$.subscribe(joinedIds => {
       const isMember = joinedIds.includes(group.id);
-      
+
       if (isMember) {
         this.selectChat(group);
       } else {
@@ -123,5 +131,43 @@ export class ChatContactComponent implements OnInit {
 
   setTab(tab: 'dm' | 'groups' | 'explore'): void {
     this.activeTab = tab;
+  }
+
+  // Course Chat Group Creation
+  openCreateGroupModal(): void {
+    this.showCreateGroupModal = true;
+    if (this.courses.length === 0) {
+      this.learningContentService.getCourses().subscribe(courses => {
+        this.courses = courses;
+      });
+    }
+  }
+
+  closeCreateGroupModal(): void {
+    this.showCreateGroupModal = false;
+    this.selectedCourseId = null;
+    this.newGroupName = '';
+  }
+
+  createCourseGroup(): void {
+    if (!this.selectedCourseId) {
+      alert('Please select a course.');
+      return;
+    }
+
+    this.isCreating = true;
+    this.learningContentService.createCourseChatGroup(this.selectedCourseId, this.newGroupName).subscribe({
+      next: (response) => {
+        alert('Course chat group created successfully!');
+        this.isCreating = false;
+        this.closeCreateGroupModal();
+        this.chatService.refreshChatLists();
+      },
+      error: (err) => {
+        console.error('Error creating course group:', err);
+        alert('Error: ' + (err.error?.error || 'Failed to create group.'));
+        this.isCreating = false;
+      }
+    });
   }
 }
