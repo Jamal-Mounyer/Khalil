@@ -39,6 +39,15 @@ class GroupMemberSerializer(serializers.ModelSerializer):
         fields = ('user', 'chat', 'role')
     
 
+class GroupBlockedMemberSerializer(serializers.ModelSerializer):
+    user_username = serializers.CharField(source='user.username', read_only=True)
+
+    class Meta:
+        model = GroupBlockedMember
+        fields = ('id', 'group', 'user', 'user_username', 'blocked_at')
+        read_only_fields = ('id', 'group', 'user_username', 'blocked_at')
+
+
 class GroupMessageSerializer(serializers.ModelSerializer):
 
     class Meta:

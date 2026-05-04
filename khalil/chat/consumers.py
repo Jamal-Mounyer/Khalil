@@ -2,10 +2,11 @@ import json
 from json.decoder import JSONDecodeError
 from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from .models import *
 from .serializers import *
-from accounts.models import CustomUser
+from accounts.models import CustomUser, UserBlockList
 
 class ChatConsumer(AsyncWebsocketConsumer):
 
@@ -13,6 +14,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         auth_error = self.scope.get("auth_error")
         self.private_rooms = dict()
         self.group_rooms = dict()
+        self.user_room = None
 
         if auth_error:
             await self.accept()
@@ -62,6 +64,9 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 channel = self.channel_name
             ) 
 
+        self.user_room = f'user_{self.user.id}'
+        await self.channel_layer.group_add(self.user_room, self.channel_name)
+
         await self.accept()
 
         await self.send(text_data=json.dumps({
@@ -82,6 +87,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
         for group_room_name in self.group_rooms.values():
             await self.channel_layer.group_discard(
                 group_room_name,
+                self.channel_name
+            )
+
+        if self.user_room:
+            await self.channel_layer.group_discard(
+                self.user_room,
                 self.channel_name
             )
         
@@ -112,6 +123,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
                         }
             except UserSettings.DoesNotExist:
                 pass
+
+            if UserBlockList.objects.filter(owner_id=recipient, blocked_user_id=sender).exists():
+                return {
+                    "success": False,
+                    "errors": {"permission": "You are blocked by this user and cannot send messages."}
+                }
 
             serializer = PrivateMessageSerializer(data=data)
                 
@@ -269,6 +286,32 @@ class ChatConsumer(AsyncWebsocketConsumer):
         await self.send(text_data= json.dumps({
             'type': 'chat.group_chat.new_message',
             'data': data['event']
+        }))
+
+
+    async def chat_new_room(self, event: dict):
+        room_type = event.get('room_type')
+        room_id = event.get('room_id')
+
+        if room_type == 'private':
+            room_name = f'private_chat_{room_id}'
+            if room_id not in self.private_rooms:
+                self.private_rooms[room_id] = room_name
+                await self.channel_layer.group_add(room_name, self.channel_name)
+
+        elif room_type == 'group':
+            room_name = f'group_chat_{room_id}'
+            if room_id not in self.group_rooms:
+                self.group_rooms[room_id] = room_name
+                await self.channel_layer.group_add(room_name, self.channel_name)
+
+        await self.send(text_data=json.dumps({
+            'type': 'chat.room_added',
+            'data': {
+                'room_type': room_type,
+                'room_id': room_id,
+                'room_name': room_name
+            }
         }))
 
 

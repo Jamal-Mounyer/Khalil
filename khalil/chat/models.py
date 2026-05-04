@@ -85,6 +85,16 @@ class GroupMember(models.Model):
         unique_together = ('user', 'chat') # Ensure a user cannot join the same chat multiple times
 
 
+class GroupBlockedMember(models.Model):
+    group = models.ForeignKey(GroupChat, on_delete=models.CASCADE, related_name='blocked_members')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='blocked_group_memberships')
+    blocked_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('-blocked_at',)
+        unique_together = ('group', 'user')
+
+
 class GroupMessage(models.Model):
     group = models.ForeignKey(GroupChat, on_delete=models.CASCADE, null=False, blank=False)
     reply_to_message = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL)

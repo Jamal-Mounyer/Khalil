@@ -5,6 +5,8 @@ from .utils import create_reset_token
 from chat.serializers import PrivateChatSerializer
 from django.core.mail import send_mail
 from django.contrib.auth.hashers import make_password
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from rest_framework.response import Response
 from rest_framework.request import Request
 from rest_framework import status
@@ -18,6 +20,18 @@ from rest_framework_simplejwt.tokens import AccessToken
 
 
 # Create your views here.
+def notify_user_new_room(user_id, room_type, room_id):
+    channel_layer = get_channel_layer()
+    async_to_sync(channel_layer.group_send)(
+        f'user_{user_id}',
+        {
+            'type': 'chat.new_room',
+            'room_type': room_type,
+            'room_id': room_id,
+        }
+    )
+
+
 class NormalCustomUserCreate(APIView):
     permission_classes = [AllowAny]
 
@@ -71,6 +85,12 @@ class AccountDetail(generics.RetrieveAPIView):
     serializer_class = AccountsSerializer
 
 
+class PublicUserDetail(generics.RetrieveAPIView):
+    permission_classes = [IsAuthenticated]
+    queryset = CustomUser.objects.all()
+    serializer_class = PublicUserSerializer
+
+
 class NormalUserLogin(TokenObtainPairView):
     def post(self, request: Request, *args, **kwargs) -> Response:
         serializer = self.get_serializer(data=request.data)
@@ -118,7 +138,9 @@ class ContactListListCreate(generics.ListCreateAPIView):
             })
 
             serializer2.is_valid(raise_exception=True)
-            serializer2.save()
+            private_chat = serializer2.save()
+            notify_user_new_room(data['contact_user_id'], 'private', private_chat.id)
+            notify_user_new_room(request.user.id, 'private', private_chat.id)
 
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
@@ -133,7 +155,13 @@ class BlockListListCreate(generics.ListCreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        self.perform_create(serializer)
+        block_entry = serializer.save()
+
+        UserContactList.objects.filter(
+            owner_id=request.user,
+            contact_user_id=block_entry.blocked_user_id
+        ).delete()
+
         headers = self.get_success_headers(serializer.data)
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 

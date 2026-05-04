@@ -15,6 +15,7 @@ urlpatterns = [
     path('search/', UserSearch.as_view(), name='user_search'),
     path('my-account/', AccountDetailUpdateDestroy.as_view(), name = 'detail_destroy_update_account'),
     path('my-account/settings/', AccountSettingsRetrieveUpdate.as_view()),
+    path('user/<int:pk>/', PublicUserDetail.as_view(), name='public_user_detail'),
     path('<int:pk>/', AccountDetail.as_view(), name = 'detail_account_for_admin'),
     path('contact-list/', ContactListListCreate.as_view()),
     path('block-list/', BlockListListCreate.as_view()),

@@ -17,11 +17,44 @@ class AccountsSerializer(serializers.ModelSerializer):
 
 
 class AccountsSearchSerializer(serializers.ModelSerializer):
+    profile_image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = CustomUser
-        fields = ('id', 'email', 'username', 'gender', 'dob', 'status_message', 'created_at')
-        read_only_fields = ['id', 'email', 'username', 'gender', 'dob', 'status_message', 'created_at']
+        fields = ('id', 'email', 'username', 'gender', 'dob', 'status_message', 'created_at', 'profile_image_url')
+        read_only_fields = ['id', 'email', 'username', 'gender', 'dob', 'status_message', 'created_at', 'profile_image_url']
+
+    def get_profile_image_url(self, obj):
+        request = self.context.get('request')
+        try:
+            settings = UserSettings.objects.get(user_id=obj)
+            if settings.profile_image:
+                return request.build_absolute_uri(settings.profile_image.url) if request else settings.profile_image.url
+        except UserSettings.DoesNotExist:
+            pass
+        return None
+
+
+class PublicUserSerializer(serializers.ModelSerializer):
+    profile_image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CustomUser
+        fields = (
+            'id', 'email', 'username', 'gender', 
+            'dob', 'status_message', 'created_at', 'profile_image_url'
+        )
+        read_only_fields = fields
+
+    def get_profile_image_url(self, obj):
+        request = self.context.get('request')
+        try:
+            settings = UserSettings.objects.get(user_id=obj)
+            if settings.profile_image:
+                return request.build_absolute_uri(settings.profile_image.url) if request else settings.profile_image.url
+        except UserSettings.DoesNotExist:
+            pass
+        return None
 
 
 
