@@ -1,23 +1,21 @@
 :host {
-    --nav-bg: rgba(255, 255, 255, 0.85);
-    --nav-blur: 24px;
-    --nav-text: #013b27;
-    --nav-accent: #014d33;
-    --nav-accent-glow: rgba(1, 77, 51, 0.3);
-    --nav-border: rgba(1, 77, 51, 0.1);
-    --nav-height: 72px;
-    --nav-shadow:
-        0 10px 15px -3px rgba(1, 59, 39, 0.05),
-        0 4px 6px -2px rgba(1, 59, 39, 0.02);
-    --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    display: block;
-    position: fixed;
-    top: 1.5rem;
-    left: 50%;
-    transform: translateX(-50%);
-    width: calc(100% - 3rem);
-    max-width: 1100px;
-    z-index: 2000;
+  --nav-bg: var(--card-bg);
+  --nav-blur: 24px;
+  --nav-text: var(--text-primary);
+  --nav-accent: var(--primary-green);
+  --nav-accent-glow: rgba(1, 77, 51, 0.3);
+  --nav-border: var(--border-color);
+  --nav-height: 72px;
+  --nav-shadow: var(--shadow-md);
+  --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  display: block;
+  position: fixed;
+  top: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 3rem);
+  max-width: 1100px;
+  z-index: 2000;
 }
 
 .navbar {
@@ -35,8 +33,8 @@
 }
 
 .navbar:hover {
-    background: rgba(255, 255, 255, 0.95);
-    border-color: rgba(1, 77, 51, 0.2);
+  background: var(--bg-primary);
+  border-color: var(--nav-accent);
 }
 
 .navbar-container {
@@ -75,14 +73,14 @@
 }
 
 .nav-menu {
-    display: flex;
-    list-style: none;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    background: rgba(0, 0, 0, 0.03);
-    padding: 4px;
-    border-radius: 9999px;
+  display: flex;
+  list-style: none;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  background: var(--bg-secondary);
+  padding: 4px;
+  border-radius: 9999px;
 }
 
 .nav-item {
@@ -91,24 +89,24 @@
 }
 
 .nav-link {
-    color: #64748b;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 14px;
-    padding: 8px 16px;
-    border-radius: 9999px;
-    transition: var(--transition);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  transition: var(--transition);
 }
 
 .nav-link:hover {
-    color: var(--nav-text);
-    background: rgba(255, 255, 255, 0.5);
+  color: var(--nav-accent);
+  background: var(--bg-primary);
 }
 
 .nav-link.active {
-    background: #ffffff;
-    color: var(--nav-accent);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  background: var(--bg-primary);
+  color: var(--nav-accent);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .navbar-actions {

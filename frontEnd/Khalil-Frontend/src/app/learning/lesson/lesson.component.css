@@ -23,7 +23,7 @@
 .back-btn {
     background: none;
     border: none;
-    color: #4b5563;
+    color: var(--text-secondary);
     font-family: 'Inter', sans-serif;
     font-size: 0.95rem;
     font-weight: 500;
@@ -64,14 +64,19 @@
     letter-spacing: 0.5px;
 }
 
+:host-context([data-theme='dark']) .badge {
+    background: #064e3b;
+    color: #a7f3d0;
+}
+
 .duration {
-    color: #6b7280;
+    color: var(--text-secondary);
     font-size: 0.95rem;
     font-weight: 500;
 }
 
 .description {
-    color: #4b5563;
+    color: var(--text-secondary);
     line-height: 1.6;
     margin: 0;
     font-size: 1.05rem;
@@ -145,7 +150,7 @@
 
 .doc-card p,
 .generic-card p {
-    color: #4b5563;
+    color: var(--text-secondary);
     margin-bottom: 32px;
 }
 

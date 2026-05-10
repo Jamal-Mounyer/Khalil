@@ -3,18 +3,16 @@
     --primary-gradient: linear-gradient(135deg, var(--primary-green) 0%, #013b27 100%);
     --accent-color: var(--accent-gold);
     --accent-hover: var(--accent-gold-hover);
-    --text-main: var(--text-primary);
-    --text-muted: var(--text-secondary);
-    --card-bg: var(--card-bg);
-    --glass-border: var(--border-color);
-    --shadow-soft: var(--shadow-sm);
-    --shadow-hover: var(--shadow-md);
     --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:host-context([data-theme='dark']) {
+    --primary-gradient: linear-gradient(135deg, #013b27 0%, #0f172a 100%);
 }
 
 .course-card {
     background: var(--card-bg);
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--border-color);
     border-radius: 32px;
     overflow: hidden;
     cursor: pointer;
@@ -26,7 +24,7 @@
 }
 
 .course-card:not(.unclickable):hover {
-    box-shadow: var(--shadow-hover);
+    box-shadow: var(--shadow-md);
     border-color: var(--accent-color);
     background: var(--bg-secondary);
 }
@@ -52,6 +50,10 @@
     opacity: 0.9;
 }
 
+:host-context([data-theme='dark']) .course-icon {
+    filter: brightness(0) invert(1);
+}
+
 .card-content {
     padding: 32px 32px 1px;
     flex-grow: 1;
@@ -60,14 +62,14 @@
 .card-content h3 {
     font-family: 'Outfit', sans-serif;
     font-size: 1.75rem;
-    color: var(--text-main);
+    color: var(--text-primary);
     margin-bottom: 16px;
     font-weight: 700;
 }
 
 .card-content p {
     font-family: 'Inter', sans-serif;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     line-height: 1.7;
     font-size: 1rem;
     margin-bottom: 0;

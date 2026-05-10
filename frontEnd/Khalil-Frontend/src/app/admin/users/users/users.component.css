@@ -89,7 +89,16 @@
     padding: 2px 8px;
     border-radius: 4px;
     font-size: 0.8rem;
-    background: #eee;
+}
+
+.role-badge.nu {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+:host-context([data-theme='dark']) .role-badge.nu {
+    background: #334155;
+    color: #cbd5e1;
 }
 
 .role-badge.au {
@@ -102,16 +111,33 @@
     color: #0a0;
 }
 
+:host-context([data-theme='dark']) .role-badge.au {
+    background: #451a1a;
+    color: #fecaca;
+}
+
+:host-context([data-theme='dark']) .role-badge.cu {
+    background: #064e3b;
+    color: #a7f3d0;
+}
+
 .btn-action {
-    background: #eee;
-    border: 1px solid #ccc;
+    background: var(--primary-green);
+    color: white;
+    border: none;
     cursor: pointer;
-    margin-right: 5px;
-    padding: 4px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
 .btn-action:hover {
-    background: #ddd;
+    background: #013b27;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
 .detail-overlay {

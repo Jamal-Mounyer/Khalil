@@ -7,7 +7,7 @@
 }
 
 .sidebar-card {
-    background: var(--white);
+    background: var(--card-bg);
     border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 1.5rem;
@@ -19,7 +19,7 @@
 .sidebar-header h2 {
     margin: 0 0 1.25rem;
     font-size: 1.25rem;
-    color: #014d33;
+    color: var(--text-primary);
     font-weight: 800;
     font-family: 'Outfit', sans-serif;
     letter-spacing: -0.01em;
@@ -44,7 +44,7 @@
 }
 
 .path-item:hover {
-    background: #f8faf9;
+    background: var(--bg-secondary);
     border-color: var(--border-color);
 }
 
@@ -54,6 +54,12 @@
     color: #014d33;
     font-weight: 700;
     box-shadow: 0 2px 8px rgba(1, 77, 51, 0.08);
+}
+
+:host-context([data-theme='dark']) .path-item.active {
+    background: linear-gradient(to right, #013b27, #0f172a);
+    border-color: #10b981;
+    color: #10b981;
 }
 
 .path-item.active::before {
@@ -126,4 +132,9 @@
 
 .delete-icon {
     background-image: url("/delete.svg");
+}
+
+:host-context([data-theme='dark']) .edit-icon,
+:host-context([data-theme='dark']) .delete-icon {
+    filter: brightness(0) invert(1);
 }

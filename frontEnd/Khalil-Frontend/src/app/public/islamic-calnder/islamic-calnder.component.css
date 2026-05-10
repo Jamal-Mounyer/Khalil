@@ -156,8 +156,9 @@
 }
 
 .calendar-table td.padding {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px dashed rgba(255, 255, 255, 0.1);
+    background: var(--bg-secondary);
+    border: 1px dashed var(--border-color);
+    opacity: 0.5;
 }
 
 .calendar-table td:not(.padding):hover {
@@ -188,7 +189,7 @@
 .gregorian-date {
     font-size: 1.5rem;
     font-weight: 800;
-    color: var(--text-main);
+    color: var(--text-primary);
     line-height: 1;
     margin-bottom: 0.25rem;
 }

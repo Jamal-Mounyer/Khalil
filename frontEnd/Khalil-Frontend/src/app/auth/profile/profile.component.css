@@ -85,7 +85,7 @@
 .input-wrapper i {
     position: absolute;
     left: 1.25rem;
-    color: #94a3b8;
+    color: var(--text-secondary);
     font-size: 1rem;
     transition: all 0.3s ease;
 }
@@ -98,6 +98,7 @@
     border-radius: 1rem;
     font-size: 0.9375rem;
     font-family: 'Inter', sans-serif;
+    color: var(--text-primary);
     transition: all 0.3s ease;
 }
 
@@ -130,10 +131,15 @@
     color: #016b47;
 }
 
+.input-wrapper input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.7;
+}
+
 .input-wrapper input:disabled,
 .input-wrapper input[readonly] {
     background: var(--bg-secondary);
-    color: var(--text-secondary);
+    color: var(--text-primary);
     cursor: not-allowed;
     border-color: var(--border-color);
 }
@@ -242,7 +248,7 @@
     align-items: center;
     justify-content: center;
     padding: 4rem 0;
-    color: #64748b;
+    color: var(--text-secondary);
 }
 
 .spinner {
@@ -299,7 +305,7 @@
 }
 
 .settings-header h3 {
-    color: #013b27;
+    color: var(--text-primary);
     font-size: 1.25rem;
     font-weight: 700;
     margin-bottom: 0.25rem;
@@ -307,7 +313,7 @@
 }
 
 .settings-header p {
-    color: #64748b;
+    color: var(--text-secondary);
     font-size: 0.875rem;
 }
 

@@ -21,6 +21,20 @@
 }
 
 
+.dashboard-hero {
+    background: var(--primary-gradient);
+    color: var(--white-fixed);
+    padding: 3rem 2rem;
+    padding-top: 110px;
+    margin-bottom: 45px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
 .dashboard-hero::before {
     content: '';
     position: absolute;
@@ -85,14 +99,14 @@
 
 .content-header h2 {
     font-size: 1.5rem;
-    color: #014d33;
+    color: var(--text-primary);
     margin: 0;
     font-weight: 800;
     font-family: 'Outfit', sans-serif;
 }
 
 .accent-sub {
-    color: #059669;
+    color: var(--primary-green);
     font-size: 1rem;
     font-weight: 500;
     background: #f0f7f4;
@@ -277,6 +291,12 @@
     background-image: url("/delete.svg");
 }
 
+:host-context([data-theme='dark']) .edit-icon,
+:host-context([data-theme='dark']) .delete-icon,
+:host-context([data-theme='dark']) .icon-img {
+    filter: brightness(0) invert(1);
+}
+
 .element-actions {
     display: flex;
     gap: 4px;
@@ -296,9 +316,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f8faf9;
+    background: var(--bg-secondary);
     border-radius: 12px;
-    border: 2px dashed #e2e8f0;
+    border: 2px dashed var(--border-color);
 }
 
 .no-selection-state .admin-card.empty {

@@ -53,7 +53,10 @@ export class AdminService {
     }, { headers: this.getHeaders() });
   }
 
-  // Certification & User Management
+  public demoteAdmin(groupId: number, userId: number): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/group-chat/${groupId}/admins/${userId}/demote/`, {}, { headers: this.getHeaders() });
+  }
+
   public getCertificationRequests(status?: string): Observable<any[]> {
     let url = `${this.accountApiUrl}/certification/request/`;
     if (status) {

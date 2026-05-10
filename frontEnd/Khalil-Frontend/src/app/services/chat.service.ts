@@ -12,6 +12,7 @@ export interface Chat {
   created_at: string;
   opposite_user?: any;
   last_message?: string;
+  profile_image?: string;
 }
 
 export interface Message {
@@ -31,6 +32,7 @@ export interface GroupChat {
   created_by?: number;
   is_closed_enroll?: boolean;
   is_only_admins_chat?: boolean;
+  group_image?: string;
 }
 
 @Injectable({

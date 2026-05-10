@@ -103,6 +103,12 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
     return this.identityService.getUserName(userId);
   }
 
+  getOtherPartnerId(): number {
+    if (!this.activeChat || !this.currentUser) return -1;
+    if (this.activeChat.group_name) return -1;
+    return this.activeChat.first_side === this.currentUser.id ? this.activeChat.second_side : this.activeChat.first_side;
+  }
+
   getAvatarUrl(name: string): string {
     return this.identityService.getAvatarUrl(name);
   }
@@ -118,18 +124,80 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
     }, 100);
   }
 
+  showGroupInfo: boolean = false;
+  groupMembers: any[] = [];
+  blockedMembers: any[] = [];
+  isLoadingMembers: boolean = false;
+
+  toggleGroupInfo(): void {
+    this.showGroupInfo = !this.showGroupInfo;
+    if (this.showGroupInfo && this.activeChat?.group_name) {
+      this.loadGroupData();
+    }
+  }
+
+  loadGroupData(): void {
+    this.isLoadingMembers = true;
+    this.chatApiService.fetchGroupMembers(this.activeChat.id).subscribe({
+      next: (members) => {
+        this.groupMembers = members;
+        this.isLoadingMembers = false;
+      },
+      error: (err) => {
+        console.error('Error fetching members:', err);
+        this.isLoadingMembers = false;
+      }
+    });
+
+    if (this.isCurrentUserAdmin()) {
+      this.chatApiService.fetchBlockedMembers(this.activeChat.id).subscribe({
+        next: (blocked) => this.blockedMembers = blocked,
+        error: (err) => console.error('Error fetching blocked:', err)
+      });
+    }
+  }
+
+  isCurrentUserAdmin(): boolean {
+    if (!this.activeChat?.group_name || !this.currentUser) return false;
+    const membership = this.groupMembers.find(m => m.user === this.currentUser.id);
+    return membership?.role === 'group admin' || this.currentUser.role === 'au' || this.currentUser.role === 'cu';
+  }
+
+  blockUser(userId: number): void {
+    if (!confirm('Are you sure you want to block this user? They will be removed from the group.')) return;
+    this.chatApiService.blockGroupMember(this.activeChat.id, userId).subscribe({
+      next: () => {
+        this.loadGroupData();
+      },
+      error: (err) => alert('Could not block user: ' + (err.error?.error || 'Unknown error'))
+    });
+  }
+
+  unblockUser(userId: number): void {
+    this.chatApiService.unblockGroupMember(this.activeChat.id, userId).subscribe({
+      next: () => {
+        this.loadGroupData();
+      },
+      error: (err) => alert('Could not unblock user.')
+    });
+  }
+
+  isBlocked(userId: number): boolean {
+    return this.blockedMembers.some(m => m.user === userId);
+  }
+
   canSendMessages(): boolean {
     if (!this.activeChat || !this.currentUser) return false;
-    
+
     // If it's a private chat, anyone can send
     if (!this.activeChat.group_name) return true;
-    
+
     // If it's an announcement-only group
     if (this.activeChat.is_only_admins_chat) {
       // Only admins or certified users can send messages in these groups
       return this.currentUser.role === 'au' || this.currentUser.role === 'cu';
     }
-    
+
     return true;
   }
 

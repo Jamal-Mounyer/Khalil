@@ -421,8 +421,9 @@
   border: 1px solid var(--border-color);
   width: 90%;
   max-width: 400px;
+  max-height: 85vh;
+  overflow-y: auto;
   border-radius: 20px;
-  overflow: hidden;
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
   animation: modalFadeIn 0.3s ease;
 }
@@ -453,7 +454,7 @@
 }
 
 .create-modal .modal-body {
-  padding: 24px;
+  padding: 24px 24px;
 }
 
 .create-modal .form-group {

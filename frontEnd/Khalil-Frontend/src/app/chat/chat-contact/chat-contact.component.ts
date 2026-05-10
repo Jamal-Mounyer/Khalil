@@ -41,7 +41,7 @@ export class ChatContactComponent implements OnInit {
     private chatService: ChatService,
     private authService: AuthService,
     private chatApiService: ChatApiService,
-    private identityService: IdentityService,
+    public identityService: IdentityService,
     private learningContentService: LearningContentService
   ) {
     this.chats$ = this.chatService.chats$;
@@ -124,9 +124,14 @@ export class ChatContactComponent implements OnInit {
   }
 
   getDisplayName(chat: Chat): string {
-    if (!this.currentUser) return `Chat ${chat.id}`;
-    const otherId = chat.first_side === this.currentUser.id ? chat.second_side : chat.first_side;
+    const otherId = this.getOtherUserId(chat);
+    if (otherId === -1) return `Chat ${chat.id}`;
     return this.identityService.getUserName(otherId);
+  }
+
+  getOtherUserId(chat: Chat): number {
+    if (!this.currentUser) return -1;
+    return chat.first_side === this.currentUser.id ? chat.second_side : chat.first_side;
   }
 
   setTab(tab: 'dm' | 'groups' | 'explore'): void {

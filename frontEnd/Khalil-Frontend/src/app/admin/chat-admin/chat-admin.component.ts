@@ -166,6 +166,24 @@ export class ChatAdminComponent implements OnInit {
     });
   }
 
+  demoteAdmin(member: any): void {
+    if (!this.currentGroup) return;
+    if (confirm(`Are you sure you want to demote ${this.getUserInfo(member.user).username} from Admin to Member?`)) {
+      this.adminService.demoteAdmin(this.currentGroup.id, member.user).subscribe({
+        next: () => {
+          this.successMessage = 'Admin successfully demoted to member.';
+          this.fetchMembersList(this.currentGroup!.id);
+          setTimeout(() => this.successMessage = null, 3000);
+        },
+        error: (err) => {
+          console.error('Error demoting admin:', err);
+          this.error = 'Failed to demote admin.';
+          setTimeout(() => this.error = null, 3000);
+        }
+      });
+    }
+  }
+
   closeMembersModal(): void {
     this.showMembersModal = false;
     this.selectedMembers = [];

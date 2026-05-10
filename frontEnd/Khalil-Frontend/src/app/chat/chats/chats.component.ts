@@ -5,7 +5,8 @@ import { ChatMessagesComponent } from '../chat-messages/chat-messages.component'
 import { ChatService, Chat } from '../../services/chat.service';
 import { AuthService } from '../../services/auth.service';
 import { ChatApiService } from '../../services/chat-api.service';
-import { Subscription } from 'rxjs';
+import { Subscription, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap, take } from 'rxjs/operators';
 
 import { FormsModule } from '@angular/forms';
 
@@ -24,6 +25,10 @@ export class ChatsComponent implements OnInit, OnDestroy {
   showNewChatModal: boolean = false;
   newChatRecipientId: number | null = null;
   isCreating: boolean = false;
+
+  searchQuery: string = '';
+  searchResults: any[] = [];
+  private searchSubject = new Subject<string>();
 
   constructor(
     private chatService: ChatService,
@@ -44,6 +49,22 @@ export class ChatsComponent implements OnInit, OnDestroy {
         }
       })
     );
+
+    this.subscriptions.add(
+      this.searchSubject.pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        switchMap(query => query.length >= 2 ? this.chatApiService.searchUsers(query) : [])
+      ).subscribe({
+        next: (results) => {
+          this.searchResults = results;
+        },
+        error: (err) => {
+          console.error('Search error:', err);
+          this.searchResults = [];
+        }
+      })
+    );
   }
 
   onChatSelected(chat: any): void {
@@ -57,35 +78,80 @@ export class ChatsComponent implements OnInit, OnDestroy {
   openNewChatModal(): void {
     this.showNewChatModal = true;
     this.newChatRecipientId = null;
+    this.searchQuery = '';
+    this.searchResults = [];
   }
 
   closeNewChatModal(): void {
     this.showNewChatModal = false;
   }
 
+  onSearchChange(): void {
+    this.searchSubject.next(this.searchQuery);
+  }
+
+  selectUser(user: any): void {
+    this.newChatRecipientId = user.id;
+
+    this.chatService.chats$.pipe(take(1)).subscribe(chats => {
+      const existingChat = chats.find(c =>
+        c.first_side === user.id || c.second_side === user.id
+      );
+
+      if (existingChat) {
+        this.onChatSelected(existingChat);
+        this.closeNewChatModal();
+      } else {
+        this.createNewChat();
+      }
+    });
+  }
+
   createNewChat(): void {
     if (!this.newChatRecipientId || !this.currentUser || this.isCreating) return;
 
+    this.isCreating = true;
     const recipientId = this.newChatRecipientId;
-    this.chatApiService.createPrivateChat(recipientId, this.currentUser.id).subscribe({
+
+    this.authService.addToContactList(recipientId).subscribe({
       next: () => {
         this.isCreating = false;
         this.closeNewChatModal();
+        this.chatService.refreshChatLists();
 
-        this.subscriptions.add(
-          this.chatService.chats$.subscribe(chats => {
-            const newChatAccount = chats.find(c =>
-              c.first_side === recipientId || c.second_side === recipientId
-            );
-            if (newChatAccount) {
-              this.onChatSelected(newChatAccount);
-            }
-          })
-        );
+        const sub = this.chatService.chats$.subscribe(chats => {
+          const chat = chats.find(c =>
+            c.first_side === recipientId || c.second_side === recipientId
+          );
+          if (chat) {
+            this.onChatSelected(chat);
+            sub.unsubscribe();
+          }
+        });
+        setTimeout(() => sub.unsubscribe(), 5000);
       },
       error: (err) => {
         this.isCreating = false;
-        alert('Could not create chat. Please check the User ID.');
+        this.chatService.refreshChatLists();
+
+        const sub = this.chatService.chats$.subscribe(chats => {
+          const chat = chats.find(c =>
+            c.first_side === recipientId || c.second_side === recipientId
+          );
+          if (chat) {
+            this.onChatSelected(chat);
+            this.closeNewChatModal();
+            sub.unsubscribe();
+          }
+        });
+
+        setTimeout(() => {
+          if (!sub.closed) {
+            sub.unsubscribe();
+            console.error('Create chat error:', err);
+            alert('Could not start chat. It might already exist or there is a connection issue.');
+          }
+        }, 2000);
       }
     });
   }

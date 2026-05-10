@@ -35,6 +35,15 @@ export class IdentityService {
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=014d33&color=fff`;
   }
 
+  public getUserAvatar(userId: number): string {
+    const user = this.userMapSubject.value.get(userId);
+    if (user && user.profile_image) {
+      if (user.profile_image.startsWith('http')) return user.profile_image;
+      return `http://127.0.0.1:8000${user.profile_image}`;
+    }
+    return this.getAvatarUrl(this.getUserName(userId));
+  }
+
   public getGroupAvatarUrl(name: string): string {
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=c19a4e&color=fff&bold=true`;
   }

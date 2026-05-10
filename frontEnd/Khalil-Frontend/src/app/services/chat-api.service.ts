@@ -8,7 +8,8 @@ import { Chat, GroupChat, Message } from './chat.service';
   providedIn: 'root'
 })
 export class ChatApiService {
-  private apiUrl = 'http://127.0.0.1:8000/api/chat';
+  private baseUrl = 'http://127.0.0.1:8000';
+  private apiUrl = `${this.baseUrl}/api/chat`;
 
   constructor(private http: HttpClient) { }
 
@@ -54,9 +55,8 @@ export class ChatApiService {
     );
   }
 
-  public createPrivateChat(recipientId: number, currentUserId: number): Observable<any> {
+  public createPrivateChat(recipientId: number): Observable<any> {
     return this.http.post<any>(`http://127.0.0.1:8000/api/accounts/contact-list/`, {
-      owner_id: currentUserId,
       contact_user_id: recipientId
     }, { headers: this.getHeaders() }).pipe(
       catchError(err => {
@@ -72,5 +72,28 @@ export class ChatApiService {
 
   public getPrivateChatById(id: number): Observable<Chat> {
     return this.http.get<Chat>(`${this.apiUrl}/private-chat/${id}/`, { headers: this.getHeaders() });
+  }
+
+  public searchUsers(username: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/api/accounts/search/`, {
+      params: { username },
+      headers: this.getHeaders()
+    });
+  }
+
+  public fetchGroupMembers(groupId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/group-chat/${groupId}/members/`, { headers: this.getHeaders() });
+  }
+
+  public blockGroupMember(groupId: number, userId: number): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/group-chat/${groupId}/members/${userId}/block/`, {}, { headers: this.getHeaders() });
+  }
+
+  public unblockGroupMember(groupId: number, userId: number): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/group-chat/${groupId}/blocked-members/${userId}/`, { headers: this.getHeaders() });
+  }
+
+  public fetchBlockedMembers(groupId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/group-chat/${groupId}/blocked-members/`, { headers: this.getHeaders() });
   }
 }

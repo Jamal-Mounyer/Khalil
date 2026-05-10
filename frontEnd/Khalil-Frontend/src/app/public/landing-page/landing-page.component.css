@@ -188,7 +188,8 @@
 .feature-card:hover {
   transform: translateY(-8px);
   box-shadow: var(--shadow-hover);
-  background: var(--bg-secondary);
+  background: var(--bg-primary);
+  border-color: var(--accent-color);
 }
 
 .feature-icon-wrapper {

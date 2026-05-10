@@ -10,7 +10,7 @@
       <div class="avatar-wrapper">
         <div class="avatar" [class.group-avatar]="activeChat.group_name">
           <img
-            src="{{ activeChat.group_name ? getGroupAvatarUrl(activeChat.group_name) : getAvatarUrl(getChatPartnerName()) }}"
+            src="{{ activeChat.group_name ? getGroupAvatarUrl(activeChat.group_name) : identityService.getUserAvatar(getOtherPartnerId()) }}"
             alt="Avatar" />
         </div>
         <div class="status-dot"></div>
@@ -21,7 +21,7 @@
       </div>
     </div>
     <div class="chat-actions">
-      <button class="action-btn" title="More">
+      <button class="action-btn" title="More" (click)="toggleGroupInfo()" *ngIf="activeChat.group_name">
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
           stroke-linejoin="round" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="1"></circle>
@@ -42,7 +42,7 @@
       [class.received]="msg.sender !== currentUser?.id">
 
       <div class="avatar-small" *ngIf="msg.sender !== currentUser?.id">
-        <img [src]="getAvatarUrl(getUserName(msg.sender))" alt="Avatar" />
+        <img [src]="identityService.getUserAvatar(msg.sender)" alt="Avatar" />
       </div>
 
       <div class="message-bubble">
@@ -87,6 +87,54 @@
       <p><i class="fas fa-bullhorn"></i> Only administrators can send messages to this group.</p>
     </div>
   </ng-template>
+</div>
+
+<div class="group-info-panel" [class.open]="showGroupInfo" *ngIf="activeChat?.group_name">
+  <div class="panel-header">
+    <h3>Group Participants</h3>
+    <button class="close-panel" (click)="toggleGroupInfo()">&times;</button>
+  </div>
+
+  <div class="panel-content">
+    <div *ngIf="isLoadingMembers" class="panel-loading">
+      <div class="spinner"></div>
+    </div>
+
+    <div class="members-list" *ngIf="!isLoadingMembers">
+      <div class="member-item" *ngFor="let member of groupMembers">
+        <div class="member-info">
+          <div class="member-avatar">
+            <img [src]="identityService.getUserAvatar(member.user)" alt="Avatar">
+          </div>
+          <div class="member-names">
+            <span class="member-username">{{ getUserName(member.user) }}</span>
+            <span class="member-role">{{ member.role | titlecase }}</span>
+          </div>
+        </div>
+        <div class="member-actions" *ngIf="isCurrentUserAdmin() && member.user !== currentUser.id">
+          <button class="block-btn" (click)="blockUser(member.user)" title="Block Member">
+            <i class="fas fa-ban"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="blocked-section" *ngIf="isCurrentUserAdmin() && blockedMembers.length > 0">
+      <h4>Blocked Users</h4>
+      <div class="members-list">
+        <div class="member-item blocked" *ngFor="let blocked of blockedMembers">
+          <div class="member-info">
+            <span class="member-username">{{ getUserName(blocked.user) }}</span>
+          </div>
+          <div class="member-actions">
+            <button class="unblock-btn" (click)="unblockUser(blocked.user)" title="Unblock Member">
+              <i class="fas fa-undo"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <ng-template #noChat>

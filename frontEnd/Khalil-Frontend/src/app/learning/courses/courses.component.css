@@ -1,20 +1,30 @@
 :host {
-    --primary-gradient: linear-gradient(135deg, #014d33 0%, #013b27 100%);
-    --accent-color: #c19a4e;
-    --accent-hover: #b0893a;
-    --text-main: #012b1d;
-    --text-muted: #4b5563;
-    --card-bg: rgba(255, 255, 255, 0.8);
-    --glass-border: rgba(1, 77, 51, 0.1);
-    --shadow-soft: 0 4px 6px -1px rgba(1, 59, 39, 0.1);
-    --shadow-hover: 0 20px 25px -5px rgba(1, 59, 39, 0.15);
+    --primary-gradient: linear-gradient(135deg, var(--primary-green) 0%, #013b27 100%);
+    --accent-color: var(--accent-gold);
+    --accent-hover: var(--accent-gold-hover);
+    --text-main: var(--text-primary);
+    --text-muted: var(--text-secondary);
+    --card-bg: var(--card-bg);
+    --glass-border: var(--border-color);
+    --shadow-soft: var(--shadow-sm);
+    --shadow-hover: var(--shadow-md);
     --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:host-context([data-theme='dark']) {
+    --primary-gradient: linear-gradient(135deg, #013b27 0%, #0f172a 100%);
 }
 
 .courses-page {
     min-height: 100vh;
-    background: #f9fafb;
+    background: var(--bg-primary);
+    color: var(--text-primary);
     font-family: 'Inter', sans-serif;
+}
+
+:host-context([data-theme='dark']) .courses-page {
+    background: var(--bg-primary);
+    color: var(--text-primary);
 }
 
 .hero-section {
@@ -108,9 +118,9 @@
     text-align: center;
     padding: 60px 20px;
     background: var(--card-bg);
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--border-color);
     border-radius: 32px;
-    box-shadow: var(--shadow-soft);
+    box-shadow: var(--shadow-sm);
     max-width: 600px;
     margin: 40px auto;
 }
@@ -118,7 +128,7 @@
 .empty-state-icon {
     width: 96px;
     height: 96px;
-    background: #f8fafc;
+    background: var(--bg-secondary);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -129,7 +139,7 @@
 
 .empty-state h2 {
     font-family: 'Outfit', sans-serif;
-    color: var(--text-main);
+    color: var(--text-primary);
     font-size: 1.75rem;
     margin-bottom: 16px;
     font-weight: 700;
@@ -137,7 +147,7 @@
 
 .empty-state p {
     font-family: 'Inter', sans-serif;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     font-size: 1.1rem;
     line-height: 1.6;
     margin-bottom: 32px;

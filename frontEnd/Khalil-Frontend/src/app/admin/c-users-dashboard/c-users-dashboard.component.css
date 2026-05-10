@@ -36,7 +36,7 @@
 .tabs button {
     background: none;
     border: none;
-    color: #666;
+    color: var(--text-secondary);
     padding: 10px 20px;
     cursor: pointer;
     border-bottom: 2px solid transparent;
@@ -95,12 +95,12 @@ tr:hover {
 
 .username {
     font-weight: bold;
-    color: #333;
+    color: var(--text-primary);
 }
 
 .email {
     font-size: 0.85rem;
-    color: #666;
+    color: var(--text-secondary);
 }
 
 .cv-link {
@@ -225,9 +225,14 @@ tr:hover {
     border-radius: 4px;
 }
 
+:host-context([data-theme='dark']) .role-tag {
+    background: #064e3b;
+    color: #a7f3d0;
+}
+
 .card-body p {
     margin: 5px 0;
-    color: #444;
+    color: var(--text-primary);
     font-size: 0.9rem;
 }
 

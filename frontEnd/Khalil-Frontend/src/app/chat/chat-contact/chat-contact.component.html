@@ -39,7 +39,7 @@
       [class.active]="activeChat?.id === chat.id && !activeChat?.group_name" (click)="selectChat(chat)">
       <div class="avatar-wrapper">
         <div class="avatar">
-          <img src="https://ui-avatars.com/api/?name={{getDisplayName(chat)}}&background=014d33&color=fff"
+          <img [src]="identityService.getUserAvatar(getOtherUserId(chat))"
             alt="Avatar" />
         </div>
       </div>

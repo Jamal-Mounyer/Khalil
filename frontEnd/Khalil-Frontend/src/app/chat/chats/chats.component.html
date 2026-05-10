@@ -31,25 +31,35 @@
   <div class="modal-overlay" *ngIf="showNewChatModal" (click)="closeNewChatModal()">
     <div class="modal-content" (click)="$event.stopPropagation()">
       <h3>Start a New Chat</h3>
-      <p>Enter the User ID of the person you want to message.</p>
+      <p>Search for a user by username to start messaging.</p>
 
-      <div class="input-field">
-        <input 
-          type="number" 
-          [(ngModel)]="newChatRecipientId" 
-          placeholder="User ID (e.g., 5)"
-          (keyup.enter)="createNewChat()"
-          autofocus />
+      <div class="search-container">
+        <div class="input-field">
+          <input 
+            type="text" 
+            [(ngModel)]="searchQuery" 
+            placeholder="Search username..."
+            (ngModelChange)="onSearchChange()"
+            autofocus />
+        </div>
+
+        <div class="search-results" *ngIf="searchResults.length > 0">
+          <div class="result-item" *ngFor="let user of searchResults" (click)="selectUser(user)">
+            <div class="user-info">
+              <span class="username">{{ user.username }}</span>
+              <span class="full-name" *ngIf="user.first_name">{{ user.first_name }} {{ user.last_name }}</span>
+            </div>
+            <i class="fas fa-plus"></i>
+          </div>
+        </div>
+        
+        <div class="no-results" *ngIf="searchQuery.length >= 2 && searchResults.length === 0">
+          No users found matching "{{ searchQuery }}"
+        </div>
       </div>
 
       <div class="modal-actions">
         <button class="cancel-btn" (click)="closeNewChatModal()">Cancel</button>
-        <button 
-          class="create-btn" 
-          [disabled]="!newChatRecipientId || isCreating" 
-          (click)="createNewChat()">
-          {{ isCreating ? 'Creating...' : 'Start Chat' }}
-        </button>
       </div>
     </div>
   </div>
