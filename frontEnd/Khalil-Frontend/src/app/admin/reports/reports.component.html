@@ -1,0 +1,130 @@
+<div class="admin-page">
+  <div class="dashboard-hero">
+    <h1>Reports <span class="hero-sub">Dashboard</span></h1>
+    <div class="stats-row">
+      <div class="stat-pill user">
+        <i class="fas fa-user-shield"></i>
+        <span>{{ getUserReportCount() }} User Reports</span>
+      </div>
+      <div class="stat-pill system">
+        <i class="fas fa-bug"></i>
+        <span>{{ getSystemReportCount() }} System Reports</span>
+      </div>
+      <div class="stat-pill total">
+        <i class="fas fa-flag"></i>
+        <span>{{ filteredReports.length }} Total</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-container">
+
+    <!-- Filter Bar -->
+    <div class="filter-card">
+      <div class="filter-header">
+        <span class="filter-title"><i class="fas fa-filter"></i> Filter by Type</span>
+        <button class="clear-btn" *ngIf="selectedTypes.length > 0" (click)="clearFilters()">
+          Clear All
+        </button>
+      </div>
+      <div class="filter-chips">
+        <button
+          *ngFor="let type of reportTypes"
+          class="chip"
+          [class.active]="isTypeSelected(type.value)"
+          [class.user-chip]="getTypeCategory(type.value) === 'user'"
+          [class.system-chip]="getTypeCategory(type.value) === 'system'"
+          (click)="toggleTypeFilter(type.value)">
+          {{ type.label }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="spinner-ring"></div>
+      <p>Loading reports...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="error-banner" *ngIf="error && !isLoading">
+      <i class="fas fa-exclamation-triangle"></i>
+      {{ error }}
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading && !error && filteredReports.length === 0">
+      <div class="empty-icon">📋</div>
+      <h3>No Reports Found</h3>
+      <p>{{ selectedTypes.length > 0 ? 'Try adjusting your filters.' : 'No reports have been submitted yet.' }}</p>
+    </div>
+
+    <!-- Reports Grid -->
+    <div class="reports-grid" *ngIf="!isLoading && !error && filteredReports.length > 0">
+      <div
+        class="report-card"
+        *ngFor="let report of filteredReports"
+        [class.user-report]="getTypeCategory(report.type) === 'user'"
+        [class.system-report]="getTypeCategory(report.type) === 'system'">
+
+        <div class="report-card-header">
+          <span class="type-badge" [class.user-badge]="getTypeCategory(report.type) === 'user'" [class.system-badge]="getTypeCategory(report.type) === 'system'">
+            {{ getTypeLabel(report.type) }}
+          </span>
+          <span class="report-date">{{ report.created_at | date:'MMM d, y' }}</span>
+        </div>
+
+        <h3 class="report-title">{{ report.title }}</h3>
+        <p class="report-preview">{{ report.content | slice:0:120 }}{{ report.content.length > 120 ? '...' : '' }}</p>
+
+        <div class="report-card-footer">
+          <button class="btn-view" (click)="openReport(report)">
+            <i class="fas fa-eye"></i> View
+          </button>
+          <button class="btn-delete" (click)="confirmDelete(report.id)">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" *ngIf="selectedReport" (click)="closeReport()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <span class="type-badge" [class.user-badge]="getTypeCategory(selectedReport.type) === 'user'" [class.system-badge]="getTypeCategory(selectedReport.type) === 'system'">
+        {{ getTypeLabel(selectedReport.type) }}
+      </span>
+      <button class="modal-close" (click)="closeReport()"><i class="fas fa-times"></i></button>
+    </div>
+    <h2 class="modal-title">{{ selectedReport.title }}</h2>
+    <div class="modal-meta">
+      <span><i class="fas fa-calendar-alt"></i> {{ selectedReport.created_at | date:'full' }}</span>
+      <span><i class="fas fa-user"></i> User #{{ selectedReport.created_by ?? 'Anonymous' }}</span>
+    </div>
+    <div class="modal-body">
+      <p>{{ selectedReport.content }}</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" (click)="closeReport()">Close</button>
+      <button class="btn-danger" (click)="confirmDelete(selectedReport.id); closeReport()">
+        <i class="fas fa-trash"></i> Delete Report
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" *ngIf="showDeleteConfirm">
+  <div class="modal-card confirm-card">
+    <div class="confirm-icon">🗑️</div>
+    <h3>Delete this report?</h3>
+    <p>This action cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn-outline" (click)="cancelDelete()">Cancel</button>
+      <button class="btn-danger" (click)="deleteReport()">Yes, Delete</button>
+    </div>
+  </div>
+</div>

@@ -47,7 +47,7 @@
 
       <div class="message-bubble">
         <div class="sender-name" *ngIf="activeChat.group_name && msg.sender !== currentUser?.id">
-          {{ getUserName(msg.sender) }}
+          {{ msg.sender_username || getUserName(msg.sender) }}
         </div>
         <div class="message-content">
           <p>{{msg.content}}</p>
@@ -107,7 +107,7 @@
             <img [src]="identityService.getUserAvatar(member.user)" alt="Avatar">
           </div>
           <div class="member-names">
-            <span class="member-username">{{ getUserName(member.user) }}</span>
+            <span class="member-username">{{ member.username || getUserName(member.user) }}</span>
             <span class="member-role">{{ member.role | titlecase }}</span>
           </div>
         </div>
@@ -124,7 +124,7 @@
       <div class="members-list">
         <div class="member-item blocked" *ngFor="let blocked of blockedMembers">
           <div class="member-info">
-            <span class="member-username">{{ getUserName(blocked.user) }}</span>
+            <span class="member-username">{{ blocked.user_username || getUserName(blocked.user) }}</span>
           </div>
           <div class="member-actions">
             <button class="unblock-btn" (click)="unblockUser(blocked.user)" title="Unblock Member">
@@ -149,3 +149,14 @@
     <p>Select a learning group or a direct message to start connecting with others.</p>
   </div>
 </ng-template>
+
+<div class="error-modal-overlay" *ngIf="showErrorModal" (click)="closeErrorModal()">
+  <div class="error-modal-content" (click)="$event.stopPropagation()">
+    <div class="error-icon">
+      <i class="fas fa-exclamation-circle"></i>
+    </div>
+    <h3>Action Required</h3>
+    <p>{{ errorMessage }}</p>
+    <button class="error-close-btn" (click)="closeErrorModal()">Dismiss</button>
+  </div>
+</div>

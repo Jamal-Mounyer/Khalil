@@ -1,0 +1,77 @@
+<div class="modal-overlay" *ngIf="show" (click)="close()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <!-- Animated Background Blobs -->
+    <div class="modal-decoration">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+    </div>
+
+    <header class="modal-header">
+      <div class="header-content">
+        <h2 class="modal-title">Help & <span class="accent">Support</span></h2>
+        <p class="modal-subtitle">Your feedback helps us build a better experience for the whole community.</p>
+      </div>
+      <button class="close-btn" (click)="close(); $event.stopPropagation()">✕</button>
+    </header>
+
+    <div class="form-container">
+      <!-- Success State -->
+      <div class="success-state" *ngIf="submitSuccess">
+        <div class="success-icon-wrapper">
+          <span class="success-icon">✨</span>
+        </div>
+        <h2>Report Received</h2>
+        <p>Thank you for your contribution. Our team will look into this immediately.</p>
+        <div class="success-actions">
+          <button class="btn btn-gold" (click)="close()">Close</button>
+        </div>
+      </div>
+
+      <!-- Form State -->
+      <div class="report-form-area" *ngIf="!submitSuccess">
+        <div class="error-banner" *ngIf="submitError">
+          <span class="error-icon">⚠️</span>
+          <p>{{ submitError }}</p>
+        </div>
+
+        <div class="form-fields">
+          <div class="form-field">
+            <label>Report Category</label>
+            <div class="select-wrapper">
+              <select [(ngModel)]="reportForm.type" [class.error]="submitError && !reportForm.type">
+                <option value="" disabled>What are you reporting?</option>
+                <option *ngFor="let t of reportTypes" [value]="t.value">{{ t.label }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Subject</label>
+            <input
+              type="text"
+              [(ngModel)]="reportForm.title"
+              placeholder="Brief summary of the issue"
+              [class.error]="submitError && !reportForm.title.trim()">
+          </div>
+
+          <div class="form-field">
+            <label>Detailed Message</label>
+            <textarea
+              [(ngModel)]="reportForm.content"
+              placeholder="Please describe exactly what happened..."
+              rows="6"
+              [class.error]="submitError && !reportForm.content.trim()">
+            </textarea>
+          </div>
+        </div>
+
+        <footer class="form-footer">
+          <button class="btn btn-gold submit-btn" (click)="submitReport()" [disabled]="isSubmitting">
+            <span *ngIf="!isSubmitting">Send Report</span>
+            <div class="loader" *ngIf="isSubmitting"></div>
+          </button>
+        </footer>
+      </div>
+    </div>
+  </div>
+</div>

@@ -21,7 +21,20 @@
                     </div>
 
                     <div class="elements-list">
-                        <div *ngFor="let el of elements" class="element-row">
+                        <div *ngFor="let el of elements; let i = index" 
+                             class="element-row"
+                             draggable="true"
+                             (dragstart)="onDragStart(i)"
+                             (dragover)="onDragOver($event, i)"
+                             (drop)="onDrop($event, i)"
+                             (dragend)="onDragEnd()"
+                             [class.dragging]="draggedElementIndex === i"
+                             [class.drag-over]="dragOverIndex === i">
+                            
+                            <div class="drag-handle">
+                                <i class="fas fa-grip-vertical"></i>
+                            </div>
+
                             <div class="element-type-icon">
                                 <img *ngIf="el.type === 'video'" src="video.svg" alt="Video" class="icon-img">
                                 <img *ngIf="el.type === 'audio'" src="audio.svg" alt="Audio" class="icon-img">
@@ -32,12 +45,8 @@
                                 <h4>{{ el.title }}</h4>
                                 <p class="url-text">{{ el.url }}</p>
                             </div>
-                            <div class="element-order">
-                                <input type="number" min="0" 
-                                       class="position-input" 
-                                       [value]="el.position_index"
-                                       (change)="updateElementPosition(el, $any($event.target).value)"
-                                       title="Change lesson order">
+                            <div class="element-order-label">
+                                <span class="position-badge">#{{ el.position_index }}</span>
                             </div>
                             <div class="element-actions">
                                 <button class="btn-icon edit" (click)="openEditElementModal(el)" title="Edit Lesson">

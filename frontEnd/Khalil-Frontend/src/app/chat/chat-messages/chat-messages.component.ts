@@ -22,6 +22,10 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
   newMessage: string = '';
   currentUser: any = null;
   isLoadingHistory: boolean = false;
+
+  errorMessage: string = '';
+  showErrorModal: boolean = false;
+
   private subscriptions: Subscription = new Subscription();
 
   constructor(
@@ -48,6 +52,34 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
         }
       })
     );
+
+    this.subscriptions.add(
+      this.chatService.groupSettings$.subscribe(update => {
+        if (this.activeChat && this.activeChat.group_name && this.activeChat.id === update.groupId) {
+          this.activeChat.is_only_admins_chat = update.settings.is_only_admins_chat;
+        }
+      })
+    );
+
+    this.subscriptions.add(
+      this.chatService.errors$.subscribe(error => {
+        if (error.message && typeof error.message === 'string') {
+          this.showError(error.message);
+        } else if (error.message && error.message.permission) {
+          this.showError(error.message.permission);
+        }
+      })
+    );
+  }
+
+  showError(msg: string): void {
+    this.errorMessage = msg;
+    this.showErrorModal = true;
+  }
+
+  closeErrorModal(): void {
+    this.showErrorModal = false;
+    this.errorMessage = '';
   }
 
   ngOnChanges(): void {
@@ -160,7 +192,7 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
   isCurrentUserAdmin(): boolean {
     if (!this.activeChat?.group_name || !this.currentUser) return false;
     const membership = this.groupMembers.find(m => m.user === this.currentUser.id);
-    return membership?.role === 'group admin' || this.currentUser.role === 'au' || this.currentUser.role === 'cu';
+    return membership?.role === 'group admin';
   }
 
   blockUser(userId: number): void {
@@ -169,7 +201,10 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
       next: () => {
         this.loadGroupData();
       },
-      error: (err) => alert('Could not block user: ' + (err.error?.error || 'Unknown error'))
+      error: (err) => {
+        const errorMsg = err.error?.error || err.error?.detail || err.error?.message || 'Unknown error';
+        this.showError('Could not block user: ' + errorMsg);
+      }
     });
   }
 
@@ -193,9 +228,10 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.activeChat.group_name) return true;
 
     // If it's an announcement-only group
-    if (this.activeChat.is_only_admins_chat) {
-      // Only admins or certified users can send messages in these groups
-      return this.currentUser.role === 'au' || this.currentUser.role === 'cu';
+    const settings = this.activeChat.settings;
+    if (settings?.is_only_admins_chat) {
+      // Strictly only explicit group admins can send messages
+      return this.isCurrentUserAdmin();
     }
 
     return true;

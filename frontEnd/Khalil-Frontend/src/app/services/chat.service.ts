@@ -19,6 +19,7 @@ export interface Message {
   id?: number;
   chat: number;
   sender: number;
+  sender_username?: string;
   content: string;
   created_at?: string;
   reply_to_message?: number | null;
@@ -30,9 +31,7 @@ export interface GroupChat {
   type: string;
   created_at: string;
   created_by?: number;
-  is_closed_enroll?: boolean;
-  is_only_admins_chat?: boolean;
-  group_image?: string;
+  settings?: any;
 }
 
 @Injectable({
@@ -54,6 +53,12 @@ export class ChatService {
 
   private joinedGroupIdsSubject = new BehaviorSubject<number[]>([]);
   public joinedGroupIds$ = this.joinedGroupIdsSubject.asObservable();
+
+  private groupSettingsSubject = new Subject<{groupId: number, settings: any}>();
+  public groupSettings$ = this.groupSettingsSubject.asObservable();
+
+  private errorsSubject = new Subject<{code: string, message: any}>();
+  public errors$ = this.errorsSubject.asObservable();
 
   private wsUrl = 'ws://127.0.0.1:8000/ws/chat/';
 
@@ -100,9 +105,21 @@ export class ChatService {
     if (message.type === 'chat.subscribed') {
       const groupIds = Object.keys(message.data.group_chat_rooms || {}).map(id => Number(id));
       this.joinedGroupIdsSubject.next(groupIds);
-
       this.refreshChatLists();
-    } else if (
+    } 
+    else if (message.type === 'chat.room_added') {
+      this.refreshChatLists();
+      if (message.data.room_type === 'group') {
+        this.joinGroupLocally(message.data.room_id);
+      }
+    }
+    else if (message.type === 'chat.group_settings.updated') {
+      this.groupSettingsSubject.next({
+        groupId: message.data.group_id || message.data.group,
+        settings: message.data
+      });
+    }
+    else if (
       message.type === 'chat.private_chat.new_message' ||
       message.type === 'chat.private_message.sent' ||
       message.type === 'chat.group_message.sent' ||
@@ -114,8 +131,10 @@ export class ChatService {
         sender: Number(message.data.sender)
       };
       this.messagesSubject.next(normalizedMsg);
-    } else if (message.type === 'error') {
+    } 
+    else if (message.type === 'error') {
       console.error('Backend Chat Error:', message.error);
+      this.errorsSubject.next(message.error);
     }
   }
 

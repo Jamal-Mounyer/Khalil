@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 import { LearningContentService, Course, CourseElement } from '../../services/learning-content.service';
 import { LearningPathComponent } from '../learning-path/learning-path.component';
 import { NewLearningPathComponent } from '../new-learning-path/new-learning-path.component';
@@ -13,6 +14,8 @@ import { NewLearningPathComponent } from '../new-learning-path/new-learning-path
   styleUrl: './manage-learning-content.component.css'
 })
 export class ManageLearningContentComponent implements OnInit {
+  draggedElementIndex: number | null = null;
+  dragOverIndex: number | null = null;
   courses: Course[] = [];
   selectedCourse: Course | null = null;
   elements: CourseElement[] = [];
@@ -233,6 +236,69 @@ export class ManageLearningContentComponent implements OnInit {
         alert('Failed to update the lesson position.');
       }
     });
+  }
+
+  // Drag and Drop Handlers
+  onDragStart(index: number): void {
+    this.draggedElementIndex = index;
+  }
+
+  onDragOver(event: DragEvent, index: number): void {
+    event.preventDefault();
+    this.dragOverIndex = index;
+  }
+
+  onDrop(event: DragEvent, dropIndex: number): void {
+    event.preventDefault();
+    if (this.draggedElementIndex === null || this.draggedElementIndex === dropIndex) {
+      this.draggedElementIndex = null;
+      this.dragOverIndex = null;
+      return;
+    }
+
+    // Reorder the local array
+    const movedItem = this.elements.splice(this.draggedElementIndex, 1)[0];
+    this.elements.splice(dropIndex, 0, movedItem);
+
+    // Update position_index for all items based on their new array index
+    this.elements.forEach((el, idx) => {
+      el.position_index = idx + 1;
+    });
+
+    // Save all changes to backend
+    this.saveAllElementPositions();
+
+    this.draggedElementIndex = null;
+    this.dragOverIndex = null;
+  }
+
+  onDragEnd(): void {
+    this.draggedElementIndex = null;
+    this.dragOverIndex = null;
+  }
+
+  private async saveAllElementPositions(): Promise<void> {
+    const elementsToUpdate = [...this.elements];
+    
+    try {
+      // Stage 1: Temporary high-offset to clear lower indices and avoid conflicts
+      for (let i = 0; i < elementsToUpdate.length; i++) {
+        const tempEl = { ...elementsToUpdate[i], position_index: 300 + i };
+        // We use a promise-based approach to ensure sequential execution
+        await firstValueFrom(this.learningService.saveCourseElement(tempEl, true));
+      }
+
+      // Stage 2: Assign final correct positions
+      for (let i = 0; i < elementsToUpdate.length; i++) {
+        const finalEl = { ...elementsToUpdate[i], position_index: i + 1 };
+        await firstValueFrom(this.learningService.saveCourseElement(finalEl, true));
+      }
+      
+      console.log('Successfully reordered all elements');
+    } catch (err) {
+      console.error('Error during bulk position update:', err);
+      alert('Failed to save the new order. Please refresh and try again.');
+    }
   }
 
   private formatDuration(val: string): string {

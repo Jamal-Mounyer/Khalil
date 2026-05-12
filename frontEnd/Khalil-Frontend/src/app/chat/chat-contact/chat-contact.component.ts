@@ -37,6 +37,9 @@ export class ChatContactComponent implements OnInit {
   newGroupName: string = '';
   isCreating: boolean = false;
 
+  errorMessage: string = '';
+  showErrorModal: boolean = false;
+
   constructor(
     private chatService: ChatService,
     private authService: AuthService,
@@ -55,8 +58,8 @@ export class ChatContactComponent implements OnInit {
     this.exploreGroups$ = combineLatest([this.groups$, this.joinedGroupIds$]).pipe(
       map(([allGroups, joinedIds]) => allGroups.filter(g =>
         !joinedIds.includes(g.id) &&
-        !g.is_closed_enroll &&
-        !g.is_only_admins_chat
+        !g.settings?.is_closed_enroll &&
+        !g.settings?.is_only_admins_chat
       ))
     );
   }
@@ -103,7 +106,7 @@ export class ChatContactComponent implements OnInit {
       error: (err) => {
         this.isJoining = false;
         console.error('Join group error:', err);
-        alert('Could not join the group. Please try again later.');
+        this.showError('Could not join the group. Please try again later.');
       }
     });
   }
@@ -156,7 +159,7 @@ export class ChatContactComponent implements OnInit {
 
   createCourseGroup(): void {
     if (!this.selectedCourseId) {
-      alert('Please select a course.');
+      this.showError('Please select a course.');
       return;
     }
 
@@ -170,9 +173,23 @@ export class ChatContactComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error creating course group:', err);
-        alert('Error: ' + (err.error?.error || 'Failed to create group.'));
+        let msg = err.error?.error || 'Failed to create group.';
+        if (msg.toLowerCase().includes('already exists') || msg.toLowerCase().includes('unique')) {
+           msg = 'Group is created already';
+        }
+        this.showError(msg);
         this.isCreating = false;
       }
     });
+  }
+
+  showError(msg: string): void {
+    this.errorMessage = msg;
+    this.showErrorModal = true;
+  }
+
+  closeErrorModal(): void {
+    this.showErrorModal = false;
+    this.errorMessage = '';
   }
 }

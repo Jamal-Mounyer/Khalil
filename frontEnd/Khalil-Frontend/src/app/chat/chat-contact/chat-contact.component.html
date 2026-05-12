@@ -154,3 +154,15 @@
     </div>
   </div>
 </div>
+
+<!-- Error Modal -->
+<div class="error-modal-overlay" *ngIf="showErrorModal" (click)="closeErrorModal()">
+  <div class="error-modal-content" (click)="$event.stopPropagation()">
+    <div class="error-icon">
+      <i class="fas fa-exclamation-circle"></i>
+    </div>
+    <h3>Action Required</h3>
+    <p>{{ errorMessage }}</p>
+    <button class="error-close-btn" (click)="closeErrorModal()">Dismiss</button>
+  </div>
+</div>
