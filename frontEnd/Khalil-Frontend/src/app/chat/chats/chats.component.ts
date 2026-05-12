@@ -23,12 +23,14 @@ export class ChatsComponent implements OnInit, OnDestroy {
   private subscriptions: Subscription = new Subscription();
 
   showNewChatModal: boolean = false;
+  searchType: 'user' | 'group' = 'user';
+  
   newChatRecipientId: number | null = null;
   isCreating: boolean = false;
 
   searchQuery: string = '';
   searchResults: any[] = [];
-  private searchSubject = new Subject<string>();
+  private searchSubject = new Subject<{query: string, type: 'user' | 'group'}>();
 
   constructor(
     private chatService: ChatService,
@@ -53,8 +55,11 @@ export class ChatsComponent implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.searchSubject.pipe(
         debounceTime(300),
-        distinctUntilChanged(),
-        switchMap(query => query.length >= 2 ? this.chatApiService.searchUsers(query) : [])
+        distinctUntilChanged((prev, curr) => prev.query === curr.query && prev.type === curr.type),
+        switchMap(({query, type}) => {
+          if (query.length < 2) return [];
+          return type === 'user' ? this.chatApiService.searchUsers(query) : this.chatApiService.searchGroups(query);
+        })
       ).subscribe({
         next: (results) => {
           this.searchResults = results;
@@ -77,6 +82,7 @@ export class ChatsComponent implements OnInit, OnDestroy {
 
   openNewChatModal(): void {
     this.showNewChatModal = true;
+    this.searchType = 'user';
     this.newChatRecipientId = null;
     this.searchQuery = '';
     this.searchResults = [];
@@ -86,8 +92,23 @@ export class ChatsComponent implements OnInit, OnDestroy {
     this.showNewChatModal = false;
   }
 
+  setSearchType(type: 'user' | 'group'): void {
+    this.searchType = type;
+    this.searchQuery = '';
+    this.searchResults = [];
+    this.searchSubject.next({query: '', type: this.searchType});
+  }
+
   onSearchChange(): void {
-    this.searchSubject.next(this.searchQuery);
+    this.searchSubject.next({query: this.searchQuery, type: this.searchType});
+  }
+
+  selectItem(item: any): void {
+    if (this.searchType === 'user') {
+      this.selectUser(item);
+    } else {
+      this.selectGroup(item);
+    }
   }
 
   selectUser(user: any): void {
@@ -106,6 +127,25 @@ export class ChatsComponent implements OnInit, OnDestroy {
       }
     });
   }
+
+  selectGroup(group: any): void {
+    if (this.isCreating) return;
+    this.isCreating = true;
+
+    this.chatApiService.joinGroup(group.id).subscribe({
+      next: () => {
+        this.isCreating = false;
+        this.closeNewChatModal();
+        this.chatService.refreshChatLists();
+      },
+      error: (err) => {
+        this.isCreating = false;
+        console.error('Error joining group:', err);
+        alert(err.error?.detail || err.error?.error || 'Could not join group.');
+      }
+    });
+  }
+
 
   createNewChat(): void {
     if (!this.newChatRecipientId || !this.currentUser || this.isCreating) return;

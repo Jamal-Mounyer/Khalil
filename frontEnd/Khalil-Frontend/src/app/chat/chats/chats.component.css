@@ -300,10 +300,36 @@
 }
 
 .modal-content p {
-  margin: 0 0 24px 0;
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.search-toggle {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.search-toggle button {
+  flex: 1;
+  padding: 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.search-toggle button.active {
+  background: var(--primary-green);
+  color: white;
+  border-color: var(--primary-green);
+}
+
+.search-container {
+  margin-bottom: 20px;
 }
 
 .input-field {

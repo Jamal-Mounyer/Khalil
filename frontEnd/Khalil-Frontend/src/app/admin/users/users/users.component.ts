@@ -37,6 +37,7 @@ export class UsersComponent implements OnInit {
     });
   }
 
+
   viewUserDetails(id: number): void {
     this.authService.getUserById(id).subscribe({
       next: (user) => {

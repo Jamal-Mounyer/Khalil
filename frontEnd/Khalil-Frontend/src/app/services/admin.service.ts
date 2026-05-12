@@ -28,6 +28,15 @@ export class AdminService {
     );
   }
 
+  public getGroupAdmins(groupId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/group-chat/${groupId}/admins/`, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.error(`Error fetching admins for group ${groupId}:`, err);
+        return EMPTY;
+      })
+    );
+  }
+
   public getGroupSettings(groupId: number): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/group-chat/${groupId}/settings/`, { headers: this.getHeaders() });
   }
@@ -55,6 +64,10 @@ export class AdminService {
 
   public demoteAdmin(groupId: number, userId: number): Observable<any> {
     return this.http.patch<any>(`${this.apiUrl}/group-chat/${groupId}/admins/${userId}/demote/`, {}, { headers: this.getHeaders() });
+  }
+
+  public promoteToAdmin(groupId: number, userId: number): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/group-chat/${groupId}/admins/${userId}/`, {}, { headers: this.getHeaders() });
   }
 
   public getCertificationRequests(status?: string): Observable<any[]> {

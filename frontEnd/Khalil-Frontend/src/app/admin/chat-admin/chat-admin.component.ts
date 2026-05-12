@@ -27,6 +27,7 @@ export class ChatAdminComponent implements OnInit {
   newGroupName = '';
 
   showMembersModal = false;
+  showOnlyAdmins = false;
   selectedMembers: any[] = [];
   currentGroup: GroupChat | null = null;
   loadingMembers = false;
@@ -48,8 +49,6 @@ export class ChatAdminComponent implements OnInit {
     this.loadGroups();
     this.identityService.fetchAllUsers();
   }
-
-
 
   loadGroups(): void {
     this.isLoading = true;
@@ -133,6 +132,7 @@ export class ChatAdminComponent implements OnInit {
   viewParticipants(group: GroupChat): void {
     this.currentGroup = group;
     this.showMembersModal = true;
+    this.showOnlyAdmins = false;
     this.loadingMembers = true;
     this.selectedMembers = [];
     this.error = null;
@@ -148,8 +148,19 @@ export class ChatAdminComponent implements OnInit {
     });
   }
 
+  toggleAdminsFilter(): void {
+    if (!this.currentGroup) return;
+    this.showOnlyAdmins = !this.showOnlyAdmins;
+    this.fetchMembersList(this.currentGroup.id);
+  }
+
   private fetchMembersList(groupId: number): void {
-    this.adminService.getGroupMembers(groupId).subscribe({
+    this.loadingMembers = true;
+    const fetchObservable = this.showOnlyAdmins
+      ? this.adminService.getGroupAdmins(groupId)
+      : this.adminService.getGroupMembers(groupId);
+
+    fetchObservable.subscribe({
       next: (members) => {
         this.selectedMembers = members
           .filter(m => m.chat === groupId)
@@ -182,6 +193,21 @@ export class ChatAdminComponent implements OnInit {
         }
       });
     }
+  }
+
+  promoteToAdmin(member: any): void {
+    this.adminService.promoteToAdmin(this.currentGroup!.id, member.user).subscribe({
+      next: () => {
+        this.successMessage = 'Member successfully promoted to admin.';
+        this.fetchMembersList(this.currentGroup!.id);
+        setTimeout(() => this.successMessage = null, 3000);
+      },
+      error: (err) => {
+        console.error('Error promoting member:', err);
+        this.error = 'Failed to promote member.';
+        setTimeout(() => this.error = null, 3000);
+      }
+    });
   }
 
   closeMembersModal(): void {

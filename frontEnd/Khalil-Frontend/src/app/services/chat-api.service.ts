@@ -81,6 +81,13 @@ export class ChatApiService {
     });
   }
 
+  public searchGroups(group_name: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/group-chat/search/`, {
+      params: { group_name },
+      headers: this.getHeaders()
+    });
+  }
+
   public fetchGroupMembers(groupId: number): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/group-chat/${groupId}/members/`, { headers: this.getHeaders() });
   }

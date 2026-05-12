@@ -121,5 +121,21 @@ export class AuthService {
     updateSettings(data: any): Observable<any> {
         return this.http.patch(`${this.apiUrl}/api/accounts/my-account/settings/`, data, { headers: this.getHeaders() });
     }
+
+    resetPassword(data: any): Observable<any> {
+        return this.http.post(`${this.apiUrl}/api/accounts/reset-password/`, data);
+    }
+
+    getBlockList(): Observable<any[]> {
+        return this.http.get<any[]>(`${this.apiUrl}/api/accounts/block-list/`, { headers: this.getHeaders() });
+    }
+
+    blockUser(blockedUserId: number): Observable<any> {
+        return this.http.post(`${this.apiUrl}/api/accounts/block-list/`, { blocked_user_id: blockedUserId }, { headers: this.getHeaders() });
+    }
+
+    unblockUser(blockedUserId: number): Observable<any> {
+        return this.http.delete(`${this.apiUrl}/api/accounts/block-list/${blockedUserId}/`, { headers: this.getHeaders() });
+    }
 }
 

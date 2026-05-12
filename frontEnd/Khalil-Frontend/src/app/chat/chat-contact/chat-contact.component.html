@@ -2,8 +2,10 @@
   <div class="header-top">
     <div class="title-group">
       <h2>Conversations</h2>
-      <button *ngIf="currentUser?.role === 'cu'" class="create-group-icon-btn" (click)="openCreateGroupModal()" title="Create Course Group">
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+      <button *ngIf="currentUser?.role === 'cu'" class="create-group-icon-btn" (click)="openCreateGroupModal()"
+        title="Create Course Group">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" viewBox="0 0 24 24">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
           <circle cx="9" cy="7" r="4"></circle>
           <line x1="19" y1="8" x2="19" y2="14"></line>
@@ -11,17 +13,15 @@
         </svg>
       </button>
     </div>
-    <button class="new-chat-btn" (click)="openNewChatModal()" title="New Chat">
-      <img src="/add.svg" alt="Add" />
-    </button>
-  </div>
-  <div class="search-bar">
-    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="11" cy="11" r="8"></circle>
-      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-    </svg>
-    <input type="text" placeholder="Search community..." />
+    <div style="display: flex; gap: 8px;">
+      <button class="new-chat-btn" (click)="openBlocklistModal()" title="Blocked Users"
+        style="background: transparent; border: 1px solid var(--border-color);">
+        <img src="/blocked.svg" alt="Blocked" />
+      </button>
+      <button class="new-chat-btn" (click)="openNewChatModal()" title="New Chat">
+        <img src="/add.svg" alt="Add" />
+      </button>
+    </div>
   </div>
 </div>
 <div class="tabs-container">
@@ -39,8 +39,7 @@
       [class.active]="activeChat?.id === chat.id && !activeChat?.group_name" (click)="selectChat(chat)">
       <div class="avatar-wrapper">
         <div class="avatar">
-          <img [src]="identityService.getUserAvatar(getOtherUserId(chat))"
-            alt="Avatar" />
+          <img [src]="identityService.getUserAvatar(getOtherUserId(chat))" alt="Avatar" />
         </div>
       </div>
       <div class="contact-info">
@@ -104,7 +103,46 @@
 
 </div>
 
-<!-- Join Group Modal -->
+<div class="modal-overlay" *ngIf="showBlocklistModal" (click)="closeBlocklistModal()">
+  <div class="modal-content blocklist-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <i class="fas fa-user-shield"></i>
+        Blocked Users
+      </h3>
+      <button class="close-modal-btn" (click)="closeBlocklistModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div *ngIf="isLoadingBlocklist" class="blocked-empty-state">
+        <div class="spinner" style="border-color: var(--border-color); border-top-color: var(--primary-color);"></div>
+        <span>Loading...</span>
+      </div>
+
+      <div *ngIf="!isLoadingBlocklist && blockedUsersList.length === 0" class="blocked-empty-state">
+        <i class="fas fa-user-check"></i>
+        <p>You haven't blocked any users.</p>
+      </div>
+
+      <div class="members-list" *ngIf="!isLoadingBlocklist && blockedUsersList.length > 0">
+        <div class="blocklist-item" *ngFor="let blocked of blockedUsersList">
+          <div class="blocklist-user-info">
+            <div class="blocklist-avatar">
+              <img [src]="identityService.getUserAvatar(blocked.blocked_user_id)" alt="Avatar">
+            </div>
+            <span class="blocklist-username">
+              {{ blocked.blocked_username || identityService.getUserName(blocked.blocked_user_id) }}
+            </span>
+          </div>
+          <button class="unblock-action-btn" (click)="unblockUser(blocked.blocked_user_id)">
+            Unblock
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" *ngIf="showJoinModal" (click)="cancelJoin()">
   <div class="modal-content join-modal" (click)="$event.stopPropagation()">
     <div class="community-icon-large">
@@ -126,7 +164,6 @@
   </div>
 </div>
 
-<!-- Create Course Group Modal -->
 <div class="modal-overlay" *ngIf="showCreateGroupModal" (click)="closeCreateGroupModal()">
   <div class="modal-content create-modal" (click)="$event.stopPropagation()">
     <div class="modal-header">

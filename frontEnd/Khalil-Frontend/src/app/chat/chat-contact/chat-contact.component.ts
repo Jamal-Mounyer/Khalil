@@ -40,6 +40,10 @@ export class ChatContactComponent implements OnInit {
   errorMessage: string = '';
   showErrorModal: boolean = false;
 
+  showBlocklistModal: boolean = false;
+  blockedUsersList: any[] = [];
+  isLoadingBlocklist: boolean = false;
+
   constructor(
     private chatService: ChatService,
     private authService: AuthService,
@@ -47,9 +51,20 @@ export class ChatContactComponent implements OnInit {
     public identityService: IdentityService,
     private learningContentService: LearningContentService
   ) {
-    this.chats$ = this.chatService.chats$;
     this.groups$ = this.chatService.groups$;
     this.joinedGroupIds$ = this.chatService.joinedGroupIds$;
+
+    this.chats$ = combineLatest([
+      this.chatService.chats$,
+      this.authService.getBlockList()
+    ]).pipe(
+      map(([chats, blockList]) => {
+        const blockedIds = blockList.map(b => b.blocked_user_id);
+        return chats.filter(chat => 
+          !blockedIds.includes(chat.first_side) && !blockedIds.includes(chat.second_side)
+        );
+      })
+    );
 
     this.joinedGroups$ = combineLatest([this.groups$, this.joinedGroupIds$]).pipe(
       map(([allGroups, joinedIds]) => allGroups.filter(g => joinedIds.includes(g.id)))
@@ -191,5 +206,43 @@ export class ChatContactComponent implements OnInit {
   closeErrorModal(): void {
     this.showErrorModal = false;
     this.errorMessage = '';
+  }
+
+  openBlocklistModal(): void {
+    this.showBlocklistModal = true;
+    this.fetchBlocklist();
+  }
+
+  closeBlocklistModal(): void {
+    this.showBlocklistModal = false;
+    this.blockedUsersList = [];
+  }
+
+  fetchBlocklist(): void {
+    this.isLoadingBlocklist = true;
+    this.authService.getBlockList().subscribe({
+      next: (list) => {
+        this.blockedUsersList = list;
+        this.isLoadingBlocklist = false;
+      },
+      error: (err) => {
+        console.error('Error fetching blocklist:', err);
+        this.isLoadingBlocklist = false;
+        this.showError('Could not load blocked users.');
+      }
+    });
+  }
+
+  unblockUser(blockedUserId: number): void {
+    this.authService.unblockUser(blockedUserId).subscribe({
+      next: () => {
+        this.blockedUsersList = this.blockedUsersList.filter(u => u.blocked_user_id !== blockedUserId);
+        this.chatService.refreshChatLists(); // Refresh chats just in case we need to update list
+      },
+      error: (err) => {
+        console.error('Error unblocking user:', err);
+        this.showError('Could not unblock user.');
+      }
+    });
   }
 }

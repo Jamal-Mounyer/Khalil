@@ -84,8 +84,16 @@
     <div *ngIf="showMembersModal" class="modal-overlay" (click)="closeMembersModal()">
         <div class="modal-content" (click)="$event.stopPropagation()">
             <div class="modal-header">
-                <h3>Participants in {{ currentGroup?.group_name }}</h3>
-                <button class="close-modal" (click)="closeMembersModal()">×</button>
+                <div class="header-titles">
+                    <h3>Participants in {{ currentGroup?.group_name }}</h3>
+                </div>
+                <div class="header-actions" style="display: flex; align-items: center; gap: 15px;">
+                    <label class="switch-inline" style="display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer;">
+                        <input type="checkbox" [checked]="showOnlyAdmins" (change)="toggleAdminsFilter()" style="cursor: pointer;">
+                        Show Admins Only
+                    </label>
+                    <button class="close-modal" (click)="closeMembersModal()">×</button>
+                </div>
             </div>
 
             <div class="modal-body">
@@ -118,6 +126,9 @@
                                 <td>
                                     <button class="btn-secondary small-btn" *ngIf="member.role === 'group admin'" (click)="demoteAdmin(member)">
                                         Demote to Member
+                                    </button>
+                                    <button class="btn-primary small-btn" *ngIf="member.role === 'group member'" (click)="promoteToAdmin(member)">
+                                        Promote to Admin
                                     </button>
                                 </td>
                             </tr>

@@ -31,30 +31,39 @@
   <div class="modal-overlay" *ngIf="showNewChatModal" (click)="closeNewChatModal()">
     <div class="modal-content" (click)="$event.stopPropagation()">
       <h3>Start a New Chat</h3>
-      <p>Search for a user by username to start messaging.</p>
+      <p>Search for a user or group to start messaging.</p>
+
+      <div class="search-toggle">
+        <button [class.active]="searchType === 'user'" (click)="setSearchType('user')">Users</button>
+        <button [class.active]="searchType === 'group'" (click)="setSearchType('group')">Groups</button>
+      </div>
 
       <div class="search-container">
         <div class="input-field">
           <input 
             type="text" 
             [(ngModel)]="searchQuery" 
-            placeholder="Search username..."
+            [placeholder]="searchType === 'user' ? 'Search username...' : 'Search group name...'"
             (ngModelChange)="onSearchChange()"
             autofocus />
         </div>
 
         <div class="search-results" *ngIf="searchResults.length > 0">
-          <div class="result-item" *ngFor="let user of searchResults" (click)="selectUser(user)">
-            <div class="user-info">
-              <span class="username">{{ user.username }}</span>
-              <span class="full-name" *ngIf="user.first_name">{{ user.first_name }} {{ user.last_name }}</span>
+          <div class="result-item" *ngFor="let item of searchResults" (click)="selectItem(item)">
+            <div class="user-info" *ngIf="searchType === 'user'">
+              <span class="username">{{ item.username }}</span>
+              <span class="full-name" *ngIf="item.first_name">{{ item.first_name }} {{ item.last_name }}</span>
+            </div>
+            <div class="user-info" *ngIf="searchType === 'group'">
+              <span class="username">{{ item.group_name }}</span>
+              <span class="full-name">{{ item.type }}</span>
             </div>
             <i class="fas fa-plus"></i>
           </div>
         </div>
         
         <div class="no-results" *ngIf="searchQuery.length >= 2 && searchResults.length === 0">
-          No users found matching "{{ searchQuery }}"
+          No {{ searchType }}s found matching "{{ searchQuery }}"
         </div>
       </div>
 
@@ -63,4 +72,5 @@
       </div>
     </div>
   </div>
+
 </div>

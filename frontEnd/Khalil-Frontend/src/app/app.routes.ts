@@ -25,6 +25,7 @@ export const routes: Routes = [
       { path: 'signup', component: SignUpComponent },
       { path: 'signin', component: SignInComponent },
       { path: 'forgot-password', component: ForgotPasswordComponent },
+      { path: 'reset-password', component: ForgotPasswordComponent },
       { path: 'become-certified', component: CuRequestComponent },
       { path: 'admin/manage-learning-content', component: ManageLearningContentComponent },
       { path: 'admin/users', component: UsersComponent },

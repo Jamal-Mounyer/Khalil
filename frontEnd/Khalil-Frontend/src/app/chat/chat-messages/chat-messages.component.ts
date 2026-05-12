@@ -237,6 +237,38 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
     return true;
   }
 
+  showPrivateOptions: boolean = false;
+
+  togglePrivateOptions(): void {
+    this.showPrivateOptions = !this.showPrivateOptions;
+  }
+
+  blockPrivateUser(): void {
+    if (!this.activeChat || this.activeChat.group_name) return;
+    
+    const partnerId = this.getOtherPartnerId();
+    if (partnerId === -1) return;
+
+    if (!confirm('Are you sure you want to block this user? They will no longer be able to message you.')) {
+      this.showPrivateOptions = false;
+      return;
+    }
+
+    this.authService.blockUser(partnerId).subscribe({
+      next: () => {
+        this.showPrivateOptions = false;
+        alert('User successfully blocked.');
+        this.goBack(); // Return to contacts since we blocked them
+      },
+      error: (err) => {
+        console.error('Error blocking user:', err);
+        const errorMsg = err.error?.error || err.error?.detail || err.error?.message || 'Unknown error';
+        this.showError('Could not block user: ' + errorMsg);
+        this.showPrivateOptions = false;
+      }
+    });
+  }
+
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
   }
