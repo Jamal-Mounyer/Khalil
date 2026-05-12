@@ -96,10 +96,25 @@ class GroupMessageList(generics.ListAPIView):
         return super().get(request, *args, **kwargs)
 
 
+def notify_group_settings_updated(group_id, settings_data):
+    channel_layer = get_channel_layer()
+    async_to_sync(channel_layer.group_send)(
+        f'group_chat_{group_id}',
+        {
+            'type': 'group_settings_updated_handler',
+            'settings': settings_data
+        }
+    )
+
+
 class GroupSettingsRetrieveUpdate(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAuthenticated & IsGroupChatAdmin | IsSafeMethodsRequest & IsGroupChatMember]
     queryset = GroupSettings.objects.all()
     serializer_class = GroupSettingsSerializer
+
+    def perform_update(self, serializer):
+        settings = serializer.save()
+        notify_group_settings_updated(settings.group_id, serializer.data)
 
 
 class GroupChatJoin(generics.CreateAPIView):

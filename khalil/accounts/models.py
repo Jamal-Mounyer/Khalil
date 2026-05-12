@@ -96,7 +96,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     phone_number = models.CharField(max_length=15)
     status_message = models.CharField(max_length=200, blank=True)
     # region = 
-    #profile_image
 
     USERNAME_FIELD = 'username'
     REQUIRED_FIELDS = ['email', 'first_name', 'mid_name', 'last_name',

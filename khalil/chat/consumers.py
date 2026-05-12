@@ -162,7 +162,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 await self.group_sent_message_handler(data.get('data'))
             
             elif type == 'chat.group_settings.update':
-                await self.group_updated_settings_handler(data.get('data'))
+                await self.group_settings_updated_handler(data.get('data'))
 
             else:
                 await self.send(text_data=json.dumps({
@@ -289,6 +289,15 @@ class ChatConsumer(AsyncWebsocketConsumer):
         }))
 
 
+    async def group_settings_updated_handler(self, event: dict):
+        await self.send(text_data=json.dumps({
+            'type': 'chat.group_settings.updated',
+            'data': {
+                **event.get('settings', {})
+            }
+        }))
+
+
     async def chat_new_room(self, event: dict):
         room_type = event.get('room_type')
         room_id = event.get('room_id')
@@ -351,9 +360,4 @@ class ChatConsumer(AsyncWebsocketConsumer):
                     'message': result['errors']
                 }
             }))
-
-
-    async def group_updated_settings_handler(data: dict):
-        pass
-    
             
