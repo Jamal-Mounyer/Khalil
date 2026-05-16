@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
 
 export interface ChatSession {
@@ -12,7 +13,7 @@ export interface ChatSession {
 @Component({
   selector: 'app-chatbot-history',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoModule],
   templateUrl: './chatbot-history.component.html',
   styleUrl: './chatbot-history.component.css'
 })

@@ -9,7 +9,7 @@
 
       <div class="navbar-brand">
         <a routerLink="/" class="logo-link">
-          <img src="/Khalil_logo.png" alt="Khalil Logo" class="navbar-logo">
+          <img src="/Khalil_logo.png" [attr.alt]="'navbar.logoAlt' | transloco" class="navbar-logo">
         </a>
       </div>
     </div>
@@ -17,31 +17,35 @@
     <ul class="nav-menu" [class.mobile-open]="isMenuOpen">
       <li class="nav-item">
         <a routerLink="/" class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"
-          (click)="closeMenu()">Home</a>
+          (click)="closeMenu()">{{ 'navbar.navHome' | transloco }}</a>
       </li>
       <li class="nav-item">
         <a routerLink="/learning/courses" class="nav-link" [class.active]="isActive('/learning')"
-          (click)="closeMenu()">Learning</a>
+          (click)="closeMenu()">{{ 'navbar.navLearning' | transloco }}</a>
       </li>
       <li class="nav-item">
-        <a routerLink="/calendar" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Calendar</a>
+        <a routerLink="/calendar" class="nav-link" routerLinkActive="active" (click)="closeMenu()">{{ 'navbar.navCalendar' | transloco }}</a>
       </li>
 
       <li class="nav-item">
-        <a routerLink="/chats" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Chats</a>
+        <a routerLink="/chats" class="nav-link" routerLinkActive="active" (click)="closeMenu()">{{ 'navbar.navChats' | transloco }}</a>
       </li>
     </ul>
 
     <div class="navbar-actions">
+      <button type="button" class="lang-toggle-btn" (click)="toggleLanguage()"
+        [attr.aria-label]="transloco.getActiveLang() === 'ar' ? ('navbar.langToggleToEnglishAria' | transloco) : ('navbar.langToggleToArabicAria' | transloco)">
+        {{ langToggleChar }}
+      </button>
       <ng-container *ngIf="isLoggedIn$ | async; else authButtons">
         <a routerLink="/profile" class="btn btn-primary btn-profile" (click)="closeMenu()">
-          <img src="/profile.svg" alt="Profile" class="profile-icon">
+          <img src="/profile.svg" [attr.alt]="'navbar.profileAlt' | transloco" class="profile-icon">
         </a>
-        <button class="btn btn-primary" (click)="onLogout()">Logout</button>
+        <button type="button" class="btn btn-primary" (click)="onLogout()">{{ 'navbar.logout' | transloco }}</button>
       </ng-container>
       <ng-template #authButtons>
-        <a routerLink="/signin" class="btn btn-primary" (click)="closeMenu()">Log in</a>
-        <a routerLink="/signup" class="btn btn-primary" (click)="closeMenu()">Sign Up</a>
+        <a routerLink="/signin" class="btn btn-primary" (click)="closeMenu()">{{ 'navbar.login' | transloco }}</a>
+        <a routerLink="/signup" class="btn btn-primary" (click)="closeMenu()">{{ 'navbar.signUp' | transloco }}</a>
       </ng-template>
     </div>
   </div>

@@ -1,9 +1,9 @@
 <div class="sidebar-header">
   <div class="header-top">
     <div class="title-group">
-      <h2>Conversations</h2>
-      <button *ngIf="currentUser?.role === 'cu'" class="create-group-icon-btn" (click)="openCreateGroupModal()"
-        title="Create Course Group">
+      <h2>{{ 'chats.conversations' | transloco }}</h2>
+      <button type="button" *ngIf="currentUser?.role === 'cu'" class="create-group-icon-btn" (click)="openCreateGroupModal()"
+        [attr.title]="'chats.createCourseGroupTitle' | transloco">
         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
           stroke-linejoin="round" viewBox="0 0 24 24">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -14,32 +14,31 @@
       </button>
     </div>
     <div style="display: flex; gap: 8px;">
-      <button class="new-chat-btn" (click)="openBlocklistModal()" title="Blocked Users"
+      <button type="button" class="new-chat-btn" (click)="openBlocklistModal()" [attr.title]="'chats.blockedUsersTitle' | transloco"
         style="background: transparent; border: 1px solid var(--border-color);">
-        <img src="/blocked.svg" alt="Blocked" />
+        <img src="/blocked.svg" [attr.alt]="'chats.blockedUsersTitle' | transloco" />
       </button>
-      <button class="new-chat-btn" (click)="openNewChatModal()" title="New Chat">
-        <img src="/add.svg" alt="Add" />
+      <button type="button" class="new-chat-btn" (click)="openNewChatModal()" [attr.title]="'chats.newChatTitleBtn' | transloco">
+        <img src="/add.svg" [attr.alt]="'chats.newChatTitleBtn' | transloco" />
       </button>
     </div>
   </div>
 </div>
 <div class="tabs-container">
-  <button class="tab-btn" [class.active]="activeTab === 'dm'" (click)="setTab('dm')">Private</button>
-  <button class="tab-btn" [class.active]="activeTab === 'groups'" (click)="setTab('groups')">Groups</button>
-  <button class="tab-btn" [class.active]="activeTab === 'explore'" (click)="setTab('explore')">Explore</button>
+  <button type="button" class="tab-btn" [class.active]="activeTab === 'dm'" (click)="setTab('dm')">{{ 'chats.tabPrivate' | transloco }}</button>
+  <button type="button" class="tab-btn" [class.active]="activeTab === 'groups'" (click)="setTab('groups')">{{ 'chats.tabGroupsList' | transloco }}</button>
+  <button type="button" class="tab-btn" [class.active]="activeTab === 'explore'" (click)="setTab('explore')">{{ 'chats.tabExplore' | transloco }}</button>
 </div>
 
 <div class="scrollable-list"
   *ngIf="{ chats: chats$ | async, groups: groups$ | async, joinedGroups: joinedGroups$ | async, exploreGroups: exploreGroups$ | async } as data">
 
-  <!-- Private Messages Section -->
   <ng-container *ngIf="activeTab === 'dm'">
     <div *ngFor="let chat of data.chats" class="contact-item"
       [class.active]="activeChat?.id === chat.id && !activeChat?.group_name" (click)="selectChat(chat)">
       <div class="avatar-wrapper">
         <div class="avatar">
-          <img [src]="identityService.getUserAvatar(getOtherUserId(chat))" alt="Avatar" />
+          <img [src]="identityService.getUserAvatar(getOtherUserId(chat))" [attr.alt]="'chats.avatarAlt' | transloco" />
         </div>
       </div>
       <div class="contact-info">
@@ -50,18 +49,17 @@
       </div>
     </div>
     <div *ngIf="!data.chats || data.chats.length === 0" class="empty-state">
-      <p>No private messages.</p>
+      <p>{{ 'chats.emptyPrivate' | transloco }}</p>
     </div>
   </ng-container>
 
-  <!-- Groups Section -->
   <ng-container *ngIf="activeTab === 'groups'">
     <div *ngFor="let group of data.joinedGroups" class="contact-item group-item"
       [class.active]="activeChat?.id === group.id && activeChat?.group_name" (click)="selectChat(group)">
       <div class="avatar-wrapper">
         <div class="avatar group-avatar">
           <img src="https://ui-avatars.com/api/?name={{group.group_name}}&background=c19a4e&color=fff&bold=true"
-            alt="Group" />
+            [attr.alt]="'chats.groupAvatarAlt' | transloco" />
         </div>
       </div>
       <div class="contact-info">
@@ -69,22 +67,21 @@
         <p>{{group.type}}</p>
       </div>
       <div class="meta">
-        <span class="time">Member</span>
+        <span class="time">{{ 'chats.memberBadge' | transloco }}</span>
       </div>
     </div>
     <div *ngIf="!data.joinedGroups || data.joinedGroups.length === 0" class="empty-state">
-      <p>No community groups joined yet.</p>
+      <p>{{ 'chats.emptyGroups' | transloco }}</p>
     </div>
   </ng-container>
 
-  <!-- Explore Section -->
   <ng-container *ngIf="activeTab === 'explore'">
     <div *ngFor="let group of data.exploreGroups" class="contact-item group-item"
       [class.active]="activeChat?.id === group.id && activeChat?.group_name" (click)="onGroupClick(group)">
       <div class="avatar-wrapper">
         <div class="avatar group-avatar" [class.joined]="isJoined(group.id) | async">
           <img src="https://ui-avatars.com/api/?name={{group.group_name}}&background=c19a4e&color=fff&bold=true"
-            alt="Group" />
+            [attr.alt]="'chats.groupAvatarAlt' | transloco" />
         </div>
       </div>
       <div class="contact-info">
@@ -92,12 +89,12 @@
         <p>{{group.type}}</p>
       </div>
       <div class="meta">
-        <span class="time" *ngIf="isJoined(group.id) | async">Joined</span>
-        <span class="time" *ngIf="!(isJoined(group.id) | async)">Public Group</span>
+        <span class="time" *ngIf="isJoined(group.id) | async">{{ 'chats.joinedBadge' | transloco }}</span>
+        <span class="time" *ngIf="!(isJoined(group.id) | async)">{{ 'chats.publicGroupBadge' | transloco }}</span>
       </div>
     </div>
     <div *ngIf="!data.exploreGroups || data.exploreGroups.length === 0" class="empty-state">
-      <p>No communities to explore.</p>
+      <p>{{ 'chats.emptyExplore' | transloco }}</p>
     </div>
   </ng-container>
 
@@ -108,34 +105,34 @@
     <div class="modal-header">
       <h3>
         <i class="fas fa-user-shield"></i>
-        Blocked Users
+        {{ 'chats.blocklistTitle' | transloco }}
       </h3>
-      <button class="close-modal-btn" (click)="closeBlocklistModal()">&times;</button>
+      <button type="button" class="close-modal-btn" (click)="closeBlocklistModal()">&times;</button>
     </div>
 
     <div class="modal-body">
       <div *ngIf="isLoadingBlocklist" class="blocked-empty-state">
         <div class="spinner" style="border-color: var(--border-color); border-top-color: var(--primary-color);"></div>
-        <span>Loading...</span>
+        <span>{{ 'chats.blocklistLoading' | transloco }}</span>
       </div>
 
       <div *ngIf="!isLoadingBlocklist && blockedUsersList.length === 0" class="blocked-empty-state">
         <i class="fas fa-user-check"></i>
-        <p>You haven't blocked any users.</p>
+        <p>{{ 'chats.blocklistEmpty' | transloco }}</p>
       </div>
 
       <div class="members-list" *ngIf="!isLoadingBlocklist && blockedUsersList.length > 0">
         <div class="blocklist-item" *ngFor="let blocked of blockedUsersList">
           <div class="blocklist-user-info">
             <div class="blocklist-avatar">
-              <img [src]="identityService.getUserAvatar(blocked.blocked_user_id)" alt="Avatar">
+              <img [src]="identityService.getUserAvatar(blocked.blocked_user_id)" [attr.alt]="'chats.avatarAlt' | transloco">
             </div>
             <span class="blocklist-username">
               {{ blocked.blocked_username || identityService.getUserName(blocked.blocked_user_id) }}
             </span>
           </div>
-          <button class="unblock-action-btn" (click)="unblockUser(blocked.blocked_user_id)">
-            Unblock
+          <button type="button" class="unblock-action-btn" (click)="unblockUser(blocked.blocked_user_id)">
+            {{ 'chats.unblock' | transloco }}
           </button>
         </div>
       </div>
@@ -148,17 +145,16 @@
     <div class="community-icon-large">
       <img
         src="https://ui-avatars.com/api/?name={{groupToJoin?.group_name}}&background=c19a4e&color=fff&size=128&bold=true"
-        alt="Community" />
+        [attr.alt]="'chats.groupAvatarAlt' | transloco" />
     </div>
 
-    <h3>Join Community</h3>
-    <p>Would you like to join <strong>{{groupToJoin?.group_name}}</strong> Group? You'll be able to participate in
-      discussions and see the community history.</p>
+    <h3>{{ 'chats.joinCommunityTitle' | transloco }}</h3>
+    <p>{{ 'chats.joinIntroBefore' | transloco }}<strong>{{groupToJoin?.group_name}}</strong>{{ 'chats.joinIntroAfter' | transloco }}</p>
 
     <div class="modal-actions full-width">
-      <button class="cancel-btn" (click)="cancelJoin()">Maybe Later</button>
-      <button class="join-confirm-btn" [disabled]="isJoining" (click)="confirmJoinAction()">
-        {{ isJoining ? 'Joining...' : 'Join Now' }}
+      <button type="button" class="cancel-btn" (click)="cancelJoin()">{{ 'chats.maybeLater' | transloco }}</button>
+      <button type="button" class="join-confirm-btn" [disabled]="isJoining" (click)="confirmJoinAction()">
+        {{ isJoining ? ('chats.joining' | transloco) : ('chats.joinNow' | transloco) }}
       </button>
     </div>
   </div>
@@ -167,39 +163,38 @@
 <div class="modal-overlay" *ngIf="showCreateGroupModal" (click)="closeCreateGroupModal()">
   <div class="modal-content create-modal" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3>Create Course Discussion Group</h3>
-      <button class="close-modal-btn" (click)="closeCreateGroupModal()">&times;</button>
+      <h3>{{ 'chats.createGroupModalTitle' | transloco }}</h3>
+      <button type="button" class="close-modal-btn" (click)="closeCreateGroupModal()">&times;</button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label>Select Course</label>
+        <label>{{ 'chats.labelSelectCourse' | transloco }}</label>
         <select [(ngModel)]="selectedCourseId">
-          <option [ngValue]="null">-- Select a Course --</option>
+          <option [ngValue]="null">{{ 'chats.selectCoursePlaceholder' | transloco }}</option>
           <option *ngFor="let course of courses" [ngValue]="course.id">{{course.title}}</option>
         </select>
       </div>
       <div class="form-group">
-        <label>Custom Group Name (Optional)</label>
-        <input type="text" [(ngModel)]="newGroupName" placeholder="e.g. Advanced Quran Study">
+        <label>{{ 'chats.labelCustomGroupName' | transloco }}</label>
+        <input type="text" [(ngModel)]="newGroupName" [attr.placeholder]="'chats.customGroupPlaceholder' | transloco">
       </div>
     </div>
     <div class="modal-actions full-width">
-      <button class="cancel-btn" (click)="closeCreateGroupModal()">Cancel</button>
-      <button class="join-confirm-btn" (click)="createCourseGroup()" [disabled]="!selectedCourseId || isCreating">
-        {{ isCreating ? 'Creating...' : 'Create Group' }}
+      <button type="button" class="cancel-btn" (click)="closeCreateGroupModal()">{{ 'chats.cancel' | transloco }}</button>
+      <button type="button" class="join-confirm-btn" (click)="createCourseGroup()" [disabled]="!selectedCourseId || isCreating">
+        {{ isCreating ? ('chats.creating' | transloco) : ('chats.createGroupBtn' | transloco) }}
       </button>
     </div>
   </div>
 </div>
 
-<!-- Error Modal -->
 <div class="error-modal-overlay" *ngIf="showErrorModal" (click)="closeErrorModal()">
   <div class="error-modal-content" (click)="$event.stopPropagation()">
     <div class="error-icon">
       <i class="fas fa-exclamation-circle"></i>
     </div>
-    <h3>Action Required</h3>
+    <h3>{{ 'chats.actionRequired' | transloco }}</h3>
     <p>{{ errorMessage }}</p>
-    <button class="error-close-btn" (click)="closeErrorModal()">Dismiss</button>
+    <button type="button" class="error-close-btn" (click)="closeErrorModal()">{{ 'chats.dismiss' | transloco }}</button>
   </div>
 </div>

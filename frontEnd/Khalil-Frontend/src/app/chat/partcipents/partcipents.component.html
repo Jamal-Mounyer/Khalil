@@ -1,0 +1,51 @@
+<div *ngIf="isLoadingMembers" class="panel-loading">
+  <div class="spinner"></div>
+</div>
+
+<ng-container *ngIf="!isLoadingMembers">
+  <div class="members-list">
+    <div class="member-item" *ngFor="let member of groupMembers">
+      <div class="member-info">
+        <div class="member-avatar">
+          <img [src]="identityService.getUserAvatar(member.user)" [attr.alt]="'chats.avatarAlt' | transloco">
+        </div>
+        <div class="member-names">
+          <span class="member-username">{{ member.user_username || getUserName(member.user) }}</span>
+          <span class="member-role">{{ member.role | titlecase }}</span>
+        </div>
+      </div>
+      <div class="member-actions" *ngIf="canManageGroup() && member.user !== currentUser?.id">
+        <button type="button" class="promote-btn icon-btn" *ngIf="member.role !== 'group admin'" (click)="promoteMember(member)" [attr.title]="'chats.messages.promote' | transloco">
+          <img src="/up.svg" alt="promote">
+        </button>
+        <button type="button" class="demote-btn icon-btn" *ngIf="member.role === 'group admin'" (click)="demoteMember(member)" [attr.title]="'chats.messages.demote' | transloco">
+          <img src="/down.svg" alt="demote">
+        </button>
+        <button type="button" class="block-btn" (click)="blockUser(member.user)" [attr.title]="'chats.messages.blockMemberTitle' | transloco">
+          <i class="fas fa-ban"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="blocked-section" *ngIf="canManageGroup() && blockedMembers.length > 0">
+    <h4>{{ 'chats.messages.blockedInGroupTitle' | transloco }}</h4>
+    <div class="members-list">
+      <div class="member-item blocked" *ngFor="let blocked of blockedMembers">
+        <div class="member-info">
+          <div class="member-avatar">
+            <img [src]="identityService.getUserAvatar(blocked.user)" [attr.alt]="'chats.avatarAlt' | transloco">
+          </div>
+          <div class="member-names">
+            <span class="member-username">{{ blocked.user_username || getUserName(blocked.user) }}</span>
+          </div>
+        </div>
+        <div class="member-actions">
+          <button type="button" class="unblock-btn" (click)="unblockUser(blocked.user)" [attr.title]="'chats.messages.unblockMemberTitle' | transloco">
+            <i class="fas fa-undo"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

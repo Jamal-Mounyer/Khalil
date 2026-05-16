@@ -1,14 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { AuthService } from '../../services/auth.service';
 import { ThemeService } from '../../services/theme.service';
 import { ToastNotificationComponent } from '../../shared/toast-notification/toast-notification.component';
+import { applyDocumentLangDir, translocoLangFromProfileSetting } from '../../i18n/profile-language';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ToastNotificationComponent],
+  imports: [CommonModule, ReactiveFormsModule, ToastNotificationComponent, TranslocoModule],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
@@ -16,6 +19,7 @@ export class ProfileComponent implements OnInit {
   profileForm!: FormGroup;
   isLoading = true;
   isSaving = false;
+  isDeleting = false;
   toastMessage = '';
   showToast = false;
   
@@ -24,9 +28,11 @@ export class ProfileComponent implements OnInit {
   currentSettings: any = null;
 
   constructor(
-    private fb: FormBuilder, 
+    private fb: FormBuilder,
     private authService: AuthService,
-    private themeService: ThemeService
+    private themeService: ThemeService,
+    private router: Router,
+    private transloco: TranslocoService,
   ) {
     this.createForm();
   }
@@ -58,7 +64,7 @@ export class ProfileComponent implements OnInit {
         this.loadSettings();
       },
       error: (err) => {
-        this.displayToast('Failed to load profile data');
+        this.displayToast(this.transloco.translate('profile.toast.loadFailed'));
         this.isLoading = false;
       }
     });
@@ -98,7 +104,7 @@ export class ProfileComponent implements OnInit {
 
   onSubmit() {
     if (this.profileForm.invalid) {
-      this.displayToast('Please fill out all required fields correctly.');
+      this.displayToast(this.transloco.translate('profile.toast.validation'));
       return;
     }
 
@@ -128,7 +134,10 @@ export class ProfileComponent implements OnInit {
         this.authService.updateSettings(settingsData).subscribe({
           next: (settingsRes) => {
             this.themeService.setTheme(settingsRes.theme); // Update global theme
-            this.displayToast('Profile and settings updated successfully!');
+            const lang = translocoLangFromProfileSetting(settingsRes.language);
+            this.transloco.setActiveLang(lang);
+            applyDocumentLangDir(lang);
+            this.displayToast(this.transloco.translate('profile.toast.saveSuccess'));
             this.isSaving = false;
             this.profileForm.patchValue(profileRes);
             this.currentSettings = settingsRes;
@@ -137,13 +146,13 @@ export class ProfileComponent implements OnInit {
             }
           },
           error: (err) => {
-            this.displayToast('Profile updated, but settings failed to save.');
+            this.displayToast(this.transloco.translate('profile.toast.settingsPartialFail'));
             this.isSaving = false;
           }
         });
       },
       error: (err) => {
-        this.displayToast('Failed to update profile. Please try again.');
+        this.displayToast(this.transloco.translate('profile.toast.profileUpdateFailed'));
         this.isSaving = false;
       }
     });
@@ -155,5 +164,23 @@ export class ProfileComponent implements OnInit {
     setTimeout(() => {
       this.showToast = false;
     }, 3000);
+  }
+
+  onDeleteAccount() {
+    if (confirm(this.transloco.translate('profile.deleteConfirm'))) {
+      this.isDeleting = true;
+      this.authService.deleteAccount().subscribe({
+        next: () => {
+          this.authService.logout().subscribe({
+            next: () => this.router.navigate(['/']),
+            error: () => this.router.navigate(['/'])
+          });
+        },
+        error: (err) => {
+          this.displayToast(this.transloco.translate('profile.toast.deleteFailed'));
+          this.isDeleting = false;
+        }
+      });
+    }
   }
 }

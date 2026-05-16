@@ -3,47 +3,47 @@
         <div class="footer-grid">
             <div class="footer-column brand-column">
                 <a routerLink="/" class="footer-logo-link">
-                    <img src="/Khalil_logo.png" alt="Khalil Logo" class="footer-logo">
+                    <img src="/Khalil_logo.png" [attr.alt]="'footer.logoAlt' | transloco" class="footer-logo">
                 </a>
-                <p class="brand-description">Your digital companion for spiritual growth and Islamic learning, whenever
-                    and wherever you are.</p>
+                <p class="brand-description">{{ 'footer.brandDescription' | transloco }}</p>
             </div>
 
             <div class="footer-column">
-                <h4 class="footer-heading">Platform</h4>
+                <h4 class="footer-heading">{{ 'footer.headingPlatform' | transloco }}</h4>
                 <ul class="footer-links">
-                    <li><a routerLink="/" class="footer-link">Home</a></li>
-                    <li><a routerLink="/learning/courses" class="footer-link">Learning Paths</a></li>
-                    <li><a routerLink="/chats" class="footer-link">Community Chat</a></li>
-                    <li><a routerLink="/calendar" class="footer-link">Calendar</a></li>
+                    <li><a routerLink="/" class="footer-link">{{ 'footer.linkHome' | transloco }}</a></li>
+                    <li><a routerLink="/learning/courses" class="footer-link">{{ 'footer.linkLearningPaths' | transloco }}</a></li>
+                    <li><a routerLink="/chats" class="footer-link">{{ 'footer.linkCommunityChat' | transloco }}</a></li>
+                    <li><a routerLink="/calendar" class="footer-link">{{ 'footer.linkCalendar' | transloco }}</a></li>
                 </ul>
             </div>
 
             <div class="footer-column">
-                <h4 class="footer-heading">Resources</h4>
+                <h4 class="footer-heading">{{ 'footer.headingResources' | transloco }}</h4>
                 <ul class="footer-links">
-                    <li><a routerLink="/learning/courses" class="footer-link">Knowledge Center</a></li>
-                    <li><a routerLink="/community" class="footer-link">Community</a></li>
-                    <li><a routerLink="/become-certified" class="footer-link">Become a certified user</a></li>
-                    <li><a (click)="openReportModal()" class="footer-link clickable">Report</a></li>
-                    <li><a href="#" class="footer-link">Privacy Policy</a></li>
+                    <li><a routerLink="/learning/courses" class="footer-link">{{ 'footer.linkKnowledgeCenter' | transloco }}</a></li>
+                    <li><a routerLink="/community" class="footer-link">{{ 'footer.linkCommunity' | transloco }}</a></li>
+                    <li><a routerLink="/become-certified" class="footer-link">{{ 'footer.linkBecomeCertified' | transloco }}</a></li>
+                    <li><a (click)="openReportModal()" class="footer-link clickable">{{ 'footer.linkReport' | transloco }}</a></li>
+                    <li><a (click)="openPrivacyModal()" class="footer-link clickable">{{ 'footer.linkPrivacy' | transloco }}</a></li>
                 </ul>
             </div>
 
             <div class="footer-column">
-                <h4 class="footer-heading">Stay Connected</h4>
-                <p class="footer-text">Join our community for the latest updates and inspirations.</p>
+                <h4 class="footer-heading">{{ 'footer.headingStayConnected' | transloco }}</h4>
+                <p class="footer-text">{{ 'footer.stayConnectedText' | transloco }}</p>
                 <div class="newsletter-simple">
-                    <input type="email" placeholder="Email address" class="newsletter-input">
-                    <button class="btn btn-primary btn-sm">Join</button>
+                    <input type="email" [attr.placeholder]="'footer.newsletterPlaceholder' | transloco" class="newsletter-input">
+                    <button class="btn btn-primary btn-sm">{{ 'footer.newsletterJoin' | transloco }}</button>
                 </div>
             </div>
         </div>
 
         <div class="footer-bottom">
-            <p class="copyright">&copy; 2026 Khalil. All rights reserved.</p>
+            <p class="copyright">{{ 'footer.copyright' | transloco }}</p>
         </div>
     </div>
 </footer>
 
 <app-report [show]="showReportModal" (closed)="closeReportModal()"></app-report>
+<app-privacy-policy [show]="showPrivacyModal" (closed)="closePrivacyModal()"></app-privacy-policy>

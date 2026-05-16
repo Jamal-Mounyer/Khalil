@@ -1,16 +1,35 @@
 import { Component, OnInit, OnChanges, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ChatService, Chat, Message, GroupChat } from '../../services/chat.service';
 import { AuthService } from '../../services/auth.service';
 import { ChatApiService } from '../../services/chat-api.service';
+import { AdminService } from '../../services/admin.service';
 import { IdentityService } from '../../services/identity.service';
+import { ToastNotificationComponent } from '../../shared/toast-notification/toast-notification.component';
 import { Subscription } from 'rxjs';
+import { PartcipentsComponent } from '../partcipents/partcipents.component';
+import { ChatSettingsComponent } from '../chat-settings/chat-settings.component';
+import { ChatHeaderComponent } from './chat-header/chat-header.component';
+import { ChatMessageItemComponent } from './chat-message-item/chat-message-item.component';
+import { ChatInputComponent } from './chat-input/chat-input.component';
 
 @Component({
   selector: 'app-chat-messages',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ToastNotificationComponent,
+    TranslocoModule,
+    PartcipentsComponent,
+    ChatSettingsComponent,
+    ChatHeaderComponent,
+    ChatMessageItemComponent,
+    ChatInputComponent
+  ],
   templateUrl: './chat-messages.component.html',
   styleUrl: './chat-messages.component.css'
 })
@@ -22,6 +41,7 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
   newMessage: string = '';
   currentUser: any = null;
   isLoadingHistory: boolean = false;
+  currentUserMembership: any = null;
 
   errorMessage: string = '';
   showErrorModal: boolean = false;
@@ -32,7 +52,10 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
     private chatService: ChatService,
     private authService: AuthService,
     private chatApiService: ChatApiService,
-    public identityService: IdentityService
+    private adminService: AdminService,
+    public identityService: IdentityService,
+    private http: HttpClient,
+    private transloco: TranslocoService,
   ) { }
 
   goBack(): void {
@@ -84,6 +107,13 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges(): void {
     if (this.activeChat) {
+      if (!this.activeChat.group_name) {
+        const otherId = this.getOtherPartnerId();
+        if (otherId !== -1) {
+          this.identityService.ensureUser(otherId);
+        }
+      }
+
       this.isLoadingHistory = true;
       this.messages = [];
 
@@ -99,6 +129,7 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
       fetchObs.subscribe({
         next: (msgs) => {
           this.messages = msgs.reverse();
+          this.messages.forEach(msg => this.identityService.ensureUser(msg.sender));
           this.isLoadingHistory = false;
           this.scrollToBottom();
         },
@@ -107,6 +138,14 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
           this.isLoadingHistory = false;
         }
       });
+
+      if (this.activeChat.group_name) {
+        this.chatApiService.fetchGroupMembers(this.activeChat.id).subscribe({
+          next: (members) => {
+            this.currentUserMembership = members.find((m: any) => m.user === this.currentUser?.id);
+          }
+        });
+      }
     }
   }
 
@@ -157,80 +196,43 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   showGroupInfo: boolean = false;
-  groupMembers: any[] = [];
-  blockedMembers: any[] = [];
-  isLoadingMembers: boolean = false;
+  activeGroupTab: 'participants' | 'settings' = 'participants';
 
   toggleGroupInfo(): void {
     this.showGroupInfo = !this.showGroupInfo;
-    if (this.showGroupInfo && this.activeChat?.group_name) {
-      this.loadGroupData();
-    }
+    this.activeGroupTab = 'participants';
   }
 
-  loadGroupData(): void {
-    this.isLoadingMembers = true;
-    this.chatApiService.fetchGroupMembers(this.activeChat.id).subscribe({
-      next: (members) => {
-        this.groupMembers = members;
-        this.isLoadingMembers = false;
-      },
-      error: (err) => {
-        console.error('Error fetching members:', err);
-        this.isLoadingMembers = false;
-      }
-    });
-
-    if (this.isCurrentUserAdmin()) {
-      this.chatApiService.fetchBlockedMembers(this.activeChat.id).subscribe({
-        next: (blocked) => this.blockedMembers = blocked,
-        error: (err) => console.error('Error fetching blocked:', err)
-      });
-    }
+  setGroupTab(tab: 'participants' | 'settings'): void {
+    this.activeGroupTab = tab;
   }
 
   isCurrentUserAdmin(): boolean {
     if (!this.activeChat?.group_name || !this.currentUser) return false;
-    const membership = this.groupMembers.find(m => m.user === this.currentUser.id);
-    return membership?.role === 'group admin';
+    if (this.isCurrentUserGroupOwner()) return true;
+    return this.currentUserMembership?.role === 'group admin';
   }
 
-  blockUser(userId: number): void {
-    if (!confirm('Are you sure you want to block this user? They will be removed from the group.')) return;
-    this.chatApiService.blockGroupMember(this.activeChat.id, userId).subscribe({
-      next: () => {
-        this.loadGroupData();
-      },
-      error: (err) => {
-        const errorMsg = err.error?.error || err.error?.detail || err.error?.message || 'Unknown error';
-        this.showError('Could not block user: ' + errorMsg);
-      }
-    });
+  isCurrentUserGroupOwner(): boolean {
+    if (!this.activeChat || !this.currentUser) return false;
+    return this.activeChat.created_by === this.currentUser.id;
   }
 
-  unblockUser(userId: number): void {
-    this.chatApiService.unblockGroupMember(this.activeChat.id, userId).subscribe({
-      next: () => {
-        this.loadGroupData();
-      },
-      error: (err) => alert('Could not unblock user.')
-    });
+  canManageGroup(): boolean {
+    return this.isCurrentUserGroupOwner() || this.isCurrentUserAdmin();
   }
 
   isBlocked(userId: number): boolean {
-    return this.blockedMembers.some(m => m.user === userId);
+    return false;
   }
 
   canSendMessages(): boolean {
     if (!this.activeChat || !this.currentUser) return false;
 
-    // If it's a private chat, anyone can send
     if (!this.activeChat.group_name) return true;
 
-    // If it's an announcement-only group
     const settings = this.activeChat.settings;
     if (settings?.is_only_admins_chat) {
-      // Strictly only explicit group admins can send messages
       return this.isCurrentUserAdmin();
     }
 
@@ -245,11 +247,11 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
 
   blockPrivateUser(): void {
     if (!this.activeChat || this.activeChat.group_name) return;
-    
+
     const partnerId = this.getOtherPartnerId();
     if (partnerId === -1) return;
 
-    if (!confirm('Are you sure you want to block this user? They will no longer be able to message you.')) {
+    if (!confirm(this.transloco.translate('chats.messages.confirmBlockPrivate'))) {
       this.showPrivateOptions = false;
       return;
     }
@@ -257,13 +259,13 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
     this.authService.blockUser(partnerId).subscribe({
       next: () => {
         this.showPrivateOptions = false;
-        alert('User successfully blocked.');
-        this.goBack(); // Return to contacts since we blocked them
+        alert(this.transloco.translate('chats.messages.alertBlockedSuccess'));
+        this.goBack();
       },
       error: (err) => {
         console.error('Error blocking user:', err);
         const errorMsg = err.error?.error || err.error?.detail || err.error?.message || 'Unknown error';
-        this.showError('Could not block user: ' + errorMsg);
+        this.showError(this.transloco.translate('chats.messages.errorBlockPrivatePrefix') + errorMsg);
         this.showPrivateOptions = false;
       }
     });
@@ -271,5 +273,40 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
+  }
+
+  selectedMessage: any = null;
+  showToast: boolean = false;
+  toastMessage: string = '';
+
+  toggleReportButton(msg: any): void {
+    if (msg.sender !== this.currentUser?.id) {
+      this.selectedMessage = this.selectedMessage === msg ? null : msg;
+    }
+  }
+
+  reportMessage(msg: Message, event: Event): void {
+    event.stopPropagation();
+    const senderName = msg.sender_username || this.getUserName(msg.sender);
+    const reportData = {
+      type: 'inappropriate content',
+      title: `reported meassage from(${senderName})`,
+      content: msg.content
+    };
+
+    const token = localStorage.getItem('access_token');
+    const headers = new HttpHeaders({ 'Authorization': `Bearer ${token}` });
+
+    this.http.post('http://127.0.0.1:8000/api/report/', reportData, { headers }).subscribe({
+      next: () => {
+        this.toastMessage = this.transloco.translate('chats.messages.toastReportSuccess');
+        this.showToast = true;
+        this.selectedMessage = null;
+        setTimeout(() => this.showToast = false, 3000);
+      },
+      error: (err) => {
+        console.error('Error reporting message:', err);
+      }
+    });
   }
 }

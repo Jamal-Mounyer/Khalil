@@ -1,12 +1,16 @@
-<main class="landing-container">
+<main class="landing-container" [attr.dir]="direction">
+  @if (notificationMessage) {
+  <div class="notification-banner">
+    {{ notificationMessage }}
+  </div>
+  }
   <section class="hero-section">
     <div class="hero-content">
-      <h1 class="hero-title">Your Digital Companion for <span class="accent">Islamic Growth</span></h1>
-      <p class="hero-subtitle">Experience structured learning, AI-powered guidance, and community connection in one
-        place.</p>
+      <h1 class="hero-title">{{ 'home.heroTitle' | transloco }}<span class="accent">{{ 'home.heroTitleAccent' | transloco }}</span></h1>
+      <p class="hero-subtitle">{{ 'home.heroSubtitle' | transloco }}</p>
       <div class="hero-actions">
-        <a routerLink="/signup" class="btn btn-primary">Start Your Journey</a>
-        <a routerLink="/learning/courses" class="btn btn-secondary">Explore Lessons</a>
+        <a routerLink="/signup" class="btn btn-primary">{{ 'home.ctaStart' | transloco }}</a>
+        <a routerLink="/learning/courses" class="btn btn-secondary">{{ 'home.ctaExplore' | transloco }}</a>
       </div>
     </div>
     <div class="hero-decoration">
@@ -17,35 +21,34 @@
 
   <section class="features-section">
     <div class="section-header">
-      <h2 class="section-title">Everything You Need</h2>
-      <p class="section-subtitle">Powerful tools designed to support your spiritual and educational progress.</p>
+      <h2 class="section-title">{{ 'home.sectionTitle' | transloco }}</h2>
+      <p class="section-subtitle">{{ 'home.sectionSubtitle' | transloco }}</p>
     </div>
 
     <div class="features-grid">
       <div class="feature-card">
         <div class="feature-icon-wrapper">
-          <img src="chat-bot.png" alt="AI Chatbot" class="feature-icon">
+          <img src="chat-bot.png" [attr.alt]="'home.featureAiTitle' | transloco" class="feature-icon">
         </div>
-        <h3 class="feature-title">AI Chatbot</h3>
-        <p class="feature-description">Get instant, reliable Islamic guidance and answers to your questions 24/7.</p>
+        <h3 class="feature-title">{{ 'home.featureAiTitle' | transloco }}</h3>
+        <p class="feature-description">{{ 'home.featureAiDesc' | transloco }}</p>
       </div>
 
       <div class="feature-card">
         <div class="feature-icon-wrapper">
-          <img src="path-50.png" alt="Learning Paths" class="feature-icon">
+          <img src="path-50.png" [attr.alt]="'home.featurePathsTitle' | transloco" class="feature-icon">
         </div>
-        <h3 class="feature-title">Learning Paths</h3>
-        <p class="feature-description">Structured video lessons and quizzes tailored to your individual learning pace.
-        </p>
+        <h3 class="feature-title">{{ 'home.featurePathsTitle' | transloco }}</h3>
+        <p class="feature-description">{{ 'home.featurePathsDesc' | transloco }}</p>
       </div>
 
       <a routerLink="/calendar" class="feature-card-link">
         <div class="feature-card">
           <div class="feature-icon-wrapper">
-            <img src="calendar.png" alt="Islamic Calendar" class="feature-icon">
+            <img src="calendar.png" [attr.alt]="'home.featureCalendarTitle' | transloco" class="feature-icon">
           </div>
-          <h3 class="feature-title">Islamic Calendar</h3>
-          <p class="feature-description">Stay connected with important dates, prayer times, and community events.</p>
+          <h3 class="feature-title">{{ 'home.featureCalendarTitle' | transloco }}</h3>
+          <p class="feature-description">{{ 'home.featureCalendarDesc' | transloco }}</p>
         </div>
       </a>
     </div>

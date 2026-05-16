@@ -1,0 +1,122 @@
+.message {
+  display: flex;
+  align-items: flex-end;
+  max-width: 80%;
+}
+
+.message.received {
+  align-self: flex-start;
+}
+
+.message.sent {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.avatar-small {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  margin: 0 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.avatar-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.message.sent .avatar-small {
+  display: none;
+}
+
+.message-bubble {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.sender-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary-green);
+  margin-bottom: 4px;
+  margin-left: 4px;
+}
+
+.message-content {
+  padding: 14px 20px;
+  border-radius: 20px;
+  position: relative;
+  box-shadow: 0 4px 15px rgba(1, 77, 51, 0.05);
+  line-height: 1.55;
+  font-size: 15px;
+}
+
+.message.received .message-content {
+  background: var(--bg-secondary);
+  border-bottom-left-radius: 4px;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.message.sent .message-content {
+  background: var(--primary-gradient);
+  border-bottom-right-radius: 4px;
+  color: white;
+}
+
+.message-content p {
+  margin: 0;
+}
+
+.msg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 6px;
+  padding: 0 4px;
+}
+
+.msg-time {
+  font-size: 11px;
+  opacity: 0.6;
+  font-weight: 500;
+}
+
+.message.sent .msg-time {
+  color: var(--text-main);
+  opacity: 0.4;
+}
+
+.report-btn {
+  background: transparent;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  margin-top: 8px;
+  align-self: flex-end;
+  transition: all 0.2s;
+}
+
+.report-btn:hover {
+  background: #fee2e2;
+  border-color: #ef4444;
+}
+
+@media (max-width: 600px) {
+  .message {
+    max-width: 90%;
+  }
+  .message-content {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+}

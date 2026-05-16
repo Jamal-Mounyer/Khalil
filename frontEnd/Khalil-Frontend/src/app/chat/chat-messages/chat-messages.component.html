@@ -1,170 +1,81 @@
 <div *ngIf="activeChat; else noChat" class="chat-container-inner">
-  <div class="chat-header">
-    <button class="back-btn" (click)="goBack()" title="Back to Contacts">
-      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" viewBox="0 0 24 24">
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
-    </button>
-    <div class="chat-header-info">
-      <div class="avatar-wrapper">
-        <div class="avatar" [class.group-avatar]="activeChat.group_name">
-          <img
-            src="{{ activeChat.group_name ? getGroupAvatarUrl(activeChat.group_name) : identityService.getUserAvatar(getOtherPartnerId()) }}"
-            alt="Avatar" />
-        </div>
-        <div class="status-dot"></div>
-      </div>
-      <div>
-        <h3>{{ getChatPartnerName() }}</h3>
-        <span class="status">{{ activeChat.group_name ? (activeChat.type | titlecase) : 'Private Conversation' }}</span>
-      </div>
-    </div>
-    <div class="chat-actions">
-      <!-- Group Chat Options -->
-      <button class="action-btn" title="Group Info" (click)="toggleGroupInfo()" *ngIf="activeChat.group_name">
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          stroke-linejoin="round" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="1"></circle>
-          <circle cx="12" cy="5" r="1"></circle>
-          <circle cx="12" cy="19" r="1"></circle>
-        </svg>
-      </button>
-
-      <!-- Private Chat Options -->
-      <div class="private-options" *ngIf="!activeChat.group_name">
-        <button class="action-btn" title="Options" (click)="togglePrivateOptions()">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="1"></circle>
-            <circle cx="12" cy="5" r="1"></circle>
-            <circle cx="12" cy="19" r="1"></circle>
-          </svg>
-        </button>
-        <div class="options-dropdown" *ngIf="showPrivateOptions">
-          <button class="dropdown-item text-danger" (click)="blockPrivateUser()">
-            <i class="fas fa-ban"></i> Block User
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <app-chat-header 
+    [activeChat]="activeChat"
+    [partnerName]="getChatPartnerName()"
+    [otherPartnerId]="getOtherPartnerId()"
+    [showPrivateOptions]="showPrivateOptions"
+    (backClicked)="goBack()"
+    (toggleGroupInfo)="toggleGroupInfo()"
+    (togglePrivateOptions)="togglePrivateOptions()"
+    (blockUser)="blockPrivateUser()">
+  </app-chat-header>
 
   <div *ngIf="isLoadingHistory" class="loading-overlay">
     <div class="spinner"></div>
-    <span>Loading history...</span>
+    <span>{{ 'chats.messages.loadingHistory' | transloco }}</span>
   </div>
 
   <div class="messages-container" [class.loading-blur]="isLoadingHistory">
-    <div *ngFor="let msg of messages" class="message" [class.sent]="msg.sender === currentUser?.id"
-      [class.received]="msg.sender !== currentUser?.id">
+    <app-chat-message-item
+      *ngFor="let msg of messages"
+      [msg]="msg"
+      [currentUser]="currentUser"
+      [isGroup]="!!activeChat.group_name"
+      [isSelected]="selectedMessage === msg"
+      (messageClicked)="toggleReportButton(msg)"
+      (reportClicked)="reportMessage(msg, $event)">
+    </app-chat-message-item>
 
-      <div class="avatar-small" *ngIf="msg.sender !== currentUser?.id">
-        <img [src]="identityService.getUserAvatar(msg.sender)" alt="Avatar" />
-      </div>
-
-      <div class="message-bubble">
-        <div class="sender-name" *ngIf="activeChat.group_name && msg.sender !== currentUser?.id">
-          {{ msg.sender_username || getUserName(msg.sender) }}
-        </div>
-        <div class="message-content">
-          <p>{{msg.content}}</p>
-        </div>
-        <div class="msg-footer">
-          <span class="msg-time">{{msg.created_at | date:'shortTime'}}</span>
-          <svg *ngIf="msg.sender === currentUser?.id" width="14" height="14" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-          </svg>
-        </div>
-      </div>
-    </div>
     <div *ngIf="messages.length === 0" class="empty-messages">
-      <p *ngIf="!activeChat.group_name">Start a private conversation.</p>
+      <p *ngIf="!activeChat.group_name">{{ 'chats.messages.emptyPrivateHint' | transloco }}</p>
       <div *ngIf="activeChat.group_name" class="group-welcome">
-        <p>Welcome to <strong>{{activeChat.group_name}}</strong>!</p>
+        <p>{{ 'chats.messages.welcomeGroup' | transloco: { name: activeChat.group_name } }}</p>
       </div>
     </div>
   </div>
 
-  <div *ngIf="canSendMessages(); else announcementOnly" class="chat-input-container">
-    <div class="input-wrapper">
-      <input type="text" [(ngModel)]="newMessage" (keyup.enter)="onSendMessage()" placeholder="Type a message..."
-        dir="auto" />
-    </div>
-    <button class="send-btn" (click)="onSendMessage()">
-      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" viewBox="0 0 24 24">
-        <line x1="22" y1="2" x2="11" y2="13"></line>
-        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-      </svg>
-    </button>
-  </div>
+  <app-chat-input 
+    *ngIf="canSendMessages(); else announcementOnly"
+    [(message)]="newMessage"
+    (send)="onSendMessage()">
+  </app-chat-input>
 
   <ng-template #announcementOnly>
     <div class="announcement-bar">
-      <p><i class="fas fa-bullhorn"></i> Only administrators can send messages to this group.</p>
+      <p><i class="fas fa-bullhorn"></i> {{ 'chats.messages.announcementOnly' | transloco }}</p>
     </div>
   </ng-template>
 </div>
 
 <div class="group-info-panel" [class.open]="showGroupInfo" *ngIf="activeChat?.group_name">
   <div class="panel-header">
-    <h3>Group Participants</h3>
-    <button class="close-panel" (click)="toggleGroupInfo()">&times;</button>
+    <h3>{{ activeGroupTab === 'participants' ? ('chats.messages.panelParticipants' | transloco) : ('chats.messages.panelSettings' | transloco) }}</h3>
+    <button type="button" class="close-panel" (click)="toggleGroupInfo()">&times;</button>
+  </div>
+
+  <div class="group-tabs">
+    <button type="button" class="tab-button" [class.active]="activeGroupTab === 'participants'" (click)="setGroupTab('participants')">{{ 'chats.messages.tabParticipants' | transloco }}</button>
+    <button type="button" class="tab-button" [class.active]="activeGroupTab === 'settings'" (click)="setGroupTab('settings')" *ngIf="isCurrentUserGroupOwner()">{{ 'chats.messages.tabSettings' | transloco }}</button>
   </div>
 
   <div class="panel-content">
-    <div *ngIf="isLoadingMembers" class="panel-loading">
-      <div class="spinner"></div>
-    </div>
+    <section *ngIf="activeGroupTab === 'participants'">
+      <app-partcipents [activeChat]="activeChat" [currentUser]="currentUser"></app-partcipents>
+    </section>
 
-    <div class="members-list" *ngIf="!isLoadingMembers">
-      <div class="member-item" *ngFor="let member of groupMembers">
-        <div class="member-info">
-          <div class="member-avatar">
-            <img [src]="identityService.getUserAvatar(member.user)" alt="Avatar">
-          </div>
-          <div class="member-names">
-            <span class="member-username">{{ member.username || getUserName(member.user) }}</span>
-            <span class="member-role">{{ member.role | titlecase }}</span>
-          </div>
-        </div>
-        <div class="member-actions" *ngIf="isCurrentUserAdmin() && member.user !== currentUser.id">
-          <button class="block-btn" (click)="blockUser(member.user)" title="Block Member">
-            <i class="fas fa-ban"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="blocked-section" *ngIf="isCurrentUserAdmin() && blockedMembers.length > 0">
-      <h4>Blocked Users</h4>
-      <div class="members-list">
-        <div class="member-item blocked" *ngFor="let blocked of blockedMembers">
-          <div class="member-info">
-            <span class="member-username">{{ blocked.user_username || getUserName(blocked.user) }}</span>
-          </div>
-          <div class="member-actions">
-            <button class="unblock-btn" (click)="unblockUser(blocked.user)" title="Unblock Member">
-              <i class="fas fa-undo"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <section *ngIf="activeGroupTab === 'settings' && isCurrentUserGroupOwner()">
+      <app-chat-settings [activeChat]="activeChat" [currentUser]="currentUser" (groupDeleted)="toggleGroupInfo(); goBack()"></app-chat-settings>
+    </section>
   </div>
 </div>
 
 <ng-template #noChat>
   <div class="no-chat-selected">
     <div class="no-chat-icon">
-      <svg width="80" height="80" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" viewBox="0 0 24 24">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-      </svg>
+      <img src="/chat_bubble.svg" [attr.alt]="'chats.messages.noChatTitle' | transloco" width="80" height="80">
     </div>
-    <h2>Your Khalil Community</h2>
-    <p>Select a learning group or a direct message to start connecting with others.</p>
+    <h2>{{ 'chats.messages.noChatTitle' | transloco }}</h2>
+    <p>{{ 'chats.messages.noChatSubtitle' | transloco }}</p>
   </div>
 </ng-template>
 
@@ -173,8 +84,10 @@
     <div class="error-icon">
       <i class="fas fa-exclamation-circle"></i>
     </div>
-    <h3>Action Required</h3>
+    <h3>{{ 'chats.actionRequired' | transloco }}</h3>
     <p>{{ errorMessage }}</p>
-    <button class="error-close-btn" (click)="closeErrorModal()">Dismiss</button>
+    <button type="button" class="error-close-btn" (click)="closeErrorModal()">{{ 'chats.dismiss' | transloco }}</button>
   </div>
 </div>
+
+<app-toast-notification [show]="showToast" [message]="toastMessage"></app-toast-notification>

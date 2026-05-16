@@ -1,0 +1,13 @@
+<div class="chat-footer">
+    <div class="input-container">
+        <img src="/search.svg" [attr.alt]="'aiChat.searchAlt' | transloco" class="search-icon">
+        <input type="text" [ngModel]="message" (ngModelChange)="onInputChange($event)" (keyup.enter)="onSend()"
+            [attr.placeholder]="'aiChat.inputPlaceholder' | transloco" class="chat-input shadow-none">
+        <button class="send-btn" (click)="onSend()" [disabled]="isTyping || !message.trim()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+        </button>
+    </div>
+</div>

@@ -4,8 +4,8 @@
         <p>{{ course.description }}</p>
     </div>
     <div class="card-footer" [ngStyle]="{'justify-content': 'center', 'gap': '12px'}">
-        <a class="btn-enroll" *ngIf="activeTab === 'explore'" (click)="onEnroll($event)">Enroll</a>
-        <a class="btn-start" *ngIf="activeTab === 'enrolled'" (click)="onStart($event)">Start Learning</a>
-        <a class="btn-unenroll" *ngIf="activeTab === 'enrolled'" (click)="onUnenroll($event)">Unenroll</a>
+        <a class="btn-enroll" *ngIf="activeTab === 'explore'" (click)="onEnroll($event)">{{ 'learning.btnEnroll' | transloco }}</a>
+        <a class="btn-start" *ngIf="activeTab === 'enrolled'" (click)="onStart($event)">{{ 'learning.btnStartLearning' | transloco }}</a>
+        <a class="btn-unenroll" *ngIf="activeTab === 'enrolled'" (click)="onUnenroll($event)">{{ 'learning.btnUnenroll' | transloco }}</a>
     </div>
 </div>

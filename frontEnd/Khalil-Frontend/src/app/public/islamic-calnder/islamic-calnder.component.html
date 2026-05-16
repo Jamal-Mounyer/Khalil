@@ -2,21 +2,15 @@
     <header class="hero-header">
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
-        <h1>Islamic <span class="accent">Calendar</span></h1>
+        <h1>{{ 'calendar.titleIslamic' | transloco }}<span class="accent">{{ 'calendar.titleCalendar' | transloco }}</span></h1>
 
         <div class="month-navigation">
-            <button (click)="previousMonth()" class="nav-btn" aria-label="Previous Month">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
+            <button (click)="previousMonth()" class="nav-btn" [attr.aria-label]="'calendar.prevMonthAria' | transloco">
+                <img src="/arrow_back.svg" alt="Previous" width="24" height="24">
             </button>
             <p class="current-month">{{ monthName }} {{ year }}</p>
-            <button (click)="nextMonth()" class="nav-btn" aria-label="Next Month">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
+            <button (click)="nextMonth()" class="nav-btn" [attr.aria-label]="'calendar.nextMonthAria' | transloco">
+                <img src="/arrow_forward.svg" alt="Next" width="24" height="24">
             </button>
         </div>
     </header>
@@ -26,8 +20,8 @@
             <table class="calendar-table">
                 <thead>
                     <tr>
-                        @for (day of weekdays; track day) {
-                        <th>{{ day }}</th>
+                        @for (w of weekdayKeys; track w) {
+                        <th>{{ w | transloco }}</th>
                         }
                     </tr>
                 </thead>
@@ -46,7 +40,7 @@
                                 }
 
                                 @if (day.isToday) {
-                                <span class="today-badge">Today</span>
+                                <span class="today-badge">{{ 'calendar.today' | transloco }}</span>
                                 }
                             </div>
                             }

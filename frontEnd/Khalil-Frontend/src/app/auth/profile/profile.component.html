@@ -2,14 +2,14 @@
     <div class="profile-container">
         <div class="profile-card">
             <div class="profile-header">
-                <h2>My Profile</h2>
-                <p>Manage your account information and preferences</p>
+                <h2>{{ 'profile.title' | transloco }}</h2>
+                <p>{{ 'profile.subtitle' | transloco }}</p>
             </div>
 
             @if (isLoading) {
             <div class="loading-state">
                 <div class="spinner"></div>
-                <p>Loading your profile...</p>
+                <p>{{ 'profile.loading' | transloco }}</p>
             </div>
             }
 
@@ -17,14 +17,14 @@
             <form class="auth-form" [formGroup]="profileForm" (ngSubmit)="onSubmit()">
                 <div class="grid-2-col">
                     <div class="form-group">
-                        <label for="username">Username</label>
+                        <label for="username">{{ 'profile.labelUsername' | transloco }}</label>
                         <div class="input-wrapper">
                             <i class="fas fa-at"></i>
                             <input type="text" id="username" formControlName="username" class="form-control" readonly>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="email">Email</label>
+                        <label for="email">{{ 'profile.labelEmail' | transloco }}</label>
                         <div class="input-wrapper">
                             <i class="fas fa-envelope"></i>
                             <input type="email" id="email" formControlName="email" class="form-control" readonly>
@@ -36,54 +36,54 @@
 
                 <div class="name-grid">
                     <div class="form-group">
-                        <label for="first_name">First Name</label>
+                        <label for="first_name">{{ 'profile.labelFirstName' | transloco }}</label>
                         @if (profileForm.get('first_name')?.invalid && profileForm.get('first_name')?.touched) {
-                        <p class="field-error">Required</p>
+                        <p class="field-error">{{ 'profile.fieldRequired' | transloco }}</p>
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-user"></i>
-                            <input type="text" id="first_name" formControlName="first_name" placeholder="First Name">
+                            <input type="text" id="first_name" formControlName="first_name" [attr.placeholder]="'profile.placeholderFirstName' | transloco">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="mid_name">Middle Name</label>
+                        <label for="mid_name">{{ 'profile.labelMidName' | transloco }}</label>
                         <div class="input-wrapper">
                             <i class="fas fa-user"></i>
-                            <input type="text" id="mid_name" formControlName="mid_name" placeholder="Middle Name">
+                            <input type="text" id="mid_name" formControlName="mid_name" [attr.placeholder]="'profile.placeholderMidName' | transloco">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="last_name">Last Name</label>
+                        <label for="last_name">{{ 'profile.labelLastName' | transloco }}</label>
                         @if (profileForm.get('last_name')?.invalid && profileForm.get('last_name')?.touched) {
-                        <p class="field-error">Required</p>
+                        <p class="field-error">{{ 'profile.fieldRequired' | transloco }}</p>
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-user"></i>
-                            <input type="text" id="last_name" formControlName="last_name" placeholder="Last Name">
+                            <input type="text" id="last_name" formControlName="last_name" [attr.placeholder]="'profile.placeholderLastName' | transloco">
                         </div>
                     </div>
                 </div>
 
                 <div class="grid-2-col">
                     <div class="form-group">
-                        <label for="gender">Gender</label>
+                        <label for="gender">{{ 'profile.labelGender' | transloco }}</label>
                         @if (profileForm.get('gender')?.invalid && profileForm.get('gender')?.touched) {
-                        <p class="field-error">Required</p>
+                        <p class="field-error">{{ 'profile.fieldRequired' | transloco }}</p>
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-venus-mars"></i>
                             <select id="gender" formControlName="gender" class="custom-select">
-                                <option value="" disabled>Select Gender</option>
-                                <option value="m">Male</option>
-                                <option value="f">Female</option>
+                                <option value="" disabled>{{ 'profile.selectGender' | transloco }}</option>
+                                <option value="m">{{ 'profile.genderMale' | transloco }}</option>
+                                <option value="f">{{ 'profile.genderFemale' | transloco }}</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="dob">Date of Birth</label>
+                        <label for="dob">{{ 'profile.labelDob' | transloco }}</label>
                         @if (profileForm.get('dob')?.invalid && profileForm.get('dob')?.touched) {
-                        <p class="field-error">Required</p>
+                        <p class="field-error">{{ 'profile.fieldRequired' | transloco }}</p>
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-calendar-alt"></i>
@@ -93,58 +93,83 @@
                 </div>
                 
                 <div class="form-group">
-                    <label for="phone_number">Phone Number</label>
+                    <label for="phone_number">{{ 'profile.labelPhone' | transloco }}</label>
                     @if (profileForm.get('phone_number')?.invalid && profileForm.get('phone_number')?.touched) {
-                    <p class="field-error">Invalid phone number</p>
+                    <p class="field-error">{{ 'profile.fieldInvalidPhone' | transloco }}</p>
                     }
                     <div class="input-wrapper">
                         <i class="fas fa-phone"></i>
-                        <input type="tel" id="phone_number" formControlName="phone_number" placeholder="+962 7912345678">
+                        <input type="tel" id="phone_number" formControlName="phone_number" [attr.placeholder]="'profile.placeholderPhone' | transloco">
                     </div>
                 </div>
 
                 <hr class="section-divider">
                 
                 <div class="settings-header">
-                    <h3>Advanced Settings</h3>
-                    <p>Customize your experience</p>
+                    <h3>{{ 'profile.settingsTitle' | transloco }}</h3>
+                    <p>{{ 'profile.settingsSubtitle' | transloco }}</p>
                 </div>
 
                 <div class="grid-2-col">
                     <div class="form-group">
-                        <label for="theme">Theme Preference</label>
+                        <label for="theme">{{ 'profile.labelTheme' | transloco }}</label>
                         <div class="input-wrapper">
                             <i class="fas fa-palette"></i>
                             <select id="theme" formControlName="theme" class="custom-select">
-                                <option value="white theme">Light Mode</option>
-                                <option value="black theme">Dark Mode</option>
+                                <option value="white theme">{{ 'profile.themeLight' | transloco }}</option>
+                                <option value="black theme">{{ 'profile.themeDark' | transloco }}</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label>Profile Image</label>
-                        <div class="profile-image-upload">
-                            <div class="image-preview-container" (click)="fileInput.click()">
-                                <img [src]="imagePreview || 'https://ui-avatars.com/api/?name=' + profileForm.get('first_name')?.value + '&background=014d33&color=fff'" alt="Profile Preview">
-                                <div class="image-overlay">
-                                    <i class="fas fa-camera"></i>
-                                </div>
-                            </div>
-                            <input #fileInput type="file" (change)="onFileSelected($event)" accept="image/*" style="display: none;">
+                        <label for="language">{{ 'profile.labelLanguage' | transloco }}</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-language"></i>
+                            <select id="language" formControlName="language" class="custom-select">
+                                <option value="English">{{ 'profile.langEnglish' | transloco }}</option>
+                                <option value="Arabic">{{ 'profile.langArabic' | transloco }}</option>
+                            </select>
                         </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label>{{ 'profile.labelProfileImage' | transloco }}</label>
+                    <div class="profile-image-upload">
+                        <div class="image-preview-container" (click)="fileInput.click()">
+                            <img [src]="imagePreview || 'https://ui-avatars.com/api/?name=' + profileForm.get('first_name')?.value + '&background=014d33&color=fff'" [attr.alt]="'profile.imagePreviewAlt' | transloco">
+                            <div class="image-overlay">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                        </div>
+                        <input #fileInput type="file" (change)="onFileSelected($event)" accept="image/*" style="display: none;">
                     </div>
                 </div>
 
                 <button type="submit" class="btn btn-primary auth-submit" [disabled]="profileForm.invalid || isSaving">
                     @if (!isSaving) {
-                        Save Changes
+                        {{ 'profile.saveChanges' | transloco }}
                     }
                     @if (isSaving) {
-                        <span class="saving-spinner"></span> Saving...
+                        <span class="saving-spinner"></span> {{ 'profile.saving' | transloco }}
                     }
                 </button>
             </form>
+
+            <hr class="section-divider">
+            <div class="danger-zone" style="margin-top: 2rem;">
+                <h3 style="color: #ef4444; margin-bottom: 0.5rem; font-size: 1.25rem;">{{ 'profile.dangerTitle' | transloco }}</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">{{ 'profile.dangerText' | transloco }}</p>
+                <button type="button" class="btn" style="background-color: transparent; border: 1px solid #ef4444; color: #ef4444; padding: 0.75rem 1.5rem; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.2s;" onmouseover="this.style.backgroundColor='#fee2e2'" onmouseout="this.style.backgroundColor='transparent'" (click)="onDeleteAccount()" [disabled]="isDeleting">
+                    @if (!isDeleting) {
+                        {{ 'profile.deleteAccount' | transloco }}
+                    }
+                    @if (isDeleting) {
+                        <span class="saving-spinner" style="border-color: #ef4444; border-right-color: transparent;"></span> {{ 'profile.deleting' | transloco }}
+                    }
+                </button>
+            </div>
             }
         </div>
     </div>

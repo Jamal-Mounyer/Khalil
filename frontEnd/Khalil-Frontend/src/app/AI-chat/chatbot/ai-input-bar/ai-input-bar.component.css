@@ -1,0 +1,70 @@
+.chat-footer {
+  padding: 16px;
+  background: white;
+}
+
+.input-container {
+  display: flex;
+  align-items: center;
+  background: #f1f5f3;
+  border-radius: 14px;
+  padding: 6px 12px;
+  gap: 10px;
+  border: 1px solid rgba(1, 77, 51, 0.05);
+  transition: all 0.3s;
+}
+
+.search-icon {
+  width: 18px;
+  height: 18px;
+  filter: brightness(0) opacity(0.3);
+}
+
+.input-container:focus-within {
+  background: white;
+  border-color: #c19a4e;
+  box-shadow: 0 0 0 3px rgba(193, 154, 78, 0.1);
+}
+
+.chat-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+  color: #012b1d;
+}
+
+[dir="rtl"] .chat-input {
+  text-align: right !important;
+  direction: rtl !important;
+}
+
+[dir="rtl"] .chat-input::placeholder {
+  text-align: right !important;
+  direction: rtl !important;
+}
+
+.send-btn {
+  background: linear-gradient(135deg, #014d33 0%, #013b27 100%);
+  border: none;
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.send-btn:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.05);
+  background: #c19a4e;
+}
+
+.send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

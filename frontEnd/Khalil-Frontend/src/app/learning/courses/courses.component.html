@@ -1,8 +1,8 @@
 <div class="courses-page">
     <header class="hero-section">
         <div class="hero-content">
-            <h1 class="hero-title">Your <span class="accent">Learning Journey</span></h1>
-            <p class="hero-subtitle">Structured paths to master Islamic knowledge and technology</p>
+            <h1 class="hero-title">{{ 'learning.heroTitlePart1' | transloco }}<span class="accent">{{ 'learning.heroTitleAccent' | transloco }}</span></h1>
+            <p class="hero-subtitle">{{ 'learning.heroSubtitle' | transloco }}</p>
         </div>
         <div class="hero-decoration">
             <div class="blob blob-1"></div>
@@ -13,7 +13,7 @@
     <div class="container">
         <div *ngIf="isLoading" class="loading-container">
             <div class="loader"></div>
-            <p>Gathering your lessons...</p>
+            <p>{{ 'learning.loadingGathering' | transloco }}</p>
         </div>
 
         <div class="course-tabs-container" *ngIf="!isLoading">
@@ -30,21 +30,20 @@
 
         <div *ngIf="!isLoading && displayedCourses.length === 0" class="empty-state">
             <div class="empty-state-icon">
-                <img src="/book.svg" alt="Book Icon" width="48" height="48">
+                <img src="/book.svg" [attr.alt]="'learning.bookIconAlt' | transloco" width="48" height="48">
             </div>
-            <h2>No Learning Paths Found</h2>
-            <p>There are no courses available in this category yet. Check back soon for new content!</p>
-            <button class="btn-explore-more" *ngIf="activeTab === 'enrolled'" (click)="setTab('explore')">Explore
-                Courses</button>
+            <h2>{{ 'learning.emptyTitle' | transloco }}</h2>
+            <p>{{ 'learning.emptyBody' | transloco }}</p>
+            <button type="button" class="btn-explore-more" *ngIf="activeTab === 'enrolled'" (click)="setTab('explore')">{{ 'learning.emptyExploreCta' | transloco }}</button>
         </div>
     </div>
 
-    <app-toast-notification [show]="showSuccessPopup" message="Successfully registered for the course!">
+    <app-toast-notification [show]="showSuccessPopup" [message]="'learning.toastEnrollSuccess' | transloco">
     </app-toast-notification>
 
-    <app-confirm-modal *ngIf="courseToDrop !== null" title="Drop Learning Path?"
-        message="Are you sure you want to unenroll from this course? You will lose any progress and need to re-enroll to access the material."
-        confirmText="Yes, Drop Course" cancelText="Cancel" (confirm)="confirmDrop()" (cancel)="cancelDrop()">
+    <app-confirm-modal *ngIf="courseToDrop !== null" [title]="'learning.dropTitle' | transloco"
+        [message]="'learning.dropMessage' | transloco"
+        [confirmText]="'learning.dropConfirm' | transloco" [cancelText]="'learning.dropCancel' | transloco" (confirm)="confirmDrop()" (cancel)="cancelDrop()">
     </app-confirm-modal>
 
     <app-footer></app-footer>

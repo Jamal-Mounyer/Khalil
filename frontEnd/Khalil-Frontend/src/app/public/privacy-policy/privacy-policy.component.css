@@ -1,0 +1,243 @@
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  padding: 20px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 800px;
+  max-height: 90vh;
+  background: #ffffff;
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 60px -12px rgba(6, 95, 70, 0.15);
+  border: 1px solid rgba(6, 95, 70, 0.1);
+}
+
+.modal-decoration {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.blob {
+  position: absolute;
+  filter: blur(60px);
+  opacity: 0.1;
+  border-radius: 50%;
+  animation: pulse 8s infinite alternate;
+}
+
+.blob-1 {
+  width: 400px;
+  height: 400px;
+  background: #10b981;
+  top: -150px;
+  right: -150px;
+}
+
+.blob-2 {
+  width: 350px;
+  height: 350px;
+  background: #059669;
+  bottom: -100px;
+  left: -100px;
+  animation-delay: -4s;
+}
+
+.modal-header {
+  padding: 30px;
+  border-bottom: 1px solid rgba(6, 95, 70, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.header-content h1 {
+  font-size: 1.8rem;
+  color: #064e3b;
+  margin-bottom: 5px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.last-updated {
+  font-size: 0.85rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.close-btn {
+  background: #f0fdf4;
+  border: none;
+  color: #065f46;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.close-btn:hover {
+  background: #065f46;
+  color: #ffffff;
+  transform: rotate(90deg);
+}
+
+.modal-body {
+  padding: 30px;
+  overflow-y: auto;
+  z-index: 1;
+  flex: 1;
+}
+
+.privacy-content {
+  line-height: 1.8;
+}
+
+.policy-section {
+  margin-bottom: 35px;
+}
+
+.policy-section h2 {
+  font-size: 1.3rem;
+  color: #065f46;
+  margin-bottom: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+}
+
+.policy-section h2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, rgba(6, 95, 70, 0.1), transparent);
+  margin-left: 15px;
+}
+
+.policy-section p {
+  color: #4b5563;
+  font-size: 1rem;
+}
+
+.benefit-list {
+  list-style: none;
+  padding: 0;
+}
+
+.benefit-list li {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  color: #374151;
+  font-size: 1rem;
+}
+
+.bullet {
+  width: 8px;
+  height: 8px;
+  background: #10b981;
+  border-radius: 50%;
+  margin-top: 8px;
+  margin-right: 15px;
+  flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+}
+
+.modal-footer {
+  padding: 20px 30px;
+  border-top: 1px solid rgba(6, 95, 70, 0.08);
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(255, 255, 255, 0.9);
+  z-index: 1;
+}
+
+.btn-primary {
+  background: #065f46;
+  color: #ffffff;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 12px rgba(6, 95, 70, 0.2);
+}
+
+.btn-primary:hover {
+  background: #064e3b;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(6, 95, 70, 0.3);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #d1fae5;
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #10b981;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pulse {
+  from { transform: scale(1); opacity: 0.1; }
+  to { transform: scale(1.1); opacity: 0.2; }
+}
+
+[dir="rtl"] .policy-section h2::after {
+  margin-left: 0;
+  margin-right: 15px;
+  background: linear-gradient(to left, rgba(6, 95, 70, 0.1), transparent);
+}
+
+[dir="rtl"] .bullet {
+  margin-right: 0;
+  margin-left: 15px;
+}
+
+@media (max-width: 640px) {
+  .modal-card {
+    height: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+}
