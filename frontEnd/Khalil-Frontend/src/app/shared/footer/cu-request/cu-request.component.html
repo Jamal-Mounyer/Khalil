@@ -1,28 +1,28 @@
 <div class="request-container">
     <div class="card">
         <div class="header">
-            <h1>Become a Certified User</h1>
-            <p>Join our community of scholars and teachers. Share your knowledge with the world.</p>
+            <h1>{{ 'cuRequest.title' | transloco }}</h1>
+            <p>{{ 'cuRequest.subtitle' | transloco }}</p>
         </div>
 
         <div class="content">
             <div class="info-box">
-                <h3>Why become certified?</h3>
+                <h3>{{ 'cuRequest.whyTitle' | transloco }}</h3>
                 <ul>
-                    <li>Create and manage your own course discussion groups.</li>
-                    <li>Get a "Certified" badge on your profile.</li>
-                    <li>Build trust with the community.</li>
+                    <li>{{ 'cuRequest.benefit1' | transloco }}</li>
+                    <li>{{ 'cuRequest.benefit2' | transloco }}</li>
+                    <li>{{ 'cuRequest.benefit3' | transloco }}</li>
                 </ul>
             </div>
 
             <form (ngSubmit)="onSubmit()" #requestForm="ngForm">
                 <div class="form-group">
-                    <label for="cv">Upload your CV / Portfolio (PDF or Image)</label>
+                    <label for="cv">{{ 'cuRequest.labelUpload' | transloco }}</label>
                     <div class="file-drop-zone" [class.has-file]="selectedFile">
                         <input type="file" id="cv" (change)="onFileSelected($event)" accept=".pdf,image/*" required>
                         <div class="placeholder" *ngIf="!selectedFile">
                             <i class="fas fa-cloud-upload-alt"></i>
-                            <span>Click or drag your CV here</span>
+                            <span>{{ 'cuRequest.placeholderUpload' | transloco }}</span>
                         </div>
                         <div class="file-info" *ngIf="selectedFile">
                             <i class="fas fa-file-alt"></i>
@@ -42,10 +42,10 @@
 
                 <div class="actions">
                     <button type="submit" class="btn-submit" [disabled]="!selectedFile || loading">
-                        <span *ngIf="!loading">Submit Request</span>
+                        <span *ngIf="!loading">{{ 'cuRequest.btnSubmit' | transloco }}</span>
                         <span *ngIf="loading" class="spinner"></span>
                     </button>
-                    <a routerLink="/" class="btn-cancel">Cancel</a>
+                    <a routerLink="/" class="btn-cancel">{{ 'cuRequest.btnCancel' | transloco }}</a>
                 </div>
             </form>
         </div>

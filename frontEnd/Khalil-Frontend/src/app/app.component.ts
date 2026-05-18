@@ -1,11 +1,13 @@
 import { Component } from '@angular/core';
 import { RouterOutlet, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { TranslocoService } from '@ngneat/transloco';
 import { NavbarComponent } from './shared/navbar/navbar.component';
 import { AdminNavbarComponent } from './shared/admin-navbar/admin-navbar.component';
 import { ChatbotComponent } from './AI-chat/chatbot/chatbot.component';
 import { AuthService } from './services/auth.service';
 import { ThemeService } from './services/theme.service';
+import { applyDocumentLangDir, translocoLangFromProfileSetting } from './i18n/profile-language';
 
 @Component({
   selector: 'app-root',
@@ -20,9 +22,10 @@ export class AppComponent {
   isAdmin = false;
 
   constructor(
-    public authService: AuthService, 
+    public authService: AuthService,
     private router: Router,
-    private themeService: ThemeService
+    private themeService: ThemeService,
+    private transloco: TranslocoService,
   ) {}
 
   ngOnInit() {
@@ -33,7 +36,10 @@ export class AppComponent {
             if (settings.theme) {
               this.themeService.setTheme(settings.theme);
             }
-          }
+            const lang = translocoLangFromProfileSetting(settings.language);
+            this.transloco.setActiveLang(lang);
+            applyDocumentLangDir(lang);
+          },
         });
 
         this.authService.getProfile().subscribe({
@@ -44,6 +50,8 @@ export class AppComponent {
         });
       } else {
         this.isAdmin = false;
+        this.transloco.setActiveLang('en');
+        applyDocumentLangDir('en');
       }
     });
   }

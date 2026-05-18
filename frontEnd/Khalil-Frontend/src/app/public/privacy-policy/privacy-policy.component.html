@@ -1,0 +1,62 @@
+<div class="modal-overlay" *ngIf="show" (click)="close()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-decoration">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+    </div>
+
+    <header class="modal-header">
+      <div class="header-content">
+        <h1>{{ 'privacy.title' | transloco }}</h1>
+        <p class="last-updated">{{ 'privacy.lastUpdated' | transloco }}</p>
+      </div>
+      <button class="close-btn" (click)="close()">✕</button>
+    </header>
+
+    <div class="modal-body custom-scrollbar">
+      <div class="privacy-content">
+        <section class="policy-section">
+          <h2>{{ 'privacy.intro.title' | transloco }}</h2>
+          <p>{{ 'privacy.intro.content' | transloco }}</p>
+        </section>
+
+        <section class="policy-section">
+          <h2>{{ 'privacy.collection.title' | transloco }}</h2>
+          <ul class="benefit-list">
+            <li><span class="bullet"></span>{{ 'privacy.collection.account' | transloco }}</li>
+            <li><span class="bullet"></span>{{ 'privacy.collection.messages' | transloco }}</li>
+            <li><span class="bullet"></span>{{ 'privacy.collection.usage' | transloco }}</li>
+          </ul>
+        </section>
+
+        <section class="policy-section">
+          <h2>{{ 'privacy.usage.title' | transloco }}</h2>
+          <ul class="benefit-list">
+            <li><span class="bullet"></span>{{ 'privacy.usage.provide' | transloco }}</li>
+            <li><span class="bullet"></span>{{ 'privacy.usage.improve' | transloco }}</li>
+            <li><span class="bullet"></span>{{ 'privacy.usage.security' | transloco }}</li>
+          </ul>
+        </section>
+
+        <section class="policy-section">
+          <h2>{{ 'privacy.protection.title' | transloco }}</h2>
+          <p>{{ 'privacy.protection.content' | transloco }}</p>
+        </section>
+
+        <section class="policy-section">
+          <h2>{{ 'privacy.rights.title' | transloco }}</h2>
+          <p>{{ 'privacy.rights.content' | transloco }}</p>
+        </section>
+
+        <section class="policy-section">
+          <h2>{{ 'privacy.contact.title' | transloco }}</h2>
+          <p>{{ 'privacy.contact.content' | transloco }}</p>
+        </section>
+      </div>
+    </div>
+
+    <footer class="modal-footer">
+      <button class="btn-primary" (click)="close()">{{ 'chats.dismiss' | transloco }}</button>
+    </footer>
+  </div>
+</div>

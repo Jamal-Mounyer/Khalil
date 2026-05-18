@@ -1,8 +1,14 @@
 import { Component, EventEmitter, Output, ViewChild, ElementRef, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ChatbotHistoryComponent, ChatSession } from '../chatbot-history/chatbot-history.component';
 import { ChatbotService } from '../../services/chatbot.service';
+import { AuthService } from '../../services/auth.service';
+import { ToastNotificationComponent } from '../../shared/toast-notification/toast-notification.component';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { AiInputBarComponent } from './ai-input-bar/ai-input-bar.component';
+import { AiMessageBubbleComponent } from './ai-message-bubble/ai-message-bubble.component';
 
 interface Message {
   sender: 'user' | 'ai';
@@ -13,7 +19,15 @@ interface Message {
 @Component({
   selector: 'app-chatbot',
   standalone: true,
-  imports: [CommonModule, FormsModule, ChatbotHistoryComponent],
+  imports: [
+    CommonModule, 
+    FormsModule, 
+    ChatbotHistoryComponent, 
+    ToastNotificationComponent, 
+    TranslocoModule,
+    AiInputBarComponent,
+    AiMessageBubbleComponent
+  ],
   templateUrl: './chatbot.component.html',
   styleUrl: './chatbot.component.css'
 })
@@ -26,10 +40,22 @@ export class ChatbotComponent implements OnInit {
   newMessage: string = '';
   showHistoryMobile: boolean = false;
   isTyping: boolean = false;
+  selectedMessageIndex: number | null = null;
+  showToast: boolean = false;
+  toastMessage: string = '';
+  currentUser: any = null;
 
-  constructor(private chatbotService: ChatbotService) { }
+  constructor(
+    private chatbotService: ChatbotService,
+    private authService: AuthService,
+    private http: HttpClient,
+    private translocoService: TranslocoService
+  ) { }
 
   ngOnInit() {
+    this.authService.getProfile().subscribe(user => {
+      this.currentUser = user;
+    });
     this.loadSessions();
   }
 
@@ -75,7 +101,7 @@ export class ChatbotComponent implements OnInit {
           messages: [
             {
               sender: 'ai',
-              content: 'Hello! I am Khalil AI. How can I help you today?',
+              content: this.translocoService.translate('aiChat.welcomeMessage') || 'Hello! I am Khalil AI. How can I help you today?',
               time: new Date()
             }
           ]
@@ -105,7 +131,7 @@ export class ChatbotComponent implements OnInit {
         const mappedMessages: Message[] = [];
         mappedMessages.push({
           sender: 'ai',
-          content: 'Hello! I am Khalil AI. How can I help you today?',
+          content: this.translocoService.translate('aiChat.welcomeMessage') || 'Hello! I am Khalil AI. How can I help you today?',
           time: new Date()
         });
 
@@ -157,7 +183,7 @@ export class ChatbotComponent implements OnInit {
 
     this.chatbotService.sendPrompt(Number(session.id), userMessage).subscribe({
       next: (response) => {
-        const aiResponse = response.json?.prompt || response.response_message || 'I am sorry, I received an incomplete response.';
+        const aiResponse = response.answer;
 
         session.messages.push({
           sender: 'ai',
@@ -171,7 +197,7 @@ export class ChatbotComponent implements OnInit {
         console.error('AI Chat Error:', err);
         session.messages.push({
           sender: 'ai',
-          content: 'Sorry, I am having trouble connecting to the backend right now. Please try again later.',
+          content: this.translocoService.translate('aiChat.errorMessage') || 'Sorry, I am having trouble connecting to the backend right now. Please try again later.',
           time: new Date()
         });
         this.isTyping = false;
@@ -191,5 +217,45 @@ export class ChatbotComponent implements OnInit {
 
   onClose() {
     this.closeChat.emit();
+  }
+
+  toggleReportButton(index: number, msg: Message): void {
+    if (msg.sender === 'ai') {
+      this.selectedMessageIndex = this.selectedMessageIndex === index ? null : index;
+    }
+  }
+
+  reportMessage(index: number, msg: Message, event: Event): void {
+    event.stopPropagation();
+    
+    let promptMsg = 'Unknown prompt';
+    for (let i = index - 1; i >= 0; i--) {
+      if (this.messages[i].sender === 'user') {
+        promptMsg = this.messages[i].content;
+        break;
+      }
+    }
+
+    const username = this.currentUser?.username || 'Unknown User';
+    const reportData = {
+      type: 'AI chatbot',
+      title: `reported meassage from(${username})`,
+      content: `Prompt: ${promptMsg}\nanswer: ${msg.content}`
+    };
+
+    const token = localStorage.getItem('access_token');
+    const headers = new HttpHeaders({ 'Authorization': `Bearer ${token}` });
+
+    this.http.post('http://127.0.0.1:8000/api/report/', reportData, { headers }).subscribe({
+      next: () => {
+        this.toastMessage = this.translocoService.translate('aiChat.reportSuccess') || 'reported successfully';
+        this.showToast = true;
+        this.selectedMessageIndex = null;
+        setTimeout(() => this.showToast = false, 3000);
+      },
+      error: (err) => {
+        console.error('Error reporting AI message:', err);
+      }
+    });
   }
 }

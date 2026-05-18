@@ -1,6 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { ChatService, Chat, GroupChat } from '../../services/chat.service';
 import { AuthService } from '../../services/auth.service';
 import { ChatApiService } from '../../services/chat-api.service';
@@ -11,7 +12,7 @@ import { Observable, combineLatest, map } from 'rxjs';
 @Component({
   selector: 'app-chat-contact',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslocoModule],
   templateUrl: './chat-contact.component.html',
   styleUrl: './chat-contact.component.css'
 })
@@ -49,16 +50,18 @@ export class ChatContactComponent implements OnInit {
     private authService: AuthService,
     private chatApiService: ChatApiService,
     public identityService: IdentityService,
-    private learningContentService: LearningContentService
+    private learningContentService: LearningContentService,
+    private transloco: TranslocoService,
   ) {
     this.groups$ = this.chatService.groups$;
     this.joinedGroupIds$ = this.chatService.joinedGroupIds$;
 
     this.chats$ = combineLatest([
       this.chatService.chats$,
-      this.authService.getBlockList()
+      this.authService.getBlockList(),
+      this.identityService.userMap$
     ]).pipe(
-      map(([chats, blockList]) => {
+      map(([chats, blockList, _userMap]) => {
         const blockedIds = blockList.map(b => b.blocked_user_id);
         return chats.filter(chat => 
           !blockedIds.includes(chat.first_side) && !blockedIds.includes(chat.second_side)
@@ -83,8 +86,6 @@ export class ChatContactComponent implements OnInit {
     this.authService.getProfile().subscribe(user => {
       this.currentUser = user;
     });
-
-    this.identityService.fetchAllUsers();
   }
 
   selectChat(chat: any): void {
@@ -121,7 +122,7 @@ export class ChatContactComponent implements OnInit {
       error: (err) => {
         this.isJoining = false;
         console.error('Join group error:', err);
-        this.showError('Could not join the group. Please try again later.');
+        this.showError(this.transloco.translate('chats.errorJoinGroup'));
       }
     });
   }
@@ -143,7 +144,8 @@ export class ChatContactComponent implements OnInit {
 
   getDisplayName(chat: Chat): string {
     const otherId = this.getOtherUserId(chat);
-    if (otherId === -1) return `Chat ${chat.id}`;
+    if (otherId === -1) return this.transloco.translate('chats.fallbackChatName', { id: String(chat.id) });
+    this.identityService.ensureUser(otherId);
     return this.identityService.getUserName(otherId);
   }
 
@@ -174,23 +176,23 @@ export class ChatContactComponent implements OnInit {
 
   createCourseGroup(): void {
     if (!this.selectedCourseId) {
-      this.showError('Please select a course.');
+      this.showError(this.transloco.translate('chats.errorSelectCourse'));
       return;
     }
 
     this.isCreating = true;
     this.learningContentService.createCourseChatGroup(this.selectedCourseId, this.newGroupName).subscribe({
       next: (response) => {
-        alert('Course chat group created successfully!');
+        alert(this.transloco.translate('chats.toastGroupCreated'));
         this.isCreating = false;
         this.closeCreateGroupModal();
         this.chatService.refreshChatLists();
       },
       error: (err) => {
         console.error('Error creating course group:', err);
-        let msg = err.error?.error || 'Failed to create group.';
+        let msg = err.error?.error || this.transloco.translate('chats.errorCreateGroup');
         if (msg.toLowerCase().includes('already exists') || msg.toLowerCase().includes('unique')) {
-           msg = 'Group is created already';
+           msg = this.transloco.translate('chats.errorGroupExists');
         }
         this.showError(msg);
         this.isCreating = false;
@@ -228,7 +230,7 @@ export class ChatContactComponent implements OnInit {
       error: (err) => {
         console.error('Error fetching blocklist:', err);
         this.isLoadingBlocklist = false;
-        this.showError('Could not load blocked users.');
+        this.showError(this.transloco.translate('chats.errorLoadBlocklist'));
       }
     });
   }
@@ -241,7 +243,7 @@ export class ChatContactComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error unblocking user:', err);
-        this.showError('Could not unblock user.');
+        this.showError(this.transloco.translate('chats.errorUnblock'));
       }
     });
   }

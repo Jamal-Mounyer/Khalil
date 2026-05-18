@@ -11,56 +11,44 @@
         <div class="chatbot-header">
             <div class="header-left">
                 <button class="mobile-history-toggle" (click)="toggleHistory()">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <line x1="3" y1="18" x2="21" y2="18"></line>
-                    </svg>
+                    <img src="/menu.svg" [attr.alt]="'aiChat.menuAlt' | transloco" width="24" height="24">
                 </button>
                 <div class="header-info">
-                    <img src="/icons8-chatbot-48.png" alt="Khalil AI" class="bot-avatar">
+                    <img src="/icons8-chatbot-48.png" [attr.alt]="'aiChat.botName' | transloco" class="bot-avatar">
                     <div class="header-text">
-                        <h3>Khalil AI</h3>
-                        <span class="status-online">Online</span>
+                        <h3>{{ 'aiChat.botName' | transloco }}</h3>
+                        <span class="status-online">{{ 'aiChat.statusOnline' | transloco }}</span>
                     </div>
                 </div>
             </div>
             <button class="close-btn" (click)="onClose()">
-                <img src="/close.svg" alt="Close" class="close-icon">
+                <img src="/close.svg" [attr.alt]="'aiChat.closeAlt' | transloco" class="close-icon">
             </button>
         </div>
 
         <div class="chat-body" #chatBody>
-            <div *ngFor="let msg of messages" class="message-wrapper" [ngClass]="msg.sender">
-                <div class="message-bubble">
-                    <p dir="auto">{{ msg.content }}</p>
-                    <span class="message-time">{{ msg.time | date:'shortTime' }}</span>
-                </div>
-            </div>
+            <app-ai-message-bubble
+                *ngFor="let msg of messages; let i = index"
+                [msg]="msg"
+                [isSelected]="selectedMessageIndex === i"
+                (messageClicked)="toggleReportButton(i, msg)"
+                (reportClicked)="reportMessage(i, msg, $event)">
+            </app-ai-message-bubble>
 
-            <div *ngIf="isTyping" class="message-wrapper ai typing">
-                <div class="message-bubble">
-                    <div class="typing-dots">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </div>
-                </div>
-            </div>
+            <app-ai-message-bubble
+                *ngIf="isTyping"
+                [isTyping]="true">
+            </app-ai-message-bubble>
         </div>
-        <p class="chat-disclaimer">Responses may not always be accurate, verify important information.</p>
-        <div class="chat-footer">
-            <div class="input-container">
-                <img src="/search.svg" alt="Search" class="search-icon">
-                <input type="text" [(ngModel)]="newMessage" (keyup.enter)="sendMessage()" placeholder="Ask Khalil AI..."
-                    class="chat-input shadow-none" dir="auto">
-                <button class="send-btn" (click)="sendMessage()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="22" y1="2" x2="11" y2="13"></line>
-                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                    </svg>
-                </button>
-            </div>
-        </div>
+        
+        <p class="chat-disclaimer">{{ 'aiChat.disclaimer' | transloco }}</p>
+        
+        <app-ai-input-bar
+            [(message)]="newMessage"
+            [isTyping]="isTyping"
+            (send)="sendMessage()">
+        </app-ai-input-bar>
     </div>
 </div>
+
+<app-toast-notification [show]="showToast" [message]="toastMessage"></app-toast-notification>

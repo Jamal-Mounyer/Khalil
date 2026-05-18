@@ -10,19 +10,19 @@
         <div class="content-grid">
             <section class="syllabus-card">
                 <h2>
-                    <img src="/courses.svg" alt="Syllabus" class="syllabus-icon-img">
-                    Course lessons
+                    <img src="/courses.svg" [attr.alt]="'learning.syllabusIconAlt' | transloco" class="syllabus-icon-img">
+                    {{ 'learning.syllabusTitle' | transloco }}
                 </h2>
 
                 <div class="lesson-list">
                     <div *ngFor="let el of elements" class="lesson-item" (click)="startLesson(el.id!)">
                         <div class="lesson-icon">
-                            <img *ngIf="el.type === 'video'" src="/Khalil_logo.png" alt="Video">
-                            <img *ngIf="el.type === 'audio'" src="/Khalil_logo.png" alt="Audio">
+                            <img *ngIf="el.type === 'video'" src="/Khalil_logo.png" [attr.alt]="'learning.lessonAltVideo' | transloco">
+                            <img *ngIf="el.type === 'audio'" src="/Khalil_logo.png" [attr.alt]="'learning.lessonAltAudio' | transloco">
                         </div>
                         <div class="lesson-info">
                             <h4>{{ el.title }}</h4>
-                            <span class="lesson-type">{{ el.type }}</span>
+                            <span class="lesson-type">{{ elementTypeLabel(el.type) }}</span>
                         </div>
                         <div class="btn-play">
                             <span>▶</span>
@@ -30,7 +30,7 @@
                     </div>
 
                     <div *ngIf="elements.length === 0" class="empty-state">
-                        <h4>No lessons have been added to this path yet.</h4>
+                        <h4>{{ 'learning.detailsEmptyLessons' | transloco }}</h4>
                     </div>
                 </div>
             </section>
@@ -39,6 +39,6 @@
 
     <div class="center-content" *ngIf="isLoading">
         <div class="loader"></div>
-        <p>Loading course details...</p>
+        <p>{{ 'learning.detailsLoading' | transloco }}</p>
     </div>
 </div>

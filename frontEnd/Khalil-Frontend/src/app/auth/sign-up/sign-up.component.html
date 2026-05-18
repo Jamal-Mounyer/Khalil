@@ -50,8 +50,15 @@
                 <div class="grid-2-col">
                     <div class="form-group">
                         <label for="username">Username</label>
-                        @if (signupForm.get('username')?.invalid && signupForm.get('username')?.touched) {
+                        @if (signupForm.get('username')?.hasError('required') && signupForm.get('username')?.touched) {
+                        <p class="field-error">Required</p>
+                        } @else if (signupForm.get('username')?.hasError('minlength') &&
+                        signupForm.get('username')?.touched) {
                         <p class="field-error">Min 3 chars</p>
+                        } @else if (signupForm.get('username')?.hasError('pattern') &&
+                        signupForm.get('username')?.touched) {
+                        <p class="field-error">No spaces or special charecters allowed, you can only use underscore _
+                        </p>
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-at"></i>
@@ -88,8 +95,10 @@
 
                     <div class="form-group">
                         <label for="dob">Date of Birth</label>
-                        @if (signupForm.get('dob')?.invalid && signupForm.get('dob')?.touched) {
+                        @if (signupForm.get('dob')?.hasError('required') && signupForm.get('dob')?.touched) {
                         <p class="field-error">Required</p>
+                        } @else if (signupForm.get('dob')?.hasError('underage') && signupForm.get('dob')?.touched) {
+                        <p class="field-error">You must be at least 15 years old</p>
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-calendar-alt"></i>

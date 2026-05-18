@@ -1,0 +1,13 @@
+<div class="chat-input-container">
+  <div class="input-wrapper">
+    <input type="text" [(ngModel)]="message" (keyup.enter)="onSend()" [attr.placeholder]="'chats.messages.messagePlaceholder' | transloco"
+      dir="auto" />
+  </div>
+  <button type="button" class="send-btn" (click)="onSend()">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round" viewBox="0 0 24 24">
+      <line x1="22" y1="2" x2="11" y2="13"></line>
+      <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+    </svg>
+  </button>
+</div>

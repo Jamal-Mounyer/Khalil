@@ -177,6 +177,36 @@
   border-radius: 50%;
 }
 
+.lang-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--nav-border);
+  background: var(--bg-primary);
+  color: var(--nav-text);
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.lang-toggle-btn:hover {
+  border-color: var(--nav-accent);
+  color: var(--nav-accent);
+  box-shadow: 0 2px 8px var(--nav-accent-glow);
+}
+
+.lang-toggle-btn:focus-visible {
+  outline: 2px solid var(--nav-accent);
+  outline-offset: 2px;
+}
+
 .profile-icon {
   width: 20px;
   height: 20px;

@@ -8,8 +8,8 @@
 
     <header class="modal-header">
       <div class="header-content">
-        <h2 class="modal-title">Help & <span class="accent">Support</span></h2>
-        <p class="modal-subtitle">Your feedback helps us build a better experience for the whole community.</p>
+        <h2 class="modal-title">{{ 'report.title' | transloco }}<span class="accent">{{ 'report.titleAccent' | transloco }}</span></h2>
+        <p class="modal-subtitle">{{ 'report.subtitle' | transloco }}</p>
       </div>
       <button class="close-btn" (click)="close(); $event.stopPropagation()">✕</button>
     </header>
@@ -20,10 +20,10 @@
         <div class="success-icon-wrapper">
           <span class="success-icon">✨</span>
         </div>
-        <h2>Report Received</h2>
-        <p>Thank you for your contribution. Our team will look into this immediately.</p>
+        <h2>{{ 'report.successTitle' | transloco }}</h2>
+        <p>{{ 'report.successSubtitle' | transloco }}</p>
         <div class="success-actions">
-          <button class="btn btn-gold" (click)="close()">Close</button>
+          <button class="btn btn-gold" (click)="close()">{{ 'report.btnClose' | transloco }}</button>
         </div>
       </div>
 
@@ -36,29 +36,29 @@
 
         <div class="form-fields">
           <div class="form-field">
-            <label>Report Category</label>
+            <label>{{ 'report.labelCategory' | transloco }}</label>
             <div class="select-wrapper">
               <select [(ngModel)]="reportForm.type" [class.error]="submitError && !reportForm.type">
-                <option value="" disabled>What are you reporting?</option>
-                <option *ngFor="let t of reportTypes" [value]="t.value">{{ t.label }}</option>
+                <option value="" disabled>{{ 'report.placeholderCategory' | transloco }}</option>
+                <option *ngFor="let t of reportTypes" [value]="t.value">{{ 'report.types.' + t.key | transloco }}</option>
               </select>
             </div>
           </div>
 
           <div class="form-field">
-            <label>Subject</label>
+            <label>{{ 'report.labelSubject' | transloco }}</label>
             <input
               type="text"
               [(ngModel)]="reportForm.title"
-              placeholder="Brief summary of the issue"
+              [attr.placeholder]="'report.placeholderSubject' | transloco"
               [class.error]="submitError && !reportForm.title.trim()">
           </div>
 
           <div class="form-field">
-            <label>Detailed Message</label>
+            <label>{{ 'report.labelMessage' | transloco }}</label>
             <textarea
               [(ngModel)]="reportForm.content"
-              placeholder="Please describe exactly what happened..."
+              [attr.placeholder]="'report.placeholderMessage' | transloco"
               rows="6"
               [class.error]="submitError && !reportForm.content.trim()">
             </textarea>
@@ -67,7 +67,7 @@
 
         <footer class="form-footer">
           <button class="btn btn-gold submit-btn" (click)="submitReport()" [disabled]="isSubmitting">
-            <span *ngIf="!isSubmitting">Send Report</span>
+            <span *ngIf="!isSubmitting">{{ 'report.btnSend' | transloco }}</span>
             <div class="loader" *ngIf="isSubmitting"></div>
           </button>
         </footer>

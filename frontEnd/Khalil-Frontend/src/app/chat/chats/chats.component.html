@@ -11,14 +11,14 @@
     <div class="chat-wrapper">
       <div class="chat-container" [class.show-messages]="activeChat">
         <div class="chat-sidebar">
-          <app-chat-contact 
-            [activeChat]="activeChat" 
+          <app-chat-contact
+            [activeChat]="activeChat"
             (chatSelected)="onChatSelected($event)"
             (openNewChat)="openNewChatModal()">
           </app-chat-contact>
         </div>
         <div class="chat-main">
-          <app-chat-messages 
+          <app-chat-messages
             [activeChat]="activeChat"
             (backToContacts)="deselectChat()">
           </app-chat-messages>
@@ -27,23 +27,22 @@
     </div>
   </div>
 
-  <!-- New Chat Modal Host (Global to Page) -->
   <div class="modal-overlay" *ngIf="showNewChatModal" (click)="closeNewChatModal()">
     <div class="modal-content" (click)="$event.stopPropagation()">
-      <h3>Start a New Chat</h3>
-      <p>Search for a user or group to start messaging.</p>
+      <h3>{{ 'chats.newChatTitle' | transloco }}</h3>
+      <p>{{ 'chats.newChatSubtitle' | transloco }}</p>
 
       <div class="search-toggle">
-        <button [class.active]="searchType === 'user'" (click)="setSearchType('user')">Users</button>
-        <button [class.active]="searchType === 'group'" (click)="setSearchType('group')">Groups</button>
+        <button type="button" [class.active]="searchType === 'user'" (click)="setSearchType('user')">{{ 'chats.tabUsers' | transloco }}</button>
+        <button type="button" [class.active]="searchType === 'group'" (click)="setSearchType('group')">{{ 'chats.tabGroups' | transloco }}</button>
       </div>
 
       <div class="search-container">
         <div class="input-field">
-          <input 
-            type="text" 
-            [(ngModel)]="searchQuery" 
-            [placeholder]="searchType === 'user' ? 'Search username...' : 'Search group name...'"
+          <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            [placeholder]="searchType === 'user' ? ('chats.searchUserPlaceholder' | transloco) : ('chats.searchGroupPlaceholder' | transloco)"
             (ngModelChange)="onSearchChange()"
             autofocus />
         </div>
@@ -61,14 +60,19 @@
             <i class="fas fa-plus"></i>
           </div>
         </div>
-        
+
         <div class="no-results" *ngIf="searchQuery.length >= 2 && searchResults.length === 0">
-          No {{ searchType }}s found matching "{{ searchQuery }}"
+          <ng-container *ngIf="searchType === 'user'">
+            {{ 'chats.noUsersFound' | transloco: { query: searchQuery } }}
+          </ng-container>
+          <ng-container *ngIf="searchType === 'group'">
+            {{ 'chats.noGroupsFound' | transloco: { query: searchQuery } }}
+          </ng-container>
         </div>
       </div>
 
       <div class="modal-actions">
-        <button class="cancel-btn" (click)="closeNewChatModal()">Cancel</button>
+        <button type="button" class="cancel-btn" (click)="closeNewChatModal()">{{ 'chats.cancel' | transloco }}</button>
       </div>
     </div>
   </div>

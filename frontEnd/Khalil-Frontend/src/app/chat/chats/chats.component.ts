@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { ChatContactComponent } from '../chat-contact/chat-contact.component';
 import { ChatMessagesComponent } from '../chat-messages/chat-messages.component';
 import { ChatService, Chat } from '../../services/chat.service';
@@ -13,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 @Component({
   selector: 'app-chats',
   standalone: true,
-  imports: [CommonModule, ChatContactComponent, ChatMessagesComponent, FormsModule],
+  imports: [CommonModule, ChatContactComponent, ChatMessagesComponent, FormsModule, TranslocoModule],
   templateUrl: './chats.component.html',
   styleUrl: './chats.component.css'
 })
@@ -35,7 +36,8 @@ export class ChatsComponent implements OnInit, OnDestroy {
   constructor(
     private chatService: ChatService,
     private authService: AuthService,
-    private chatApiService: ChatApiService
+    private chatApiService: ChatApiService,
+    private transloco: TranslocoService,
   ) { }
 
   ngOnInit(): void {
@@ -141,7 +143,7 @@ export class ChatsComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.isCreating = false;
         console.error('Error joining group:', err);
-        alert(err.error?.detail || err.error?.error || 'Could not join group.');
+        alert(err.error?.detail || err.error?.error || this.transloco.translate('chats.joinGroupFailed'));
       }
     });
   }
@@ -189,7 +191,7 @@ export class ChatsComponent implements OnInit, OnDestroy {
           if (!sub.closed) {
             sub.unsubscribe();
             console.error('Create chat error:', err);
-            alert('Could not start chat. It might already exist or there is a connection issue.');
+            alert(this.transloco.translate('chats.startChatFailed'));
           }
         }, 2000);
       }

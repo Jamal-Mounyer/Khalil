@@ -1,0 +1,36 @@
+<div *ngIf="!canManageGroup()" class="settings-message">
+  <p>{{ 'chats.messages.settingsAdminOnly' | transloco }}</p>
+</div>
+
+<div *ngIf="canManageGroup()" class="settings-form">
+  <div class="setting-row">
+    <label>
+      <input type="checkbox" [(ngModel)]="groupSettings.is_closed_enroll" />
+      {{ 'chats.messages.settingClosedEnroll' | transloco }}
+    </label>
+  </div>
+  <div class="setting-row">
+    <label>
+      <input type="checkbox" [(ngModel)]="groupSettings.is_only_admins_chat" />
+      {{ 'chats.messages.settingAdminOnlyChat' | transloco }}
+    </label>
+  </div>
+  <div class="setting-row">
+    <label>{{ 'chats.messages.labelRenameGroup' | transloco }}</label>
+    <input type="text" [(ngModel)]="groupNameInput" [attr.placeholder]="'chats.messages.renamePlaceholder' | transloco" />
+  </div>
+  <div class="setting-actions">
+    <button type="button" class="save-btn" (click)="saveGroupSettings()" [disabled]="isSavingGroupSettings">
+      {{ isSavingGroupSettings ? ('chats.messages.savingSettings' | transloco) : ('chats.messages.saveSettings' | transloco) }}
+    </button>
+    <button type="button" class="rename-btn" (click)="renameGroup()" [disabled]="groupNameInput.trim().length === 0">
+      {{ 'chats.messages.renameGroupBtn' | transloco }}
+    </button>
+  </div>
+  <hr />
+  <div class="danger-zone">
+    <button type="button" class="delete-btn" (click)="deleteGroup()" [disabled]="isDeletingGroup">
+      {{ isDeletingGroup ? ('chats.messages.deletingGroup' | transloco) : ('chats.messages.deleteGroup' | transloco) }}
+    </button>
+  </div>
+</div>

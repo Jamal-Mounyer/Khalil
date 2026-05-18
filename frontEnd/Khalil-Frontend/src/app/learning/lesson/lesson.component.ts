@@ -1,13 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { LearningContentService, CourseElement } from '../../services/learning-content.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-lesson',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoModule],
   templateUrl: './lesson.component.html',
   styleUrl: './lesson.component.css'
 })
@@ -20,7 +21,8 @@ export class LessonComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private learningService: LearningContentService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private transloco: TranslocoService,
   ) { }
 
   ngOnInit(): void {
@@ -72,6 +74,19 @@ export class LessonComponent implements OnInit {
     } else {
       this.router.navigate(['/learning/courses']);
     }
+  }
+
+  elementTypeLabel(type: string | undefined): string {
+    if (!type) return '';
+    const norm = type.toLowerCase();
+    const keys: Record<string, string> = {
+      video: 'learning.typeVideo',
+      audio: 'learning.typeAudio',
+      document: 'learning.typeDocument',
+      quiz: 'learning.typeQuiz',
+    };
+    const tk = keys[norm];
+    return tk ? this.transloco.translate(tk) : type;
   }
 }
 

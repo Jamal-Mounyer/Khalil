@@ -1,0 +1,25 @@
+<div class="message" [class.sent]="msg.sender === currentUser?.id"
+  [class.received]="msg.sender !== currentUser?.id">
+
+  <div class="avatar-small" *ngIf="msg.sender !== currentUser?.id">
+    <img [src]="identityService.getUserAvatar(msg.sender)" [attr.alt]="'chats.avatarAlt' | transloco" />
+  </div>
+
+  <div class="message-bubble" (click)="onMessageClick()">
+    <div class="sender-name" *ngIf="isGroup && msg.sender !== currentUser?.id">
+      {{ msg.sender_username || identityService.getUserName(msg.sender) }}
+    </div>
+    <div class="message-content">
+      <p>{{msg.content}}</p>
+    </div>
+    <div class="msg-footer">
+      <span class="msg-time">{{msg.created_at | date:'shortTime'}}</span>
+      <svg *ngIf="msg.sender === currentUser?.id" width="14" height="14" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+      </svg>
+    </div>
+    <button type="button" *ngIf="isSelected && msg.sender !== currentUser?.id" class="report-btn" (click)="onReportClick($event)">
+      {{ 'chats.messages.report' | transloco }}
+    </button>
+  </div>
+</div>

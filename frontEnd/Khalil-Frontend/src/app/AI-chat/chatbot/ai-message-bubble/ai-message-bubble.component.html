@@ -1,0 +1,19 @@
+<div class="message-wrapper" [ngClass]="isTyping ? 'ai typing' : msg.sender">
+  <div class="message-bubble" (click)="onMessageClick()">
+    <ng-container *ngIf="!isTyping; else typingDots">
+      <p dir="auto">{{ msg.content }}</p>
+      <span class="message-time">{{ msg.time | date:'shortTime' }}</span>
+      <button *ngIf="isSelected && msg.sender === 'ai'" class="report-btn" (click)="onReportClick($event)">
+        {{ 'aiChat.report' | transloco }}
+      </button>
+    </ng-container>
+    
+    <ng-template #typingDots>
+      <div class="typing-dots">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </ng-template>
+  </div>
+</div>

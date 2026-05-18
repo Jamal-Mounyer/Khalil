@@ -1,0 +1,35 @@
+<div class="chat-header">
+  <button type="button" class="back-btn" (click)="onBack()" [attr.title]="'chats.messages.backToContacts' | transloco">
+    <img src="/arrow_back.svg" [attr.alt]="'chats.messages.backToContacts' | transloco" width="24" height="24">
+  </button>
+  <div class="chat-header-info">
+    <div class="avatar-wrapper">
+      <div class="avatar" [class.group-avatar]="activeChat?.group_name">
+        <img
+          src="{{ activeChat?.group_name ? identityService.getGroupAvatarUrl(activeChat.group_name) : identityService.getUserAvatar(otherPartnerId) }}"
+          [attr.alt]="'chats.avatarAlt' | transloco" />
+      </div>
+      <div class="status-dot"></div>
+    </div>
+    <div>
+      <h3>{{ partnerName }}</h3>
+      <span class="status">{{ activeChat?.group_name ? (activeChat.type | titlecase) : ('chats.messages.privateConversation' | transloco) }}</span>
+    </div>
+  </div>
+  <div class="chat-actions">
+    <button type="button" class="action-btn" [attr.title]="'chats.messages.groupInfo' | transloco" (click)="onToggleGroupInfo()" *ngIf="activeChat?.group_name">
+      <img src="/dots.svg" [attr.alt]="'chats.messages.groupInfo' | transloco" width="18" height="18">
+    </button>
+
+    <div class="private-options" *ngIf="!activeChat?.group_name">
+      <button type="button" class="action-btn" [attr.title]="'chats.messages.options' | transloco" (click)="onTogglePrivateOptions()">
+        <img src="/dots.svg" [attr.alt]="'chats.messages.options' | transloco" width="18" height="18">
+      </button>
+      <div class="options-dropdown" *ngIf="showPrivateOptions">
+        <button type="button" class="dropdown-item text-danger" (click)="onBlockUser()">
+          <i class="fas fa-ban"></i> {{ 'chats.messages.blockUser' | transloco }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

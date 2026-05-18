@@ -1,47 +1,74 @@
 .floating-chat-btn {
   position: fixed;
   bottom: 30px;
-  right: 30px;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  inset-inline-end: 30px;
+  inset-inline-start: auto;
+  width: auto;
+  height: 56px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #065f46 0%, #047857 100%);
   border: none;
-  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25);
+  box-shadow: 0 10px 25px rgba(6, 95, 70, 0.3);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-inline-start: 12px;
+  padding-inline-end: 24px;
+  gap: 12px;
   z-index: 9999;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .floating-chat-btn:hover {
-  transform: translateY(-5px) scale(1.05);
-  box-shadow: 0 12px 32px rgba(16, 185, 129, 0.35);
-  background: var(--accent-color);
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 15px 35px rgba(6, 95, 70, 0.4);
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
 }
 
 .floating-chat-btn img {
-  width: 44px;
-  height: 44px;
-  transition: all 0.3s ease;
+  width: 40px;
+  height: 40px;
+  transition: all 0.4s ease;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  padding: 4px;
+}
+
+.floating-chat-btn span {
+  color: white;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  font-family: 'Outfit', sans-serif;
 }
 
 .floating-chat-btn:hover img {
-  transform: rotate(10deg);
+  transform: rotate(15deg) scale(1.1);
+}
+
+[dir="rtl"] .floating-chat-btn span {
+  font-family: 'ThmanyahSans', sans-serif;
+  font-size: 16px;
 }
 
 @media (max-width: 600px) {
   .floating-chat-btn {
     bottom: 20px;
-    right: 20px;
-    width: 54px;
-    height: 54px;
+    inset-inline-end: 20px;
+    height: 48px;
+    border-radius: 24px;
+    padding-inline-start: 10px;
+    padding-inline-end: 18px;
+    gap: 10px;
   }
 
   .floating-chat-btn img {
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .floating-chat-btn span {
+    font-size: 13px;
   }
 }

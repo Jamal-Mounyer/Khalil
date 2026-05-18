@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { LearningContentService, Course } from '../../services/learning-content.service';
 import { FooterComponent } from "../../shared/footer/footer.component";
 import { CourseTabsComponent } from '../course-tabs/course-tabs.component';
@@ -18,7 +19,8 @@ import { AuthService } from '../../services/auth.service';
     CourseTabsComponent,
     CourseCardComponent,
     ConfirmModalComponent,
-    ToastNotificationComponent
+    ToastNotificationComponent,
+    TranslocoModule,
   ],
   templateUrl: './courses.component.html',
   styleUrl: './courses.component.css'
@@ -33,7 +35,8 @@ export class CoursesComponent implements OnInit {
   constructor(
     private learningService: LearningContentService,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private transloco: TranslocoService,
   ) { }
 
   ngOnInit(): void {
@@ -112,12 +115,12 @@ export class CoursesComponent implements OnInit {
       error: (err) => {
         console.error('Error during registration', err);
         if (err.status === 401) {
-          alert('Please login to register for a course.');
+          alert(this.transloco.translate('learning.alerts.loginToEnroll'));
           this.router.navigate(['/signin']);
         } else if (err.status === 400 && err.error?.error?.includes('already enrolled')) {
-          alert('You are already enrolled in this course.');
+          alert(this.transloco.translate('learning.alerts.alreadyEnrolled'));
         } else {
-          alert('Failed to register. You might be already enrolled.');
+          alert(this.transloco.translate('learning.alerts.enrollFailed'));
         }
       }
     });
@@ -142,7 +145,7 @@ export class CoursesComponent implements OnInit {
         },
         error: (err) => {
           console.error('Error unenrolling', err);
-          alert('There was a problem dropping the course.');
+          alert(this.transloco.translate('learning.alerts.dropFailed'));
           this.courseToDrop = null;
         }
       });

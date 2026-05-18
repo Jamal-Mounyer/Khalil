@@ -24,11 +24,11 @@ export class SignUpComponent {
       firstName: ['', Validators.required],
       middleName: [''],
       lastName: ['', Validators.required],
-      username: ['', [Validators.required, Validators.minLength(3)]],
+      username: ['', [Validators.required, Validators.minLength(3), Validators.pattern('^[a-zA-Z0-9_]+$')]],
       email: ['', [Validators.required, Validators.email]],
       phone: ['', [Validators.required, Validators.pattern('^[0-9+ ]*$')]],
       gender: ['', Validators.required],
-      dob: ['', Validators.required],
+      dob: ['', [Validators.required, this.ageValidator]],
       password: ['', [
         Validators.required,
         Validators.minLength(8),
@@ -41,6 +41,18 @@ export class SignUpComponent {
   passwordMatchValidator(g: FormGroup) {
     return g.get('password')?.value === g.get('confirmPassword')?.value
       ? null : { 'mismatch': true };
+  }
+
+  ageValidator(control: any) {
+    if (!control.value) return null;
+    const dob = new Date(control.value);
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+        age--;
+    }
+    return age >= 15 ? null : { 'underage': true };
   }
 
   onSubmit() {

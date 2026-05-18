@@ -94,12 +94,16 @@ export class AuthService {
         return this.http.patch(`${this.apiUrl}/api/accounts/my-account/`, data, { headers: this.getHeaders() });
     }
 
+    deleteAccount(): Observable<any> {
+        return this.http.delete(`${this.apiUrl}/api/accounts/my-account/`, { headers: this.getHeaders() });
+    }
+
     getAllUsers(): Observable<any[]> {
         return this.http.get<any[]>(`${this.apiUrl}/api/accounts/`, { headers: this.getHeaders() });
     }
 
     getUserById(id: number): Observable<any> {
-        return this.http.get<any>(`${this.apiUrl}/api/accounts/${id}/`, { headers: this.getHeaders() });
+        return this.http.get<any>(`${this.apiUrl}/api/accounts/user/${id}/`, { headers: this.getHeaders() });
     }
 
     addToContactList(contactUserId: number): Observable<any> {

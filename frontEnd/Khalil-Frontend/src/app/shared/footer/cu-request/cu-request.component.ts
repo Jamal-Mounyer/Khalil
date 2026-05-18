@@ -2,12 +2,13 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'app-cu-request',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslocoModule, RouterModule],
   templateUrl: './cu-request.component.html',
   styleUrl: './cu-request.component.css'
 })
@@ -19,7 +20,8 @@ export class CuRequestComponent {
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private transloco: TranslocoService
   ) {}
 
   onFileSelected(event: any): void {
@@ -32,7 +34,7 @@ export class CuRequestComponent {
 
   onSubmit(): void {
     if (!this.selectedFile) {
-      this.errorMessage = 'Please select a CV or Portfolio file.';
+      this.errorMessage = this.transloco.translate('cuRequest.fileError');
       return;
     }
 
@@ -42,7 +44,7 @@ export class CuRequestComponent {
 
     this.authService.submitCertificationRequest(this.selectedFile).subscribe({
       next: (response) => {
-        this.successMessage = 'Your request has been submitted successfully! An admin will review it soon.';
+        this.successMessage = this.transloco.translate('cuRequest.successMessage');
         this.loading = false;
         this.selectedFile = null;
         // Optionally redirect after a delay
@@ -50,7 +52,7 @@ export class CuRequestComponent {
       },
       error: (err) => {
         console.error('Error submitting request:', err);
-        this.errorMessage = err.error?.detail || 'Failed to submit request. You might already have a pending request.';
+        this.errorMessage = err.error?.detail || this.transloco.translate('cuRequest.genericError');
         this.loading = false;
       }
     });
