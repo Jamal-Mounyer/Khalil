@@ -13,25 +13,34 @@ class OwnChat(BasePermission):
         return chat.created_by == request.user
 
 class AIChatPromptsListCreate(generics.ListCreateAPIView):
-    permission_classes = [IsAuthenticated ]
+    permission_classes = [IsAuthenticated]
+    serializer_class = AIPromptSerializer
 
-    def get(self, request, *args, **kwargs):
-        self.queryset = Prompt.objects.filter(chat = kwargs.get('pk'))
-        return super().get(request, *args, **kwargs)
+    def get_queryset(self):
+        return Prompt.objects.filter(chat = self.kwargs.get('pk'))
 
     def post(self, request, *args, **kwargs):
         prompt = request.data.get('prompt')
 
         api_response = requests.post(
-            'https://httpbin.org/post',
+            'http://127.0.0.1:5000/query/',
             json={'query': prompt,
                   'session_id': 'string',
                   'verbose': False
                   },
-            timeout=30
+            timeout=60
         )
-# After connecting to the real server
-# Prompt.objects.create()
+        serializer = self.serializer_class(data={
+            'chat': kwargs.get('pk'), 
+            'content': prompt, 
+# The next line maybe wrong depending on the returned json, or need to be decodded
+            'response_message': api_response.json()['answer'],
+            'rating': 5
+        })
+
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
         return Response(api_response.json(), status=api_response.status_code)
     
 
@@ -39,10 +48,9 @@ class AIChatListCreate(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = AIChatSerializer
 
-    def get(self, request, *args, **kwargs):
-        self.queryset = AIChat.objects.filter(created_by = request.user)
-        return super().get(request, *args, **kwargs)
-    
+    def get_queryset(self):
+        return AIChat.objects.filter(created_by = self.request.user)
+        
     def post(self, request, *args, **kwargs):
         data = {x:y for x, y in request.data.items()}
         data['created_by'] = request.user.id
@@ -50,4 +58,5 @@ class AIChatListCreate(generics.ListCreateAPIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         headers = self.get_success_headers(serializer.data)
+
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)

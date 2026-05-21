@@ -70,19 +70,13 @@ class GroupSettings(models.Model):
     # is_request_needed = models.BooleanField(default=False)
     
 
-class GroupMember(models.Model):
-    RoleChoices = (
-        ('group admin', 'Admin'),
-        ('group member', 'Member'),
-    )
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=False, blank=False)
-    chat = models.ForeignKey(GroupChat, on_delete=models.CASCADE, null=False, blank=False)
-    join_date = models.DateTimeField(auto_now_add=True)
-    role = models.CharField(max_length=15, choices=RoleChoices, default='group member')
+class PrivateChatReadStatus(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    chat = models.ForeignKey(PrivateChat, on_delete=models.CASCADE)
+    last_read_message = models.ForeignKey(PrivateMessage, on_delete=models.SET_NULL, null=True, blank=True)
 
     class Meta:
-        ordering = ('join_date',)
-        unique_together = ('user', 'chat') # Ensure a user cannot join the same chat multiple times
+        unique_together = ('user', 'chat')
 
 
 class GroupBlockedMember(models.Model):
@@ -110,3 +104,17 @@ class GroupMessage(models.Model):
         return self.content
 
 
+class GroupMember(models.Model):
+    RoleChoices = (
+        ('group admin', 'Admin'),
+        ('group member', 'Member'),
+    )
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=False, blank=False)
+    chat = models.ForeignKey(GroupChat, on_delete=models.CASCADE, null=False, blank=False)
+    join_date = models.DateTimeField(auto_now_add=True)
+    role = models.CharField(max_length=15, choices=RoleChoices, default='group member')
+    last_read_message = models.ForeignKey(GroupMessage , on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ('join_date',)
+        unique_together = ('user', 'chat') # Ensure a user cannot join the same chat multiple times

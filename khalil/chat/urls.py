@@ -9,6 +9,9 @@ urlpatterns = [
     path('group-chat/<int:pk>/messages/', GroupMessageList.as_view()),
     path('group-chat/<int:pk>/settings/', GroupSettingsRetrieveUpdate.as_view()),
     path('group-chat/<int:pk>/join/', GroupChatJoin.as_view()),
+    path('group-chat/<int:pk>/quit/', GroupChatQuit.as_view()),
+    path('group-chat/<int:pk>/mark-read/', GroupChatMarkRead.as_view()),
+    path('group-chat/unread-messages/', GroupChatUnreadMessages.as_view()),
     path('group-chat/<int:pk>/members/', GroupChatMembersList.as_view()),
     path('group-chat/<int:pk>/admins/', GroupAdminsList.as_view()),
     path('group-chat/<int:pk>/admins/<int:member_pk>/', PromoteMemberToAdmin.as_view()),
@@ -19,5 +22,7 @@ urlpatterns = [
     path('private-chat/', PrivateChatList.as_view()),
     path('private-chat/<int:pk>/', PrivateChatRetrieve.as_view()),
     path('private-chat/<int:pk>/messages/', PrivateMessageList.as_view()),
+    path('private-chat/<int:pk>/mark-read/', PrivateChatMarkRead.as_view()),
+    path('private-chat/unread-messages/', PrivateChatUnreadMessages.as_view()),
 ]
 

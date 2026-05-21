@@ -36,7 +36,7 @@ class GroupMemberSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = GroupMember
-        fields = ('user', 'chat', 'role')
+        fields = ('user', 'chat', 'role', 'last_read_message')
     
 
 class GroupBlockedMemberSerializer(serializers.ModelSerializer):

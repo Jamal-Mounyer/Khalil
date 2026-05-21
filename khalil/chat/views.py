@@ -3,6 +3,7 @@ from .permissions import *
 from .serializers import *
 from course_api.models import Course, CourseChatGroup
 from django.shortcuts import get_object_or_404
+from django.db.models import Q
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from rest_framework import generics
@@ -11,7 +12,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
-
+from django.db import transaction
 
 def notify_chat_user_new_room(user_id, room_type, room_id):
     channel_layer = get_channel_layer()
@@ -96,6 +97,97 @@ class GroupMessageList(generics.ListAPIView):
         return super().get(request, *args, **kwargs)
 
 
+class GroupChatMarkRead(APIView):
+    permission_classes = [IsAuthenticated & IsGroupChatMember]
+
+    def post(self, request, pk, *args, **kwargs):
+        message_id = request.data.get('message_id')
+        if not message_id:
+            return Response({"error": "message_id is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        message = get_object_or_404(GroupMessage, id=message_id, group_id=pk)
+
+        member = GroupMember.objects.filter(chat_id=pk, user=request.user).first()
+
+        if member.last_read_message and message_id == member.last_read_message:
+            return Response({"detail": "Message already marked as read."}, status=status.HTTP_200_OK)
+
+        member.last_read_message = message
+        member.save()
+
+        return Response({
+            "chat": pk,
+            "message_id": message_id,
+        }, status=status.HTTP_200_OK)
+
+
+class GroupChatUnreadMessages(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, *args, **kwargs):
+        memberships = GroupMember.objects.filter(user=request.user).select_related('chat', 'last_read_message')
+        unread_groups = []
+
+        for membership in memberships:
+            group = membership.chat
+            messages = GroupMessage.objects.filter(group=group)
+
+            if membership.last_read_message:
+                last_read = membership.last_read_message
+                first_unread = messages.filter(
+                    Q(created_at__gt=last_read.created_at)
+                    | Q(created_at=last_read.created_at, id__gt=last_read.id)
+                ).order_by('created_at', 'id').first()
+            else:
+                first_unread = messages.order_by('created_at', 'id').first()
+
+            if not first_unread:
+                continue
+
+            unread_groups.append({
+                'group': group.id,
+                'first_unread_message': GroupMessageSerializer(first_unread, context={'request': request}).data,
+            })
+
+        return Response(unread_groups, status=status.HTTP_200_OK)
+
+
+class PrivateChatUnreadMessages(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, *args, **kwargs):
+        chats = PrivateChat.objects.filter(
+            Q(first_side=request.user) | Q(second_side=request.user)
+        )
+
+        read_statuses = PrivateChatReadStatus.objects.filter(user=request.user, chat__in=chats).select_related('last_read_message')
+        read_status_map = {status.chat_id: status for status in read_statuses}
+        unread_chats = []
+
+        for chat in chats:
+            messages = PrivateMessage.objects.filter(chat=chat)
+            status_obj = read_status_map.get(chat.id)
+
+            if status_obj and status_obj.last_read_message:
+                last_read = status_obj.last_read_message
+                first_unread = messages.filter(
+                    Q(created_at__gt=last_read.created_at)
+                    | Q(created_at=last_read.created_at, id__gt=last_read.id)
+                ).order_by('created_at', 'id').first()
+            else:
+                first_unread = messages.order_by('created_at', 'id').first()
+
+            if not first_unread:
+                continue
+            
+            unread_chats.append({
+                'chat': chat.id,
+                'first_unread_message': PrivateMessageSerializer(first_unread, context={'request': request}).data,
+            })
+
+        return Response(unread_chats, status=status.HTTP_200_OK)
+
+
 def notify_group_settings_updated(group_id, settings_data):
     channel_layer = get_channel_layer()
     async_to_sync(channel_layer.group_send)(
@@ -108,7 +200,7 @@ def notify_group_settings_updated(group_id, settings_data):
 
 
 class GroupSettingsRetrieveUpdate(generics.RetrieveUpdateAPIView):
-    permission_classes = [IsAuthenticated & IsGroupChatAdmin | IsSafeMethodsRequest & IsGroupChatMember]
+    permission_classes = [IsAuthenticated & IsGroupChatOwner | IsSafeMethodsRequest & IsAuthenticated]
     queryset = GroupSettings.objects.all()
     serializer_class = GroupSettingsSerializer
 
@@ -147,6 +239,34 @@ class GroupChatMembersList(generics.ListAPIView):
 
     def get_queryset(self):
         return GroupMember.objects.filter(chat=self.kwargs.get('pk'))
+
+
+class GroupChatQuit(APIView):
+    permission_classes = [IsAuthenticated & IsGroupChatMember]
+
+    def delete(self, request, pk, *args, **kwargs):
+        member = GroupMember.objects.filter(chat_id=pk, user=request.user).first()
+        if not member:
+            return Response(
+                {"detail": "Group membership not found."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        if member.chat.created_by_id == request.user.id:
+            return Response(
+                {"error": "Group owner cannot quit the group."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        admin_count = GroupMember.objects.filter(chat_id=pk, role='group admin').count()
+        if member.role == 'group admin' and admin_count <= 1:
+            return Response(
+                {"error": "Cannot leave the group as the last admin. Transfer admin rights before quitting."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        member.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class GroupChatBlockedMembersList(generics.ListAPIView):
@@ -281,6 +401,31 @@ class PrivateChatRetrieve(generics.RetrieveAPIView):
                         Q(first_side=request.user) | Q(second_side=request.user)
                     ).distinct()
         return super().get(request, *args, **kwargs)
+
+
+class PrivateChatMarkRead(APIView):
+    permission_classes = [IsAuthenticated & IsPrivateChatMember]
+
+    def post(self, request, pk, *args, **kwargs):
+        message_id = request.data.get('message_id')
+        if not message_id:
+            return Response({"error": "message_id is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        message = get_object_or_404(PrivateMessage, id=message_id, chat_id=pk)
+
+        with transaction.atomic():
+            read_record, _ = PrivateChatReadStatus.objects.update_or_create(
+                chat_id=pk,
+                user=request.user,
+                defaults={
+                    'last_read_message': message,
+                }
+            )
+
+        return Response({
+            "chat": pk,
+            "message_id": message_id,
+        }, status=status.HTTP_200_OK)
 
 
 
