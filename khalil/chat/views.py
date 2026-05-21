@@ -200,9 +200,14 @@ def notify_group_settings_updated(group_id, settings_data):
 
 
 class GroupSettingsRetrieveUpdate(generics.RetrieveUpdateAPIView):
-    permission_classes = [IsAuthenticated & IsGroupChatOwner | IsSafeMethodsRequest & IsAuthenticated]
-    queryset = GroupSettings.objects.all()
+    permission_classes = [IsAuthenticated & IsGroupChatAdmin | 
+                          IsSafeMethodsRequest & IsAuthenticated]
+    
     serializer_class = GroupSettingsSerializer
+
+    def get_object(self):
+        settings = get_object_or_404(GroupSettings, group=self.kwargs.get('pk'))
+        return settings
 
     def perform_update(self, serializer):
         settings = serializer.save()

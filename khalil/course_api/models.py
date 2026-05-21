@@ -4,14 +4,18 @@ from django.conf import settings
 
 # Create your models here.
 
+def course_thumbnail_path(instance, filename):
+    return f'course_thumbnails/course_{instance.id}/{filename}'
+
+
 class Course(models.Model):
     title = models.CharField(max_length=255, unique=True)
     description = models.TextField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     last_updated_at = models.DateTimeField(auto_now=True)
     slug = models.SlugField(max_length=250, unique=True, default='')
-    
-    # thumbnail_url = models.URLField(blank=True)
+    thumbnail = models.ImageField(upload_to=course_thumbnail_path, 
+                                  blank=True, null=True)
 
     class Meta:
         ordering = ('-created_at',)
@@ -67,7 +71,6 @@ class CourseEnrollment(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
     last_accessed_at = models.DateTimeField(auto_now_add=True)
-    progress_percentage = models.FloatField(default=0.0)
     enrolled_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

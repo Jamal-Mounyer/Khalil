@@ -2,6 +2,11 @@ from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin, BaseUserManager
 from django.contrib.auth.models import Group
 from django.db.models import Q, F
+from django.core.validators import MinLengthValidator, RegexValidator
+from datetime import date
+from django.core.exceptions import ValidationError
+
+
 
 
 # Create your models here.
@@ -70,6 +75,36 @@ class CustomUserManager(BaseUserManager):
 
         return user
 
+username_validator = RegexValidator(
+    regex=r'^[a-zA-Z0-9_]+$',
+    message='Username can only contain letters, numbers, and underscores.'
+)
+name_validator = RegexValidator(
+    regex=r'^[a-zA-Z ]+$',
+    message='Name can only contain letters and spaces.'
+)
+
+phone_validator = RegexValidator(
+    regex=r'^\+?[0-9]{9,15}$',
+    message='Phone number must contain 9 to 15 digits and may start with +.'
+)
+
+def validate_birth_date(value):
+    today = date.today()
+
+    if value > today:
+        raise ValidationError("Date of birth cannot be in the future.")
+
+    age = today.year - value.year - (
+        (today.month, today.day) < (value.month, value.day)
+    )
+
+    if age > 130:
+        raise ValidationError("Age cannot be greater than 130 years.")
+
+    if age < 10:
+        raise ValidationError("User must be at least 10 years old.")
+
 
 class CustomUser(AbstractBaseUser, PermissionsMixin):
     roles = [
@@ -83,17 +118,30 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     ]
     
     email = models.EmailField(unique=True)
-    username = models.CharField(max_length=150, unique=True)
+    username = models.CharField(max_length=30, unique=True,
+                                validators=[
+                                    MinLengthValidator(2),
+                                    username_validator
+                                ])
     role = models.CharField(max_length=2, choices=roles, null=False, blank=False, default="nu")
     created_at = models.DateTimeField(auto_now_add=True)
     is_staff = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
-    first_name = models.CharField(max_length=150)
-    mid_name = models.CharField(max_length=150)
-    last_name = models.CharField(max_length=150)
+    first_name = models.CharField(max_length=25, validators=[
+                                    MinLengthValidator(2),
+                                    name_validator
+                                ])
+    mid_name = models.CharField(max_length=25, validators=[
+                                    MinLengthValidator(2),
+                                    name_validator
+                                ])
+    last_name = models.CharField(max_length=25, validators=[
+                                    MinLengthValidator(2),
+                                    name_validator
+                                ])
     gender = models.CharField(max_length=1, choices=genders)
-    dob = models.DateField()
-    phone_number = models.CharField(max_length=15)
+    dob = models.DateField(validators=[validate_birth_date])
+    phone_number = models.CharField(max_length=16, validators=[phone_validator])
     status_message = models.CharField(max_length=200, blank=True)
     # region = 
 

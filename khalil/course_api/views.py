@@ -6,6 +6,8 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAdminUser, SAFE_METHODS, BasePermission, IsAuthenticated
+from rest_framework.exceptions import NotFound, PermissionDenied
+from django.utils import timezone
 from chat.models import GroupChat, GroupSettings, GroupMember
 
 # Create your views here.
@@ -22,6 +24,14 @@ class CourseDetail(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAdminUser | ReadOnly]
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
+
+
+class CourseElements(generics.ListAPIView):
+    permission_classes = [IsAuthenticated | ReadOnly]
+    serializer_class = ElementSerializer
+
+    def get_queryset(self):
+        return CourseElement.objects.filter(course = self.kwargs.get('pk'))
 
 
 class ElementList(generics.ListCreateAPIView):
@@ -73,17 +83,19 @@ class UnEnrollUser(APIView):
             )
         
 
-class MyEnrollmentsList(APIView):
+class MyEnrollmentsList(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = CourseEnrollmentSerializer
 
-    def get(self, request: Request):
-        user = request.user
-        enrollments = CourseEnrollment.objects.filter(user = user)
+    def get_queryset(self):
+        return CourseEnrollment.objects.filter(user = self.request.user)
+    # def get(self, request: Request):
+    #     user = request.user
+    #     enrollments = CourseEnrollment.objects.filter(user = user)
 
-        serializer = self.serializer_class(enrollments, many = True)
+    #     serializer = self.serializer_class(enrollments, many = True)
 
-        return Response(serializer.data)
+    #     return Response(serializer.data)
 
 
 # Course Chat Group Views
@@ -142,5 +154,41 @@ class CourseChatGroupListCreate(generics.ListCreateAPIView):
         
         serializer = CourseChatGroupSerializer(course_chat_group)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class ElementProgress(APIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = CourseElementProgressSerializer
+
+    def get_progress(self, user, element_pk):
+        try:
+            element = CourseElement.objects.get(pk=element_pk)
+        except CourseElement.DoesNotExist:
+            raise NotFound('Course element not found.')
+
+        if not CourseEnrollment.objects.filter(user=user, course=element.course).exists():
+            raise PermissionDenied('You are not enrolled in this course.')
+
+        progress, _ = CourseElementProgress.objects.get_or_create(
+            user=user,
+            course_element=element,
+            defaults={'last_accessed_at': timezone.now()}
+        )
+        return progress
+
+    def get(self, request: Request, pk):
+        progress = self.get_progress(request.user, pk)
+        serializer = self.serializer_class(progress, context={'request': request})
+        return Response(serializer.data)
+
+    def put(self, request: Request, pk):
+        progress = self.get_progress(request.user, pk)
+        serializer = self.serializer_class(progress, data=request.data, partial=True, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def patch(self, request: Request, pk):
+        return self.put(request, pk)
 
 
