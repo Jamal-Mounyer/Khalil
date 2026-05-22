@@ -1,3 +1,8 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
 .message {
   display: flex;
   align-items: flex-end;
@@ -11,6 +16,12 @@
 .message.sent {
   align-self: flex-end;
   flex-direction: row-reverse;
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
+
+.message.sent .message-bubble {
+  margin-right: 0 !important;
 }
 
 .avatar-small {
@@ -57,6 +68,35 @@
   font-size: 15px;
 }
 
+.reply-context {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(1, 77, 51, 0.06);
+  border-left: 3px solid var(--accent-color);
+}
+
+.message.sent .reply-context {
+  background: rgba(255, 255, 255, 0.16);
+  border-left-color: rgba(255, 255, 255, 0.75);
+}
+
+.reply-context-name {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.reply-context p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .message.received .message-content {
   background: var(--bg-secondary);
   border-bottom-left-radius: 4px;
@@ -78,6 +118,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: 8px;
   margin-top: 6px;
   padding: 0 4px;
 }
@@ -106,6 +147,28 @@
   transition: all 0.2s;
 }
 
+.reply-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.reply-btn:hover {
+  opacity: 1;
+}
+
+.reply-btn img {
+  width: 16px;
+  height: 16px;
+}
+
 .report-btn:hover {
   background: #fee2e2;
   border-color: #ef4444;
@@ -115,8 +178,29 @@
   .message {
     max-width: 90%;
   }
+
   .message-content {
     padding: 10px 14px;
     font-size: 14px;
   }
+}
+
+/* rtl overrides */
+:host-context([dir="rtl"]) .message.sent {
+  align-self: flex-start !important;
+  flex-direction: row !important;
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
+
+:host-context([dir="rtl"]) .message.sent .message-bubble {
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+}
+
+:host-context([dir="rtl"]) .message.received {
+  align-self: flex-end !important;
+  flex-direction: row-reverse !important;
+  margin-right: auto !important;
+  margin-left: 0 !important;
 }

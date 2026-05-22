@@ -1,11 +1,52 @@
 <div class="course-card" [class.unclickable]="activeTab === 'explore'" (click)="onCardClick()">
+    <div class="course-image-wrapper" [class.has-custom-img]="course.thumbnail_url">
+        <img [src]="getCourseThumbnail()" [alt]="course.title" class="course-image" [class.default-logo]="!course.thumbnail_url">
+    </div>
     <div class="card-content">
         <h3>{{ course.title }}</h3>
         <p>{{ course.description }}</p>
+
+        <div class="course-progress-section" *ngIf="activeTab === 'enrolled' && progressPercentage != null">
+            <div class="progress-header">
+                <span class="progress-label">Progress</span>
+                <span class="progress-value">{{ progressPercentage | number:'1.0-0' }}%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" [style.width.%]="progressPercentage"></div>
+            </div>
+        </div>
+        <div class="course-chats-section" *ngIf="chatGroups && chatGroups.length > 0">
+            <h4 class="chats-title">
+                <i class="fas fa-comments"></i> {{ 'learning.courseChats' | transloco }}
+            </h4>
+            <div class="chats-list">
+                <div *ngFor="let group of chatGroups" class="chat-group-badge" (click)="onChatGroupClick(group, $event)">
+                    <span class="chat-icon"><i class="fas fa-hashtag"></i></span>
+                    <span class="group-name">{{ group.group_name }}</span>
+                </div>
+            </div>
+        </div>
     </div>
     <div class="card-footer" [ngStyle]="{'justify-content': 'center', 'gap': '12px'}">
-        <a class="btn-enroll" *ngIf="activeTab === 'explore'" (click)="onEnroll($event)">{{ 'learning.btnEnroll' | transloco }}</a>
-        <a class="btn-start" *ngIf="activeTab === 'enrolled'" (click)="onStart($event)">{{ 'learning.btnStartLearning' | transloco }}</a>
-        <a class="btn-unenroll" *ngIf="activeTab === 'enrolled'" (click)="onUnenroll($event)">{{ 'learning.btnUnenroll' | transloco }}</a>
+        <a class="btn-enroll" *ngIf="activeTab === 'explore'" (click)="onEnroll($event)">{{ 'learning.btnEnroll' |
+            transloco }}</a>
+        <a class="btn-start" *ngIf="activeTab === 'enrolled'" (click)="onStart($event)">{{ 'learning.btnStartLearning' |
+            transloco }}</a>
+        <a class="btn-unenroll" *ngIf="activeTab === 'enrolled'" (click)="onUnenroll($event)">{{ 'learning.btnUnenroll'
+            | transloco }}</a>
     </div>
+
+    <app-confirm-modal 
+      *ngIf="showJoinModal"
+      [title]="'chats.joinCommunityTitle' | transloco"
+      [message]="('chats.joinIntroBefore' | transloco) + selectedGroup?.group_name + ('chats.joinIntroAfter' | transloco)"
+      [confirmText]="'chats.joinNow' | transloco"
+      [cancelText]="'chats.maybeLater' | transloco"
+      [confirmBtnColor]="'#065f46'"
+      [iconType]="'info'"
+      [iconBgColor]="'#ecfdf5'"
+      [iconColor]="'#065f46'"
+      (confirm)="confirmJoinGroup()"
+      (cancel)="cancelJoinGroup()">
+    </app-confirm-modal>
 </div>

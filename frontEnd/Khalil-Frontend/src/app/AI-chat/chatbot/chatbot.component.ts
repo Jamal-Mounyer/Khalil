@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, ViewChild, ElementRef, OnInit } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild, ElementRef, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -14,6 +14,7 @@ interface Message {
   sender: 'user' | 'ai';
   content: string;
   time: Date;
+  isStreaming?: boolean;
 }
 
 @Component({
@@ -31,7 +32,7 @@ interface Message {
   templateUrl: './chatbot.component.html',
   styleUrl: './chatbot.component.css'
 })
-export class ChatbotComponent implements OnInit {
+export class ChatbotComponent implements OnInit, OnDestroy {
   @Output() closeChat = new EventEmitter<void>();
   @ViewChild('chatBody') chatBody!: ElementRef;
 
@@ -44,6 +45,7 @@ export class ChatbotComponent implements OnInit {
   showToast: boolean = false;
   toastMessage: string = '';
   currentUser: any = null;
+  private responseStreamTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     private chatbotService: ChatbotService,
@@ -57,6 +59,10 @@ export class ChatbotComponent implements OnInit {
       this.currentUser = user;
     });
     this.loadSessions();
+  }
+
+  ngOnDestroy() {
+    this.clearResponseStream();
   }
 
   loadSessions() {
@@ -118,7 +124,7 @@ export class ChatbotComponent implements OnInit {
   selectSession(sessionId: number) {
     this.activeSessionId = sessionId;
     const session = this.activeSession;
-    if (session && session.messages.length <= 1) { // Only fetch if not already loaded (except welcome msg)
+    if (session && session.messages.length <= 1) {
       this.loadHistory(sessionId);
     }
     this.showHistoryMobile = false;
@@ -183,18 +189,13 @@ export class ChatbotComponent implements OnInit {
 
     this.chatbotService.sendPrompt(Number(session.id), userMessage).subscribe({
       next: (response) => {
-        const aiResponse = response.answer;
-
-        session.messages.push({
-          sender: 'ai',
-          content: aiResponse,
-          time: new Date()
-        });
+        const aiResponse = response.answer || "no response given";
         this.isTyping = false;
-        this.scrollToBottom();
+        this.streamAiResponse(session, aiResponse);
       },
       error: (err) => {
         console.error('AI Chat Error:', err);
+        this.clearResponseStream();
         session.messages.push({
           sender: 'ai',
           content: this.translocoService.translate('aiChat.errorMessage') || 'Sorry, I am having trouble connecting to the backend right now. Please try again later.',
@@ -204,6 +205,42 @@ export class ChatbotComponent implements OnInit {
         this.scrollToBottom();
       }
     });
+  }
+
+  private streamAiResponse(session: ChatSession, aiResponse: string): void {
+    this.clearResponseStream();
+
+    const aiMessage: Message = {
+      sender: 'ai',
+      content: '',
+      time: new Date(),
+      isStreaming: true
+    };
+
+    session.messages.push(aiMessage);
+    this.scrollToBottom();
+
+    const chunks = aiResponse.match(/.{1,4}(\s|$)|\S+(\s|$)?/g) || [aiResponse];
+    let chunkIndex = 0;
+
+    this.responseStreamTimer = setInterval(() => {
+      if (chunkIndex >= chunks.length) {
+        aiMessage.isStreaming = false;
+        this.clearResponseStream();
+        return;
+      }
+
+      aiMessage.content += chunks[chunkIndex];
+      chunkIndex += 1;
+      this.scrollToBottom();
+    }, 35);
+  }
+
+  private clearResponseStream(): void {
+    if (this.responseStreamTimer) {
+      clearInterval(this.responseStreamTimer);
+      this.responseStreamTimer = null;
+    }
   }
 
   scrollToBottom() {

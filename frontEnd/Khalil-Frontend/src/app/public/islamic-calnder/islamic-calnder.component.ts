@@ -54,6 +54,22 @@ export class IslamicCalnderComponent implements OnInit, OnDestroy {
     this.generateCalendar();
   }
 
+  onLeftClick() {
+    if (this.transloco.getActiveLang() === 'ar') {
+      this.nextMonth();
+    } else {
+      this.previousMonth();
+    }
+  }
+
+  onRightClick() {
+    if (this.transloco.getActiveLang() === 'ar') {
+      this.previousMonth();
+    } else {
+      this.nextMonth();
+    }
+  }
+
   private refreshMonthLabel(): void {
     const loc = this.transloco.getActiveLang() === 'ar' ? 'ar' : 'en';
     this.monthName = this.viewDate.toLocaleString(loc, { month: 'long' });
@@ -93,7 +109,8 @@ export class IslamicCalnderComponent implements OnInit, OnDestroy {
 
           return {
             gregorian: parseInt(dayData.gregorian.day, 10),
-            hijri: `${dayData.hijri.day} ${dayData.hijri.month.en}`,
+            hijriDay: dayData.hijri.day,
+            hijriMonthNumber: dayData.hijri.month.number,
             holiday: filteredHolidays.length ? filteredHolidays[0] : null,
             isToday:
               parseInt(dayData.gregorian.day, 10) === today.getDate() &&
@@ -117,5 +134,26 @@ export class IslamicCalnderComponent implements OnInit, OnDestroy {
     for (let i = 0; i < allSlots.length; i += 7) {
       this.weeks.push(allSlots.slice(i, i + 7));
     }
+  }
+
+  getHolidayKey(holiday: string): string {
+    if (!holiday) return '';
+    const knownEvents: Record<string, string> = {
+      'Hajj': 'Hajj',
+      'Eid-ul-Adha': 'Eid-ul-Adha',
+      'Lailat-ul-Qadr': 'Lailat-ul-Qadr',
+      'Eid-ul-Fitr': 'Eid-ul-Fitr',
+      '1st Day of Ramadan': 'firstDayOfRamadan',
+      'Beginning of the holy months': 'beginningOfHolyMonths',
+      'End of the holy months': 'endOfHolyMonths',
+      'Ashura': 'Ashura'
+    };
+
+    for (const [englishName, key] of Object.entries(knownEvents)) {
+      if (holiday.toLowerCase().includes(englishName.toLowerCase())) {
+        return key;
+      }
+    }
+    return '';
   }
 }

@@ -12,6 +12,12 @@ export interface Course {
     slug?: string;
     created_at?: string;
     last_updated_at?: string;
+    thumbnail_url?: string;
+}
+
+export interface CourseEnrollment {
+    course: number;
+    progress_percentage: number;
 }
 
 export interface CourseElement {
@@ -23,6 +29,7 @@ export interface CourseElement {
     duration?: string;
     position_index: number;
     brief_description?: string;
+    status?: 'not_started' | 'in_progress' | 'finished' | 'skipped';
 }
 
 @Injectable({
@@ -87,13 +94,23 @@ export class LearningContentService {
         return this.http.get<Course>(`${this.apiUrl}/${id}/`);
     }
 
-    createCourse(course: Course): Observable<Course> {
-        const payload = { title: course.title, description: course.description };
+    createCourse(course: Course, thumbnailImage?: File | null): Observable<Course> {
+        const payload = new FormData();
+        payload.append('title', course.title);
+        payload.append('description', course.description || '');
+        if (thumbnailImage) {
+            payload.append('thumbnail', thumbnailImage);
+        }
         return this.handleRequest(headers => this.http.post<Course>(`${this.apiUrl}/`, payload, { headers }));
     }
 
-    updateCourse(id: number, course: Course): Observable<Course> {
-        const payload = { title: course.title, description: course.description };
+    updateCourse(id: number, course: Course, thumbnailImage?: File | null): Observable<Course> {
+        const payload = new FormData();
+        payload.append('title', course.title);
+        payload.append('description', course.description || '');
+        if (thumbnailImage) {
+            payload.append('thumbnail', thumbnailImage);
+        }
         return this.handleRequest(headers => this.http.put<Course>(`${this.apiUrl}/${id}/`, payload, { headers }));
     }
 
@@ -111,6 +128,16 @@ export class LearningContentService {
         return this.http.get<CourseElement>(`${this.apiUrl}/element/${elementId}/`);
     }
 
+    getCourseElementProgress(elementId: number): Observable<any> {
+        return this.handleRequest(headers => this.http.get<any>(`${this.apiUrl}/element-progress/${elementId}/`, { headers })).pipe(
+            catchError(() => of({ status: 'not_started' }))
+        );
+    }
+
+    updateCourseElementStatus(elementId: number, status: 'not_started' | 'in_progress' | 'finished' | 'skipped'): Observable<any> {
+        return this.handleRequest(headers => this.http.put<any>(`${this.apiUrl}/element-progress/${elementId}/`, { status }, { headers }));
+    }
+
     enrollUser(courseId: number): Observable<any> {
         return this.handleRequest(headers => this.http.post(`${this.apiUrl}/${courseId}/enroll/`, {}, { headers }));
     }
@@ -119,8 +146,8 @@ export class LearningContentService {
         return this.handleRequest(headers => this.http.delete(`${this.apiUrl}/${courseId}/unenroll/`, { headers }));
     }
 
-    getMyEnrollments(): Observable<any[]> {
-        return this.handleRequest(headers => this.http.get<any[]>(`${this.apiUrl}/my-enrollments/`, { headers }));
+    getMyEnrollments(): Observable<CourseEnrollment[]> {
+        return this.handleRequest(headers => this.http.get<CourseEnrollment[]>(`${this.apiUrl}/my-enrollments/`, { headers }));
     }
 
     saveCourseElement(element: CourseElement, isEdit: boolean): Observable<CourseElement> {

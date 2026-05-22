@@ -6,13 +6,35 @@
 
     <div class="container" *ngIf="!isLoading && element">
         <header class="lesson-header">
-            <button type="button" class="back-btn" (click)="goBack()">{{ 'learning.backToCourse' | transloco }}</button>
-            <h1>{{ element.title }}</h1>
-            <div class="meta-info">
-                <span class="badge">{{ elementTypeLabel(element.type) }}</span>
-                <span class="duration" *ngIf="element.duration">🕒 {{ element.duration }}</span>
+            <div class="header-top-row">
+                <button type="button" class="back-btn" (click)="goBack()">{{ 'learning.backToCourse' | transloco }}</button>
             </div>
-            <p class="description" *ngIf="element.brief_description">{{ element.brief_description }}</p>
+            <div class="lesson-heading-row">
+                <div class="lesson-heading-copy">
+                    <h1>{{ element.title }}</h1>
+                    <div class="meta-info">
+                        <span class="badge">{{ elementTypeLabel(element.type) }}</span>
+                        <span class="duration" *ngIf="element.duration">🕒 {{ element.duration }}</span>
+                    </div>
+                    <p class="description" *ngIf="element.brief_description">{{ element.brief_description }}</p>
+                </div>
+                <div class="lesson-status-field" [attr.data-status]="element.status || 'not_started'">
+                    <label for="lesson-status" class="status-label">{{ 'learning.lessonStatusLabel' | transloco }}</label>
+                    <div class="status-select-shell">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        <select
+                            id="lesson-status"
+                            [value]="element.status || 'not_started'"
+                            (change)="changeLessonStatus(element, $any($event.target).value)"
+                        >
+                            <option *ngFor="let option of statusOptions" [value]="option.value">
+                                {{ option.labelKey | transloco }}
+                            </option>
+                        </select>
+                        <span class="status-chevron" aria-hidden="true"></span>
+                    </div>
+                </div>
+            </div>
         </header>
 
         <div class="lesson-content-area">

@@ -24,7 +24,6 @@ export class ForgotPasswordComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router
   ) {
-    // Initialize with a default structure to avoid template errors
     this.authForm = this.fb.group({
       email: [''],
       password: [''],
@@ -34,15 +33,13 @@ export class ForgotPasswordComponent implements OnInit {
 
   ngOnInit(): void {
     this.token = this.route.snapshot.queryParamMap.get('token');
-    
+
     if (this.token) {
-      // Mode: Reset Password
       this.authForm = this.fb.group({
         password: ['', [Validators.required, Validators.minLength(8)]],
         confirmPassword: ['', [Validators.required]]
       }, { validator: this.passwordMatchValidator });
     } else {
-      // Mode: Forgot Password (Request Link)
       this.authForm = this.fb.group({
         email: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]]
       });
@@ -62,10 +59,9 @@ export class ForgotPasswordComponent implements OnInit {
     this.successMessage = '';
 
     if (this.token) {
-      // Call Reset Password API
-      this.authService.resetPassword({ 
-        token: this.token, 
-        new_password: this.authForm.value.password 
+      this.authService.resetPassword({
+        token: this.token,
+        new_password: this.authForm.value.password
       }).subscribe({
         next: () => {
           this.isSubmitting = false;
@@ -78,7 +74,6 @@ export class ForgotPasswordComponent implements OnInit {
         }
       });
     } else {
-      // Call Forgot Password API
       this.authService.forgotPassword({ email: this.authForm.value.email }).subscribe({
         next: () => {
           this.isSubmitting = false;

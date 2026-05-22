@@ -81,6 +81,10 @@
     transition: var(--transition);
 }
 
+.form-field input[type="file"] {
+    padding: 0.5rem 1rem;
+}
+
 .form-field input:focus,
 .form-field textarea:focus,
 .form-field select:focus {
@@ -88,6 +92,19 @@
     border-color: var(--primary-green);
     background: var(--white);
     box-shadow: 0 0 0 4px rgba(1, 77, 51, 0.05);
+}
+
+.image-preview {
+    margin-top: 0.75rem;
+    display: flex;
+    justify-content: center;
+}
+
+.image-preview img {
+    max-width: 100%;
+    max-height: 180px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
 }
 
 .modal-footer {

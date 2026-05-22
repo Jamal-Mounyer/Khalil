@@ -43,6 +43,14 @@ export class IdentityService {
     });
   }
 
+  public hasUser(userId: number): boolean {
+    const has = this.userMapSubject.value.has(userId);
+    if (!has) {
+      this.ensureUser(userId);
+    }
+    return has;
+  }
+
   public getUserName(userId: number): string {
     const user = this.userMapSubject.value.get(userId);
     if (!user) {

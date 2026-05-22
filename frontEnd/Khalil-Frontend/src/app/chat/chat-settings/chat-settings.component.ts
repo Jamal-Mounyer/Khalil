@@ -26,13 +26,15 @@ export class ChatSettingsComponent implements OnInit, OnChanges {
   isSavingGroupSettings: boolean = false;
   isDeletingGroup: boolean = false;
   groupMembers: any[] = [];
+  groupThumbnailPreview: string | null = null;
+  selectedThumbnailFile: File | null = null;
 
   constructor(
     private adminService: AdminService,
     private chatService: ChatService,
     private chatApiService: ChatApiService,
     private transloco: TranslocoService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     if (this.activeChat) {
@@ -48,17 +50,27 @@ export class ChatSettingsComponent implements OnInit, OnChanges {
 
   loadSettings(): void {
     if (!this.activeChat?.id) return;
-    
+
     this.groupNameInput = this.activeChat.group_name || '';
-    
+
+    if (this.activeChat.group_icon) {
+      this.groupThumbnailPreview = this.activeChat.group_icon;
+    }
+
     this.adminService.getGroupSettings(this.activeChat.id).subscribe({
       next: (settings) => {
         this.groupSettings = settings;
+        if (settings.group_icon_url) {
+          this.groupThumbnailPreview = settings.group_icon_url;
+          this.activeChat.group_icon = settings.group_icon_url;
+        } else if (settings.group_icon) {
+          this.groupThumbnailPreview = settings.group_icon;
+          this.activeChat.group_icon = settings.group_icon;
+        }
       },
       error: (err) => console.error('Error fetching group settings:', err)
     });
 
-    // Also need membership for admin check
     this.chatApiService.fetchGroupMembers(this.activeChat.id).subscribe({
       next: (members) => this.groupMembers = members,
       error: (err) => console.error('Error fetching members for settings check:', err)
@@ -81,16 +93,41 @@ export class ChatSettingsComponent implements OnInit, OnChanges {
     return this.isCurrentUserGroupOwner() || this.isCurrentUserAdmin();
   }
 
+  onGroupThumbnailSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      this.selectedThumbnailFile = file;
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.groupThumbnailPreview = reader.result as string;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
   saveGroupSettings(): void {
     if (!this.activeChat) return;
     this.isSavingGroupSettings = true;
-    this.adminService.updateGroupSettings(this.activeChat.id, {
-      is_closed_enroll: this.groupSettings.is_closed_enroll,
-      is_only_admins_chat: this.groupSettings.is_only_admins_chat
-    }).subscribe({
-      next: () => {
+    const settingsData = new FormData();
+    settingsData.append('is_closed_enroll', String(this.groupSettings.is_closed_enroll));
+    settingsData.append('is_only_admins_chat', String(this.groupSettings.is_only_admins_chat));
+
+    if (this.selectedThumbnailFile) {
+      settingsData.append('group_icon', this.selectedThumbnailFile);
+    }
+
+    this.adminService.updateGroupSettings(this.activeChat.id, settingsData).subscribe({
+      next: (updatedSettings) => {
         this.isSavingGroupSettings = false;
         this.activeChat.settings = { ...this.activeChat.settings, ...this.groupSettings };
+        if (updatedSettings.group_icon_url) {
+          this.groupThumbnailPreview = updatedSettings.group_icon_url;
+          this.activeChat.group_icon = updatedSettings.group_icon_url;
+        } else if (updatedSettings.group_icon) {
+          this.groupThumbnailPreview = updatedSettings.group_icon;
+          this.activeChat.group_icon = updatedSettings.group_icon;
+        }
+        this.selectedThumbnailFile = null;
       },
       error: (err) => {
         console.error('Error saving group settings:', err);

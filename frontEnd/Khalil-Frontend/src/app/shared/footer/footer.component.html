@@ -21,21 +21,11 @@
             <div class="footer-column">
                 <h4 class="footer-heading">{{ 'footer.headingResources' | transloco }}</h4>
                 <ul class="footer-links">
-                    <li><a routerLink="/learning/courses" class="footer-link">{{ 'footer.linkKnowledgeCenter' | transloco }}</a></li>
-                    <li><a routerLink="/community" class="footer-link">{{ 'footer.linkCommunity' | transloco }}</a></li>
                     <li><a routerLink="/become-certified" class="footer-link">{{ 'footer.linkBecomeCertified' | transloco }}</a></li>
                     <li><a (click)="openReportModal()" class="footer-link clickable">{{ 'footer.linkReport' | transloco }}</a></li>
                     <li><a (click)="openPrivacyModal()" class="footer-link clickable">{{ 'footer.linkPrivacy' | transloco }}</a></li>
+                    <li><a (click)="openAboutModal()" class="footer-link clickable">{{ 'footer.linkAbout' | transloco }}</a></li>
                 </ul>
-            </div>
-
-            <div class="footer-column">
-                <h4 class="footer-heading">{{ 'footer.headingStayConnected' | transloco }}</h4>
-                <p class="footer-text">{{ 'footer.stayConnectedText' | transloco }}</p>
-                <div class="newsletter-simple">
-                    <input type="email" [attr.placeholder]="'footer.newsletterPlaceholder' | transloco" class="newsletter-input">
-                    <button class="btn btn-primary btn-sm">{{ 'footer.newsletterJoin' | transloco }}</button>
-                </div>
             </div>
         </div>
 
@@ -47,3 +37,4 @@
 
 <app-report [show]="showReportModal" (closed)="closeReportModal()"></app-report>
 <app-privacy-policy [show]="showPrivacyModal" (closed)="closePrivacyModal()"></app-privacy-policy>
+<app-about-us [show]="showAboutModal" (closed)="closeAboutModal()"></app-about-us>

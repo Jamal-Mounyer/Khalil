@@ -157,6 +157,49 @@
     letter-spacing: 1px;
 }
 
+.lesson-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.lesson-status {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    background: rgba(1, 77, 51, 0.08);
+    padding: 4px 10px;
+    border-radius: 9999px;
+    text-transform: capitalize;
+    letter-spacing: 0.02em;
+}
+
+.lesson-status-field {
+    display: flex;
+    align-items: center;
+    margin-left: 16px;
+}
+
+.lesson-status-field select {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 10px 14px;
+    min-width: 160px;
+    transition: var(--transition);
+}
+
+.lesson-status-field select:hover,
+.lesson-status-field select:focus {
+    border-color: var(--accent-color);
+    outline: none;
+}
+
 .btn-play {
     font-family: 'Inter', sans-serif;
     width: 48px;

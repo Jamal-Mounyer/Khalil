@@ -6,6 +6,8 @@ import { AuthService } from '../../services/auth.service';
 import { AdminService } from '../../services/admin.service';
 import { ChatApiService } from '../../services/chat-api.service';
 import { IdentityService } from '../../services/identity.service';
+import { Subject, of } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-chat-admin',
@@ -16,9 +18,12 @@ import { IdentityService } from '../../services/identity.service';
 })
 export class ChatAdminComponent implements OnInit {
   groups: GroupChat[] = [];
+  allGroups: GroupChat[] = [];
   isLoading = true;
   error: string | null = null;
   successMessage: string | null = null;
+  searchQuery = '';
+  private searchSubject = new Subject<string>();
 
   editingGroupId: number | null = null;
   editName: string = '';
@@ -46,6 +51,7 @@ export class ChatAdminComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.setupSearch();
     this.loadGroups();
     this.identityService.fetchAllUsers();
   }
@@ -54,7 +60,8 @@ export class ChatAdminComponent implements OnInit {
     this.isLoading = true;
     this.chatApiService.fetchGroupList().subscribe({
       next: (data: GroupChat[]) => {
-        this.groups = data.sort((a, b) => a.id - b.id);
+        this.allGroups = data.sort((a, b) => a.id - b.id);
+        this.groups = this.allGroups;
         this.isLoading = false;
       },
       error: (err: any) => {
@@ -65,6 +72,48 @@ export class ChatAdminComponent implements OnInit {
     });
   }
 
+  private setupSearch(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap(query => {
+        const trimmedQuery = query.trim();
+        if (!trimmedQuery) {
+          return of(null);
+        }
+        return this.chatApiService.searchGroups(trimmedQuery);
+      })
+    ).subscribe({
+      next: (results) => {
+        if (results === null) {
+          this.groups = this.allGroups;
+          return;
+        }
+
+        this.groups = results.sort((a, b) => a.id - b.id);
+      },
+      error: (err) => {
+        console.error('Error searching groups:', err);
+        this.error = 'Failed to search group chats.';
+        this.groups = this.allGroups;
+        setTimeout(() => this.error = null, 3000);
+      }
+    });
+  }
+
+  onSearchChange(): void {
+    this.searchSubject.next(this.searchQuery);
+  }
+
+  private refreshGroups(): void {
+    if (this.searchQuery.trim()) {
+      this.onSearchChange();
+      return;
+    }
+
+    this.loadGroups();
+  }
+
   createGroup(): void {
     if (!this.newGroupName.trim()) return;
 
@@ -73,7 +122,7 @@ export class ChatAdminComponent implements OnInit {
         this.successMessage = 'New group created successfully!';
         this.newGroupName = '';
         this.showCreateForm = false;
-        this.loadGroups();
+        this.refreshGroups();
         setTimeout(() => this.successMessage = null, 3000);
       },
       error: (err) => {
@@ -89,7 +138,7 @@ export class ChatAdminComponent implements OnInit {
       this.adminService.deleteGroupChat(id).subscribe({
         next: () => {
           this.successMessage = 'Group deleted successfully.';
-          this.loadGroups();
+          this.refreshGroups();
           setTimeout(() => this.successMessage = null, 3000);
         },
         error: (err) => {
@@ -118,7 +167,7 @@ export class ChatAdminComponent implements OnInit {
       next: () => {
         this.successMessage = 'Group name updated.';
         this.editingGroupId = null;
-        this.loadGroups();
+        this.refreshGroups();
         setTimeout(() => this.successMessage = null, 3000);
       },
       error: (err) => {

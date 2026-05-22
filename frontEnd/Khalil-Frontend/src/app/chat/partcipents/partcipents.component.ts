@@ -19,6 +19,8 @@ export class PartcipentsComponent implements OnInit, OnChanges {
   groupMembers: any[] = [];
   blockedMembers: any[] = [];
   isLoadingMembers: boolean = false;
+  hasLeftGroup: boolean = false;
+  isLeavingGroup: boolean = false;
 
   constructor(
     private chatApiService: ChatApiService,
@@ -42,6 +44,7 @@ export class PartcipentsComponent implements OnInit, OnChanges {
   loadGroupData(): void {
     if (!this.activeChat?.id) return;
     
+    this.hasLeftGroup = false;
     this.isLoadingMembers = true;
     this.chatApiService.fetchGroupMembers(this.activeChat.id).subscribe({
       next: (members) => {
@@ -114,6 +117,26 @@ export class PartcipentsComponent implements OnInit, OnChanges {
     this.chatApiService.unblockGroupMember(this.activeChat.id, userId).subscribe({
       next: () => this.loadGroupData(),
       error: (err) => alert(this.transloco.translate('chats.messages.errorUnblockAlert'))
+    });
+  }
+
+  leaveGroup(): void {
+    if (!this.currentUser?.id || !this.activeChat?.id || this.isLeavingGroup) return;
+    if (!confirm('Are you sure you want to leave this group?')) return;
+
+    this.isLeavingGroup = true;
+    this.chatApiService.leaveGroup(this.activeChat.id).subscribe({
+      next: () => {
+        this.groupMembers = this.groupMembers.filter(member => member.user !== this.currentUser.id);
+        this.hasLeftGroup = true;
+        this.isLeavingGroup = false;
+      },
+      error: (err) => {
+        console.error('Error leaving group:', err);
+        this.isLeavingGroup = false;
+        const errorMsg = err.error?.error || err.error?.detail || 'Failed to leave group.';
+        alert(errorMsg);
+      }
     });
   }
 }

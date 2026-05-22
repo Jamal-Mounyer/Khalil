@@ -6,7 +6,7 @@
     <div class="avatar-wrapper">
       <div class="avatar" [class.group-avatar]="activeChat?.group_name">
         <img
-          src="{{ activeChat?.group_name ? identityService.getGroupAvatarUrl(activeChat.group_name) : identityService.getUserAvatar(otherPartnerId) }}"
+          [src]="activeChat?.group_name ? getGroupAvatarUrl() : identityService.getUserAvatar(otherPartnerId)"
           [attr.alt]="'chats.avatarAlt' | transloco" />
       </div>
       <div class="status-dot"></div>

@@ -4,6 +4,15 @@
         <p class="subtitle">View and manage all members of the Khalil community</p>
     </div>
 
+    <div class="search-card">
+        <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onSearchChange()"
+            placeholder="Search by username..."
+            class="search-input">
+    </div>
+
     <div *ngIf="error" class="alert alert-error">
         {{ error }}
     </div>
@@ -63,7 +72,7 @@
     </div>
 
     <div *ngIf="!isLoading && users.length === 0" class="empty-state">
-        <p>No community members found.</p>
+        <p>{{ searchQuery.trim() ? 'No users match your search.' : 'No community members found.' }}</p>
     </div>
 
     <div class="detail-overlay" [class.open]="selectedUser" (click)="closeDetails()">

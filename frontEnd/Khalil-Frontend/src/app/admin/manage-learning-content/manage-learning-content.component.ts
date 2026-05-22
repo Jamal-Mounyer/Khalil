@@ -26,7 +26,7 @@ export class ManageLearningContentComponent implements OnInit {
   isEditingElement = false;
   currentCourseId?: number;
   currentElementId?: number;
-  courseForm: Course = { title: '', description: '' };
+  courseForm: Course = { title: '', description: '', thumbnail_url: '' };
   elementForm: CourseElement = { course: 0, title: '', type: 'video', url: '', position_index: 0, brief_description: '', duration: '' };
   elementErrors: any = {};
   courseErrors: any = {};
@@ -73,7 +73,7 @@ export class ManageLearningContentComponent implements OnInit {
   openNewCourseModal() {
     this.isEditingCourse = false;
     this.currentCourseId = undefined;
-    this.courseForm = { title: '', description: '' };
+    this.courseForm = { title: '', description: '', thumbnail_url: '' };
     this.showCourseModal = true;
   }
 
@@ -91,13 +91,14 @@ export class ManageLearningContentComponent implements OnInit {
     this.courseErrors = {};
   }
 
-  saveCourse(courseData?: Course) {
-    const course = courseData || this.courseForm;
+  saveCourse(payload: { course: Course; thumbnail_image?: File | null }) {
+    const course = payload?.course || this.courseForm;
+    const thumbnailImage = payload?.thumbnail_image;
     this.courseErrors = {};
 
     if (course.title && course.description) {
       if (this.isEditingCourse && this.currentCourseId) {
-        this.learningService.updateCourse(this.currentCourseId, course).subscribe({
+        this.learningService.updateCourse(this.currentCourseId, course, thumbnailImage).subscribe({
           next: () => {
             this.loadCourses();
             this.closeCourseModal();
@@ -108,7 +109,7 @@ export class ManageLearningContentComponent implements OnInit {
           }
         });
       } else {
-        this.learningService.createCourse(course).subscribe({
+        this.learningService.createCourse(course, thumbnailImage).subscribe({
           next: () => {
             this.loadCourses();
             this.showCourseModal = false;
@@ -279,21 +280,21 @@ export class ManageLearningContentComponent implements OnInit {
 
   private async saveAllElementPositions(): Promise<void> {
     const elementsToUpdate = [...this.elements];
-    
+
     try {
-      // Stage 1: Temporary high-offset to clear lower indices and avoid conflicts
+      //Stage 1: Temporary high-offset to clear lower indices and avoid conflicts
       for (let i = 0; i < elementsToUpdate.length; i++) {
         const tempEl = { ...elementsToUpdate[i], position_index: 300 + i };
-        // We use a promise-based approach to ensure sequential execution
+        //use a promise-based approach to ensure sequential execution
         await firstValueFrom(this.learningService.saveCourseElement(tempEl, true));
       }
 
-      // Stage 2: Assign final correct positions
+      //Stage 2: Assign final correct positions
       for (let i = 0; i < elementsToUpdate.length; i++) {
         const finalEl = { ...elementsToUpdate[i], position_index: i + 1 };
         await firstValueFrom(this.learningService.saveCourseElement(finalEl, true));
       }
-      
+
       console.log('Successfully reordered all elements');
     } catch (err) {
       console.error('Error during bulk position update:', err);
@@ -312,8 +313,6 @@ export class ManageLearningContentComponent implements OnInit {
     }
     return val;
   }
-
-
 
   private formatSeconds(seconds: number): string {
     const h = Math.floor(seconds / 3600);

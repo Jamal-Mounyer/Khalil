@@ -37,8 +37,16 @@
                 <div class="name-grid">
                     <div class="form-group">
                         <label for="first_name">{{ 'profile.labelFirstName' | transloco }}</label>
-                        @if (profileForm.get('first_name')?.invalid && profileForm.get('first_name')?.touched) {
-                        <p class="field-error">{{ 'profile.fieldRequired' | transloco }}</p>
+                        @if (profileForm.get('first_name')?.touched && profileForm.get('first_name')?.invalid) {
+                            @if (profileForm.get('first_name')?.hasError('required')) {
+                                <p class="field-error">{{ 'profile.fieldRequired' | transloco }}</p>
+                            } @else if (profileForm.get('first_name')?.hasError('minlength')) {
+                                <p class="field-error">{{ 'profile.fieldMinLength' | transloco }}</p>
+                            } @else if (profileForm.get('first_name')?.hasError('maxlength')) {
+                                <p class="field-error">{{ 'profile.fieldMaxLength' | transloco }}</p>
+                            } @else if (profileForm.get('first_name')?.hasError('pattern')) {
+                                <p class="field-error">{{ 'profile.fieldInvalidNamePattern' | transloco }}</p>
+                            }
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-user"></i>
@@ -47,6 +55,17 @@
                     </div>
                     <div class="form-group">
                         <label for="mid_name">{{ 'profile.labelMidName' | transloco }}</label>
+                        @if (profileForm.get('mid_name')?.touched && profileForm.get('mid_name')?.invalid) {
+                            @if (profileForm.get('mid_name')?.hasError('required')) {
+                                <p class="field-error">{{ 'profile.fieldRequired' | transloco }}</p>
+                            } @else if (profileForm.get('mid_name')?.hasError('minlength')) {
+                                <p class="field-error">{{ 'profile.fieldMinLength' | transloco }}</p>
+                            } @else if (profileForm.get('mid_name')?.hasError('maxlength')) {
+                                <p class="field-error">{{ 'profile.fieldMaxLength' | transloco }}</p>
+                            } @else if (profileForm.get('mid_name')?.hasError('pattern')) {
+                                <p class="field-error">{{ 'profile.fieldInvalidNamePattern' | transloco }}</p>
+                            }
+                        }
                         <div class="input-wrapper">
                             <i class="fas fa-user"></i>
                             <input type="text" id="mid_name" formControlName="mid_name" [attr.placeholder]="'profile.placeholderMidName' | transloco">
@@ -54,8 +73,16 @@
                     </div>
                     <div class="form-group">
                         <label for="last_name">{{ 'profile.labelLastName' | transloco }}</label>
-                        @if (profileForm.get('last_name')?.invalid && profileForm.get('last_name')?.touched) {
-                        <p class="field-error">{{ 'profile.fieldRequired' | transloco }}</p>
+                        @if (profileForm.get('last_name')?.touched && profileForm.get('last_name')?.invalid) {
+                            @if (profileForm.get('last_name')?.hasError('required')) {
+                                <p class="field-error">{{ 'profile.fieldRequired' | transloco }}</p>
+                            } @else if (profileForm.get('last_name')?.hasError('minlength')) {
+                                <p class="field-error">{{ 'profile.fieldMinLength' | transloco }}</p>
+                            } @else if (profileForm.get('last_name')?.hasError('maxlength')) {
+                                <p class="field-error">{{ 'profile.fieldMaxLength' | transloco }}</p>
+                            } @else if (profileForm.get('last_name')?.hasError('pattern')) {
+                                <p class="field-error">{{ 'profile.fieldInvalidNamePattern' | transloco }}</p>
+                            }
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-user"></i>
@@ -83,7 +110,18 @@
                     <div class="form-group">
                         <label for="dob">{{ 'profile.labelDob' | transloco }}</label>
                         @if (profileForm.get('dob')?.invalid && profileForm.get('dob')?.touched) {
-                        <p class="field-error">{{ 'profile.fieldRequired' | transloco }}</p>
+                            @if (profileForm.get('dob')?.hasError('required')) {
+                                <p class="field-error">{{ 'profile.fieldRequired' | transloco }}</p>
+                            }
+                            @if (profileForm.get('dob')?.hasError('futureDate')) {
+                                <p class="field-error">{{ 'profile.fieldFutureDateError' | transloco }}</p>
+                            }
+                            @if (profileForm.get('dob')?.hasError('minAge')) {
+                                <p class="field-error">{{ 'profile.ageMinError' | transloco: { min: 10 } }}</p>
+                            }
+                            @if (profileForm.get('dob')?.hasError('maxAge')) {
+                                <p class="field-error">{{ 'profile.ageMaxError' | transloco: { max: 130 } }}</p>
+                            }
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-calendar-alt"></i>
@@ -147,7 +185,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary auth-submit" [disabled]="profileForm.invalid || isSaving">
+                <button type="submit" class="btn btn-primary auth-submit" [disabled]="!canSave() || isSaving">
                     @if (!isSaving) {
                         {{ 'profile.saveChanges' | transloco }}
                     }

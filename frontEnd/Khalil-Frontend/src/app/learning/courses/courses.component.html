@@ -24,7 +24,7 @@
 
         <div *ngIf="!isLoading && displayedCourses.length > 0" class="courses-grid">
             <app-course-card *ngFor="let course of displayedCourses" [course]="course" [activeTab]="activeTab"
-                (enroll)="enroll($event)" (startLearning)="viewDetails($event)" (unenroll)="unenroll($event)">
+                [progressPercentage]="enrolledCourseProgress[course.id!]" (enroll)="enroll($event)" (startLearning)="viewDetails($event)" (unenroll)="unenroll($event)">
             </app-course-card>
         </div>
 

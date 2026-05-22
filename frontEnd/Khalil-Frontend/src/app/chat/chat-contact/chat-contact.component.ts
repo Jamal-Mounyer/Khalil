@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, OnChanges, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
@@ -16,7 +16,7 @@ import { Observable, combineLatest, map } from 'rxjs';
   templateUrl: './chat-contact.component.html',
   styleUrl: './chat-contact.component.css'
 })
-export class ChatContactComponent implements OnInit {
+export class ChatContactComponent implements OnInit, OnChanges {
   @Input() activeChat: any = null;
   @Output() chatSelected = new EventEmitter<any>();
   @Output() openNewChat = new EventEmitter<void>();
@@ -36,7 +36,9 @@ export class ChatContactComponent implements OnInit {
   courses: any[] = [];
   selectedCourseId: number | null = null;
   newGroupName: string = '';
+  standaloneGroupName: string = '';
   isCreating: boolean = false;
+  isCreatingStandalone: boolean = false;
 
   errorMessage: string = '';
   showErrorModal: boolean = false;
@@ -46,7 +48,7 @@ export class ChatContactComponent implements OnInit {
   isLoadingBlocklist: boolean = false;
 
   constructor(
-    private chatService: ChatService,
+    public chatService: ChatService,
     private authService: AuthService,
     private chatApiService: ChatApiService,
     public identityService: IdentityService,
@@ -63,7 +65,7 @@ export class ChatContactComponent implements OnInit {
     ]).pipe(
       map(([chats, blockList, _userMap]) => {
         const blockedIds = blockList.map(b => b.blocked_user_id);
-        return chats.filter(chat => 
+        return chats.filter(chat =>
           !blockedIds.includes(chat.first_side) && !blockedIds.includes(chat.second_side)
         );
       })
@@ -86,10 +88,19 @@ export class ChatContactComponent implements OnInit {
     this.authService.getProfile().subscribe(user => {
       this.currentUser = user;
     });
+    this.identityService.fetchAllUsers();
   }
 
   selectChat(chat: any): void {
+    this.chatService.setActiveChat(chat);
     this.chatSelected.emit(chat);
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['activeChat']) {
+      return;
+    }
+    this.chatService.setActiveChat(this.activeChat);
   }
 
   onGroupClick(group: GroupChat): void {
@@ -154,14 +165,38 @@ export class ChatContactComponent implements OnInit {
     return chat.first_side === this.currentUser.id ? chat.second_side : chat.first_side;
   }
 
+  getGroupAvatarUrl(group: GroupChat | null | undefined): string {
+    if (!group) {
+      return '';
+    }
+
+    const groupImage = group.group_icon_url || group.group_icon || group.settings?.group_icon_url || group.settings?.group_icon;
+    if (groupImage) {
+      return groupImage.startsWith('http') ? groupImage : `http://127.0.0.1:8000${groupImage}`;
+    }
+
+    return this.identityService.getGroupAvatarUrl(group.group_name);
+  }
+
   setTab(tab: 'dm' | 'groups' | 'explore'): void {
     this.activeTab = tab;
+    if (tab === 'groups' || tab === 'explore') {
+      this.chatService.fetchAllGroupSettings();
+    }
+  }
+
+  private isGroupChat(chat: any): boolean {
+    return !!chat?.group_name;
+  }
+
+  isCertifiedUser(): boolean {
+    return this.currentUser?.role === 'cu';
   }
 
   // Course Chat Group Creation
   openCreateGroupModal(): void {
     this.showCreateGroupModal = true;
-    if (this.courses.length === 0) {
+    if (this.isCertifiedUser() && this.courses.length === 0) {
       this.learningContentService.getCourses().subscribe(courses => {
         this.courses = courses;
       });
@@ -172,9 +207,14 @@ export class ChatContactComponent implements OnInit {
     this.showCreateGroupModal = false;
     this.selectedCourseId = null;
     this.newGroupName = '';
+    this.standaloneGroupName = '';
   }
 
   createCourseGroup(): void {
+    if (!this.isCertifiedUser()) {
+      return;
+    }
+
     if (!this.selectedCourseId) {
       this.showError(this.transloco.translate('chats.errorSelectCourse'));
       return;
@@ -192,10 +232,36 @@ export class ChatContactComponent implements OnInit {
         console.error('Error creating course group:', err);
         let msg = err.error?.error || this.transloco.translate('chats.errorCreateGroup');
         if (msg.toLowerCase().includes('already exists') || msg.toLowerCase().includes('unique')) {
-           msg = this.transloco.translate('chats.errorGroupExists');
+          msg = this.transloco.translate('chats.errorGroupExists');
         }
         this.showError(msg);
         this.isCreating = false;
+      }
+    });
+  }
+
+  createStandaloneGroup(): void {
+    if (!this.standaloneGroupName.trim()) {
+      this.showError(this.transloco.translate('chats.errorGroupNameRequired'));
+      return;
+    }
+
+    this.isCreatingStandalone = true;
+    this.chatApiService.createGroup(this.standaloneGroupName.trim()).subscribe({
+      next: () => {
+        alert(this.transloco.translate('chats.toastGroupCreated'));
+        this.isCreatingStandalone = false;
+        this.closeCreateGroupModal();
+        this.chatService.refreshChatLists();
+      },
+      error: (err) => {
+        console.error('Error creating standalone group:', err);
+        let msg = err.error?.error || err.error?.detail || this.transloco.translate('chats.errorCreateGroup');
+        if (msg.toLowerCase().includes('already exists') || msg.toLowerCase().includes('unique')) {
+          msg = this.transloco.translate('chats.errorGroupExists');
+        }
+        this.showError(msg);
+        this.isCreatingStandalone = false;
       }
     });
   }

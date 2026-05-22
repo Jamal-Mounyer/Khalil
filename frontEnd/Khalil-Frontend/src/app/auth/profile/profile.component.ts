@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { AuthService } from '../../services/auth.service';
@@ -26,6 +26,7 @@ export class ProfileComponent implements OnInit {
   selectedFile: File | null = null;
   imagePreview: string | null = null;
   currentSettings: any = null;
+  formInitialState: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -37,6 +38,36 @@ export class ProfileComponent implements OnInit {
     this.createForm();
   }
 
+  dateOfBirthValidator(control: AbstractControl): ValidationErrors | null {
+    if (!control.value) {
+      return null;
+    }
+
+    const dob = new Date(control.value);
+    const today = new Date();
+    
+    const todayReset = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const dobReset = new Date(dob.getFullYear(), dob.getMonth(), dob.getDate());
+    if (dobReset > todayReset) {
+      return { futureDate: true };
+    }
+
+    let age = today.getFullYear() - dob.getFullYear();
+    const monthDiff = today.getMonth() - dob.getMonth();
+    
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+      age--;
+    }
+    if (age < 10) {
+      return { minAge: { requiredAge: 10, actualAge: age } };
+    }
+    if (age > 130) {
+      return { maxAge: { maxAge: 130, actualAge: age } };
+    }
+
+    return null;
+  }
+
   ngOnInit(): void {
     this.loadProfile();
   }
@@ -45,12 +76,30 @@ export class ProfileComponent implements OnInit {
     this.profileForm = this.fb.group({
       email: [{ value: '', disabled: true }],
       username: [{ value: '', disabled: true }],
-      first_name: ['', Validators.required],
-      mid_name: [''],
-      last_name: ['', Validators.required],
+      first_name: ['', [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(25),
+        Validators.pattern('^[a-zA-Z ]+$')
+      ]],
+      mid_name: ['', [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(25),
+        Validators.pattern('^[a-zA-Z ]+$')
+      ]],
+      last_name: ['', [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(25),
+        Validators.pattern('^[a-zA-Z ]+$')
+      ]],
       gender: ['', Validators.required],
-      dob: ['', Validators.required],
-      phone_number: ['', [Validators.required, Validators.pattern('^[0-9+\\s\\-()]*$')]],
+      dob: ['', [Validators.required, this.dateOfBirthValidator.bind(this)]],
+      phone_number: ['', [
+        Validators.required,
+        Validators.pattern('^\\+?[0-9]{9,15}$')
+      ]],
       theme: ['white theme'],
       language: ['English']
     });
@@ -82,6 +131,9 @@ export class ProfileComponent implements OnInit {
           this.imagePreview = settings.profile_image;
         }
         this.isLoading = false;
+        this.formInitialState = this.profileForm.value;
+        this.profileForm.markAsPristine();
+        this.profileForm.markAsUntouched();
       },
       error: (err) => {
         console.error('Error loading settings:', err);
@@ -94,12 +146,21 @@ export class ProfileComponent implements OnInit {
     const file = event.target.files[0];
     if (file) {
       this.selectedFile = file;
+      this.profileForm.markAsDirty();
       const reader = new FileReader();
       reader.onload = () => {
         this.imagePreview = reader.result as string;
       };
       reader.readAsDataURL(file);
     }
+  }
+
+  isFormChanged(): boolean {
+    return this.profileForm.dirty || this.selectedFile !== null;
+  }
+
+  canSave(): boolean {
+    return this.profileForm.valid && this.isFormChanged();
   }
 
   onSubmit() {
@@ -111,7 +172,6 @@ export class ProfileComponent implements OnInit {
     this.isSaving = true;
     const formValue = this.profileForm.getRawValue();
     
-    // Separate profile data from settings data
     const profileData = {
       first_name: formValue.first_name,
       mid_name: formValue.mid_name,
@@ -128,12 +188,11 @@ export class ProfileComponent implements OnInit {
       settingsData.append('profile_image', this.selectedFile);
     }
 
-    // Update profile and settings in parallel or sequence
     this.authService.updateProfile(profileData).subscribe({
       next: (profileRes) => {
         this.authService.updateSettings(settingsData).subscribe({
           next: (settingsRes) => {
-            this.themeService.setTheme(settingsRes.theme); // Update global theme
+            this.themeService.setTheme(settingsRes.theme);
             const lang = translocoLangFromProfileSetting(settingsRes.language);
             this.transloco.setActiveLang(lang);
             applyDocumentLangDir(lang);
@@ -144,6 +203,9 @@ export class ProfileComponent implements OnInit {
             if (settingsRes.profile_image) {
               this.imagePreview = settingsRes.profile_image;
             }
+            this.formInitialState = this.profileForm.value;
+            this.profileForm.markAsPristine();
+            this.selectedFile = null;
           },
           error: (err) => {
             this.displayToast(this.transloco.translate('profile.toast.settingsPartialFail'));

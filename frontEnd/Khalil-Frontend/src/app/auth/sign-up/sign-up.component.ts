@@ -1,12 +1,13 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoModule } from '@ngneat/transloco';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-sign-up',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoModule],
   templateUrl: './sign-up.component.html',
   styleUrl: './sign-up.component.css'
 })
@@ -14,6 +15,8 @@ export class SignUpComponent {
   signupForm: FormGroup;
   errorMessage: string = '';
   successMessage: string = '';
+  showPassword = false;
+  showConfirmPassword = false;
 
   constructor(
     private fb: FormBuilder,
@@ -21,14 +24,37 @@ export class SignUpComponent {
     private router: Router
   ) {
     this.signupForm = this.fb.group({
-      firstName: ['', Validators.required],
-      middleName: [''],
-      lastName: ['', Validators.required],
-      username: ['', [Validators.required, Validators.minLength(3), Validators.pattern('^[a-zA-Z0-9_]+$')]],
+      firstName: ['', [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(25),
+        Validators.pattern('^[a-zA-Z ]+$')
+      ]],
+      middleName: ['', [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(25),
+        Validators.pattern('^[a-zA-Z ]+$')
+      ]],
+      lastName: ['', [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(25),
+        Validators.pattern('^[a-zA-Z ]+$')
+      ]],
+      username: ['', [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(20),
+        Validators.pattern('^[a-zA-Z0-9_]+$')
+      ]],
       email: ['', [Validators.required, Validators.email]],
-      phone: ['', [Validators.required, Validators.pattern('^[0-9+ ]*$')]],
+      phone: ['', [
+        Validators.required,
+        Validators.pattern('^\\+?[0-9]{9,15}$')
+      ]],
       gender: ['', Validators.required],
-      dob: ['', [Validators.required, this.ageValidator]],
+      dob: ['', [Validators.required, this.ageValidator.bind(this)]],
       password: ['', [
         Validators.required,
         Validators.minLength(8),
@@ -43,16 +69,29 @@ export class SignUpComponent {
       ? null : { 'mismatch': true };
   }
 
-  ageValidator(control: any) {
+  ageValidator(control: AbstractControl): ValidationErrors | null {
     if (!control.value) return null;
     const dob = new Date(control.value);
     const today = new Date();
-    let age = today.getFullYear() - dob.getFullYear();
-    const m = today.getMonth() - dob.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
-        age--;
+    
+    const todayReset = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const dobReset = new Date(dob.getFullYear(), dob.getMonth(), dob.getDate());
+    if (dobReset > todayReset) {
+      return { futureDate: true };
     }
-    return age >= 15 ? null : { 'underage': true };
+
+    let age = today.getFullYear() - dob.getFullYear();
+    const monthDiff = today.getMonth() - dob.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+      age--;
+    }
+    if (age < 10) {
+      return { minAge: { requiredAge: 10, actualAge: age } };
+    }
+    if (age > 130) {
+      return { maxAge: { maxAge: 130, actualAge: age } };
+    }
+    return null;
   }
 
   onSubmit() {
@@ -89,6 +128,14 @@ export class SignUpComponent {
         }
       });
     }
+  }
+
+  togglePasswordVisibility() {
+    this.showPassword = !this.showPassword;
+  }
+
+  toggleConfirmPasswordVisibility() {
+    this.showConfirmPassword = !this.showConfirmPassword;
   }
 }
 

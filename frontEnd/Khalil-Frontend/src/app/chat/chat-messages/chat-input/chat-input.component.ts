@@ -12,12 +12,23 @@ import { TranslocoModule } from '@ngneat/transloco';
 })
 export class ChatInputComponent {
   @Input() message: string = '';
+  @Input() replyToMessage: any = null;
   @Output() messageChange = new EventEmitter<string>();
   @Output() send = new EventEmitter<void>();
+  @Output() cancelReply = new EventEmitter<void>();
 
   onSend() {
-    this.send.emit();
-    this.message = '';
-    this.messageChange.emit(this.message);
+    if (this.message.trim()) {
+      this.send.emit();
+    }
+  }
+
+  onInputChange(val: string) {
+    this.message = val;
+    this.messageChange.emit(val);
+  }
+
+  onCancelReply() {
+    this.cancelReply.emit();
   }
 }
