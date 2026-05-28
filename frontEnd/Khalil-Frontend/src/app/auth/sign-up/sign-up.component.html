@@ -3,102 +3,139 @@
         <div class="auth-card">
             <div class="auth-header">
                 <img src="Khalil_logo.png" alt="Khaleel Logo" class="auth-logo">
-                <h1>Create Account</h1>
-                <p>Join the Khalil community today</p>
+                <h1>{{ 'auth.signup.title' | transloco }}</h1>
+                <p>{{ 'auth.signup.subtitle' | transloco }}</p>
             </div>
 
             <form class="auth-form" [formGroup]="signupForm" (ngSubmit)="onSubmit()">
                 <div class="name-grid">
                     <div class="form-group">
-                        <label for="firstName">First Name</label>
-                        @if (signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched) {
-                        <p class="field-error">Required</p>
+                        <label for="firstName">{{ 'auth.signup.firstName' | transloco }}</label>
+                        @if (signupForm.get('firstName')?.touched && signupForm.get('firstName')?.invalid) {
+                            @if (signupForm.get('firstName')?.hasError('required')) {
+                                <p class="field-error">{{ 'auth.signup.required' | transloco }}</p>
+                            } @else if (signupForm.get('firstName')?.hasError('minlength')) {
+                                <p class="field-error">{{ 'auth.signup.nameMinLength' | transloco }}</p>
+                            } @else if (signupForm.get('firstName')?.hasError('maxlength')) {
+                                <p class="field-error">{{ 'auth.signup.nameMaxLength' | transloco }}</p>
+                            } @else if (signupForm.get('firstName')?.hasError('pattern')) {
+                                <p class="field-error">{{ 'auth.signup.namePattern' | transloco }}</p>
+                            }
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-user"></i>
-                            <input type="text" id="firstName" formControlName="firstName" placeholder="Jane">
+                            <input type="text" id="firstName" formControlName="firstName" [attr.placeholder]="'auth.signup.placeholderFirstName' | transloco">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="middleName">Middle Name</label>
-                        <div class="input-wrapper">
-                            <input type="text" id="middleName" formControlName="middleName" placeholder="Marie">
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="lastName">Last Name</label>
-                        @if (signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched) {
-                        <p class="field-error">Required</p>
+                        <label for="middleName">{{ 'auth.signup.middleName' | transloco }}</label>
+                        @if (signupForm.get('middleName')?.touched && signupForm.get('middleName')?.invalid) {
+                            @if (signupForm.get('middleName')?.hasError('required')) {
+                                <p class="field-error">{{ 'auth.signup.required' | transloco }}</p>
+                            } @else if (signupForm.get('middleName')?.hasError('minlength')) {
+                                <p class="field-error">{{ 'auth.signup.nameMinLength' | transloco }}</p>
+                            } @else if (signupForm.get('middleName')?.hasError('maxlength')) {
+                                <p class="field-error">{{ 'auth.signup.nameMaxLength' | transloco }}</p>
+                            } @else if (signupForm.get('middleName')?.hasError('pattern')) {
+                                <p class="field-error">{{ 'auth.signup.namePattern' | transloco }}</p>
+                            }
                         }
                         <div class="input-wrapper">
-                            <input type="text" id="lastName" formControlName="lastName" placeholder="Doe">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="middleName" formControlName="middleName" [attr.placeholder]="'auth.signup.placeholderMiddleName' | transloco">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">{{ 'auth.signup.lastName' | transloco }}</label>
+                        @if (signupForm.get('lastName')?.touched && signupForm.get('lastName')?.invalid) {
+                            @if (signupForm.get('lastName')?.hasError('required')) {
+                                <p class="field-error">{{ 'auth.signup.required' | transloco }}</p>
+                            } @else if (signupForm.get('lastName')?.hasError('minlength')) {
+                                <p class="field-error">{{ 'auth.signup.nameMinLength' | transloco }}</p>
+                            } @else if (signupForm.get('lastName')?.hasError('maxlength')) {
+                                <p class="field-error">{{ 'auth.signup.nameMaxLength' | transloco }}</p>
+                            } @else if (signupForm.get('lastName')?.hasError('pattern')) {
+                                <p class="field-error">{{ 'auth.signup.namePattern' | transloco }}</p>
+                            }
+                        }
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="lastName" formControlName="lastName" [attr.placeholder]="'auth.signup.placeholderLastName' | transloco">
                         </div>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="email">Email Address</label>
+                    <label for="email">{{ 'auth.signup.emailAddress' | transloco }}</label>
                     @if (signupForm.get('email')?.invalid && signupForm.get('email')?.touched) {
-                    <p class="field-error">Invalid email format</p>
+                    <p class="field-error">{{ 'auth.signup.emailInvalid' | transloco }}</p>
                     }
                     <div class="input-wrapper">
                         <i class="fas fa-envelope"></i>
-                        <input type="email" id="email" formControlName="email" placeholder="email@example.com">
+                        <input type="email" id="email" formControlName="email" [attr.placeholder]="'auth.signup.placeholderEmail' | transloco">
                     </div>
                 </div>
 
                 <div class="grid-2-col">
                     <div class="form-group">
-                        <label for="username">Username</label>
+                        <label for="username">{{ 'auth.signup.username' | transloco }}</label>
                         @if (signupForm.get('username')?.hasError('required') && signupForm.get('username')?.touched) {
-                        <p class="field-error">Required</p>
+                        <p class="field-error">{{ 'auth.signup.required' | transloco }}</p>
                         } @else if (signupForm.get('username')?.hasError('minlength') &&
                         signupForm.get('username')?.touched) {
-                        <p class="field-error">Min 3 chars</p>
+                        <p class="field-error">{{ 'auth.signup.usernameMinLength' | transloco }}</p>
+                        } @else if (signupForm.get('username')?.hasError('maxlength') &&
+                        signupForm.get('username')?.touched) {
+                        <p class="field-error">{{ 'auth.signup.usernameMaxLength' | transloco }}</p>
                         } @else if (signupForm.get('username')?.hasError('pattern') &&
                         signupForm.get('username')?.touched) {
-                        <p class="field-error">No spaces or special charecters allowed, you can only use underscore _
-                        </p>
+                        <p class="field-error">{{ 'auth.signup.usernamePattern' | transloco }}</p>
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-at"></i>
-                            <input type="text" id="username" formControlName="username" placeholder="johndoe2026">
+                            <input type="text" id="username" formControlName="username" [attr.placeholder]="'auth.signup.placeholderUsername' | transloco">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="phone">Phone Number</label>
+                        <label for="phone">{{ 'auth.signup.phone' | transloco }}</label>
                         @if (signupForm.get('phone')?.invalid && signupForm.get('phone')?.touched) {
-                        <p class="field-error">Invalid phone</p>
+                        <p class="field-error">{{ 'auth.signup.phoneInvalid' | transloco }}</p>
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-phone"></i>
-                            <input type="tel" id="phone" formControlName="phone" placeholder="+962 79 1234567">
+                            <input type="tel" id="phone" formControlName="phone" [attr.placeholder]="'auth.signup.placeholderPhone' | transloco">
                         </div>
                     </div>
                 </div>
 
                 <div class="grid-2-col">
                     <div class="form-group">
-                        <label for="gender">Gender</label>
+                        <label for="gender">{{ 'auth.signup.gender' | transloco }}</label>
                         @if (signupForm.get('gender')?.invalid && signupForm.get('gender')?.touched) {
-                        <p class="field-error">Required</p>
+                        <p class="field-error">{{ 'auth.signup.required' | transloco }}</p>
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-venus-mars"></i>
                             <select id="gender" formControlName="gender" class="custom-select">
-                                <option value="" disabled selected>Select Gender</option>
-                                <option value="male">Male</option>
-                                <option value="female">Female</option>
+                                <option value="" disabled selected>{{ 'auth.signup.selectGender' | transloco }}</option>
+                                <option value="male">{{ 'auth.signup.male' | transloco }}</option>
+                                <option value="female">{{ 'auth.signup.female' | transloco }}</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="dob">Date of Birth</label>
-                        @if (signupForm.get('dob')?.hasError('required') && signupForm.get('dob')?.touched) {
-                        <p class="field-error">Required</p>
-                        } @else if (signupForm.get('dob')?.hasError('underage') && signupForm.get('dob')?.touched) {
-                        <p class="field-error">You must be at least 15 years old</p>
+                        <label for="dob">{{ 'auth.signup.dob' | transloco }}</label>
+                        @if (signupForm.get('dob')?.touched && signupForm.get('dob')?.invalid) {
+                            @if (signupForm.get('dob')?.hasError('required')) {
+                                <p class="field-error">{{ 'auth.signup.required' | transloco }}</p>
+                            } @else if (signupForm.get('dob')?.hasError('futureDate')) {
+                                <p class="field-error">{{ 'auth.signup.futureDateError' | transloco }}</p>
+                            } @else if (signupForm.get('dob')?.hasError('minAge')) {
+                                <p class="field-error">{{ 'auth.signup.ageMinError' | transloco }}</p>
+                            } @else if (signupForm.get('dob')?.hasError('maxAge')) {
+                                <p class="field-error">{{ 'auth.signup.ageMaxError' | transloco }}</p>
+                            }
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-calendar-alt"></i>
@@ -109,26 +146,27 @@
 
                 <div class="grid-2-col">
                     <div class="form-group">
-                        <label for="password">Password</label>
+                        <label for="password">{{ 'auth.signup.password' | transloco }}</label>
                         @if (signupForm.get('password')?.invalid && signupForm.get('password')?.touched) {
-                        <p class="field-error">Must have 8+ chars, capital and small letter, number, and special
-                            charecter</p>
+                        <p class="field-error">{{ 'auth.signup.passwordInvalid' | transloco }}</p>
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-lock"></i>
-                            <input type="password" id="password" formControlName="password" placeholder="••••••••">
+                            <input [type]="showPassword ? 'text' : 'password'" id="password" formControlName="password" class="password-input" [attr.placeholder]="'auth.signup.placeholderPassword' | transloco">
+                            <i class="fas toggle-password" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword" (click)="togglePasswordVisibility()"></i>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="confirm-password">Confirm Password</label>
+                        <label for="confirm-password">{{ 'auth.signup.confirmPassword' | transloco }}</label>
                         @if (signupForm.hasError('mismatch') && signupForm.get('confirmPassword')?.touched) {
-                        <p class="field-error">Passwords match required</p>
+                        <p class="field-error">{{ 'auth.signup.passwordMismatch' | transloco }}</p>
                         }
                         <div class="input-wrapper">
                             <i class="fas fa-lock"></i>
-                            <input type="password" id="confirm-password" formControlName="confirmPassword"
-                                placeholder="••••••••">
+                            <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirm-password" formControlName="confirmPassword" class="password-input"
+                                [attr.placeholder]="'auth.signup.placeholderPassword' | transloco">
+                            <i class="fas toggle-password" [class.fa-eye]="!showConfirmPassword" [class.fa-eye-slash]="showConfirmPassword" (click)="toggleConfirmPasswordVisibility()"></i>
                         </div>
                     </div>
                 </div>
@@ -145,12 +183,12 @@
                 }
 
                 <button type="submit" class="btn btn-primary auth-submit" [disabled]="signupForm.invalid">
-                    Sign Up
+                    {{ 'auth.signup.submitButton' | transloco }}
                 </button>
             </form>
 
             <div class="auth-footer">
-                <p>Already have an account? <a routerLink="/signin">Sign In</a></p>
+                <p>{{ 'auth.signup.haveAccount' | transloco }} <a routerLink="/signin">{{ 'auth.signup.signinLink' | transloco }}</a></p>
             </div>
         </div>
     </div>

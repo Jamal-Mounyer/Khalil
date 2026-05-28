@@ -2,32 +2,31 @@
   <div class="header-top">
     <div class="title-group">
       <h2>{{ 'chats.conversations' | transloco }}</h2>
-      <button type="button" *ngIf="currentUser?.role === 'cu'" class="create-group-icon-btn" (click)="openCreateGroupModal()"
-        [attr.title]="'chats.createCourseGroupTitle' | transloco">
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          stroke-linejoin="round" viewBox="0 0 24 24">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-          <circle cx="9" cy="7" r="4"></circle>
-          <line x1="19" y1="8" x2="19" y2="14"></line>
-          <line x1="16" y1="11" x2="22" y2="11"></line>
-        </svg>
+      <button type="button" class="create-group-icon-btn" (click)="openCreateGroupModal()"
+        [attr.title]="isCertifiedUser() ? ('chats.createCourseGroupTitle' | transloco) : ('chats.createStandaloneTitle' | transloco)">
+        <img src="/group_add.svg" [attr.alt]="'chats.blockedUsersTitle' | transloco" />
       </button>
     </div>
     <div style="display: flex; gap: 8px;">
-      <button type="button" class="new-chat-btn" (click)="openBlocklistModal()" [attr.title]="'chats.blockedUsersTitle' | transloco"
+      <button type="button" class="new-chat-btn" (click)="openBlocklistModal()"
+        [attr.title]="'chats.blockedUsersTitle' | transloco"
         style="background: transparent; border: 1px solid var(--border-color);">
         <img src="/blocked.svg" [attr.alt]="'chats.blockedUsersTitle' | transloco" />
       </button>
-      <button type="button" class="new-chat-btn" (click)="openNewChatModal()" [attr.title]="'chats.newChatTitleBtn' | transloco">
-        <img src="/add.svg" [attr.alt]="'chats.newChatTitleBtn' | transloco" />
+      <button type="button" class="new-chat-btn" (click)="openNewChatModal()"
+        [attr.title]="'chats.newChatTitleBtn' | transloco">
+        <img src="/search.svg" [attr.alt]="'chats.newChatTitleBtn' | transloco" />
       </button>
     </div>
   </div>
 </div>
 <div class="tabs-container">
-  <button type="button" class="tab-btn" [class.active]="activeTab === 'dm'" (click)="setTab('dm')">{{ 'chats.tabPrivate' | transloco }}</button>
-  <button type="button" class="tab-btn" [class.active]="activeTab === 'groups'" (click)="setTab('groups')">{{ 'chats.tabGroupsList' | transloco }}</button>
-  <button type="button" class="tab-btn" [class.active]="activeTab === 'explore'" (click)="setTab('explore')">{{ 'chats.tabExplore' | transloco }}</button>
+  <button type="button" class="tab-btn" [class.active]="activeTab === 'dm'" (click)="setTab('dm')">{{ 'chats.tabPrivate'
+    | transloco }}</button>
+  <button type="button" class="tab-btn" [class.active]="activeTab === 'groups'" (click)="setTab('groups')">{{
+    'chats.tabGroupsList' | transloco }}</button>
+  <button type="button" class="tab-btn" [class.active]="activeTab === 'explore'" (click)="setTab('explore')">{{
+    'chats.tabExplore' | transloco }}</button>
 </div>
 
 <div class="scrollable-list"
@@ -36,16 +35,31 @@
   <ng-container *ngIf="activeTab === 'dm'">
     <div *ngFor="let chat of data.chats" class="contact-item"
       [class.active]="activeChat?.id === chat.id && !activeChat?.group_name" (click)="selectChat(chat)">
-      <div class="avatar-wrapper">
-        <div class="avatar">
-          <img [src]="identityService.getUserAvatar(getOtherUserId(chat))" [attr.alt]="'chats.avatarAlt' | transloco" />
+
+      <ng-container *ngIf="!identityService.hasUser(getOtherUserId(chat)); else loadedChat">
+        <div class="avatar-wrapper">
+          <div class="avatar loading-skeleton"></div>
         </div>
-      </div>
-      <div class="contact-info">
-        <h4>{{getDisplayName(chat)}}</h4>
-      </div>
+        <div class="contact-info">
+          <div class="skeleton-text"></div>
+        </div>
+      </ng-container>
+
+      <ng-template #loadedChat>
+        <div class="avatar-wrapper">
+          <div class="avatar">
+            <img [src]="identityService.getUserAvatar(getOtherUserId(chat))"
+              [attr.alt]="'chats.avatarAlt' | transloco" />
+          </div>
+        </div>
+        <div class="contact-info">
+          <h4>{{getDisplayName(chat)}}</h4>
+        </div>
+      </ng-template>
+
       <div class="meta">
         <span class="time">{{chat.created_at | date:'shortTime'}}</span>
+        <span class="unread-dot" *ngIf="chatService.hasUnread(chat.id, false)"></span>
       </div>
     </div>
     <div *ngIf="!data.chats || data.chats.length === 0" class="empty-state">
@@ -58,8 +72,7 @@
       [class.active]="activeChat?.id === group.id && activeChat?.group_name" (click)="selectChat(group)">
       <div class="avatar-wrapper">
         <div class="avatar group-avatar">
-          <img src="https://ui-avatars.com/api/?name={{group.group_name}}&background=c19a4e&color=fff&bold=true"
-            [attr.alt]="'chats.groupAvatarAlt' | transloco" />
+          <img [src]="getGroupAvatarUrl(group)" [attr.alt]="'chats.groupAvatarAlt' | transloco" />
         </div>
       </div>
       <div class="contact-info">
@@ -68,6 +81,7 @@
       </div>
       <div class="meta">
         <span class="time">{{ 'chats.memberBadge' | transloco }}</span>
+        <span class="unread-dot" *ngIf="chatService.hasUnread(group.id, true)"></span>
       </div>
     </div>
     <div *ngIf="!data.joinedGroups || data.joinedGroups.length === 0" class="empty-state">
@@ -80,8 +94,7 @@
       [class.active]="activeChat?.id === group.id && activeChat?.group_name" (click)="onGroupClick(group)">
       <div class="avatar-wrapper">
         <div class="avatar group-avatar" [class.joined]="isJoined(group.id) | async">
-          <img src="https://ui-avatars.com/api/?name={{group.group_name}}&background=c19a4e&color=fff&bold=true"
-            [attr.alt]="'chats.groupAvatarAlt' | transloco" />
+          <img [src]="getGroupAvatarUrl(group)" [attr.alt]="'chats.groupAvatarAlt' | transloco" />
         </div>
       </div>
       <div class="contact-info">
@@ -124,12 +137,19 @@
       <div class="members-list" *ngIf="!isLoadingBlocklist && blockedUsersList.length > 0">
         <div class="blocklist-item" *ngFor="let blocked of blockedUsersList">
           <div class="blocklist-user-info">
-            <div class="blocklist-avatar">
-              <img [src]="identityService.getUserAvatar(blocked.blocked_user_id)" [attr.alt]="'chats.avatarAlt' | transloco">
-            </div>
-            <span class="blocklist-username">
-              {{ blocked.blocked_username || identityService.getUserName(blocked.blocked_user_id) }}
-            </span>
+            <ng-container *ngIf="!identityService.hasUser(blocked.blocked_user_id); else loadedBlocked">
+              <div class="blocklist-avatar loading-skeleton"></div>
+              <div class="skeleton-text" style="width: 100px; height: 14px;"></div>
+            </ng-container>
+            <ng-template #loadedBlocked>
+              <div class="blocklist-avatar">
+                <img [src]="identityService.getUserAvatar(blocked.blocked_user_id)"
+                  [attr.alt]="'chats.avatarAlt' | transloco">
+              </div>
+              <span class="blocklist-username">
+                {{ blocked.blocked_username || identityService.getUserName(blocked.blocked_user_id) }}
+              </span>
+            </ng-template>
           </div>
           <button type="button" class="unblock-action-btn" (click)="unblockUser(blocked.blocked_user_id)">
             {{ 'chats.unblock' | transloco }}
@@ -143,13 +163,12 @@
 <div class="modal-overlay" *ngIf="showJoinModal" (click)="cancelJoin()">
   <div class="modal-content join-modal" (click)="$event.stopPropagation()">
     <div class="community-icon-large">
-      <img
-        src="https://ui-avatars.com/api/?name={{groupToJoin?.group_name}}&background=c19a4e&color=fff&size=128&bold=true"
-        [attr.alt]="'chats.groupAvatarAlt' | transloco" />
+      <img [src]="getGroupAvatarUrl(groupToJoin)" [attr.alt]="'chats.groupAvatarAlt' | transloco" />
     </div>
 
     <h3>{{ 'chats.joinCommunityTitle' | transloco }}</h3>
-    <p>{{ 'chats.joinIntroBefore' | transloco }}<strong>{{groupToJoin?.group_name}}</strong>{{ 'chats.joinIntroAfter' | transloco }}</p>
+    <p>{{ 'chats.joinIntroBefore' | transloco }}<strong>{{groupToJoin?.group_name}}</strong>{{ 'chats.joinIntroAfter' |
+      transloco }}</p>
 
     <div class="modal-actions full-width">
       <button type="button" class="cancel-btn" (click)="cancelJoin()">{{ 'chats.maybeLater' | transloco }}</button>
@@ -163,27 +182,49 @@
 <div class="modal-overlay" *ngIf="showCreateGroupModal" (click)="closeCreateGroupModal()">
   <div class="modal-content create-modal" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3>{{ 'chats.createGroupModalTitle' | transloco }}</h3>
+      <h3>{{ isCertifiedUser() ? ('chats.createGroupModalTitle' | transloco) : ('chats.createStandaloneTitle' |
+        transloco) }}</h3>
       <button type="button" class="close-modal-btn" (click)="closeCreateGroupModal()">&times;</button>
     </div>
     <div class="modal-body">
+      <ng-container *ngIf="isCertifiedUser()">
+        <div class="form-group">
+          <label>{{ 'chats.labelSelectCourse' | transloco }}</label>
+          <select [(ngModel)]="selectedCourseId">
+            <option [ngValue]="null">{{ 'chats.selectCoursePlaceholder' | transloco }}</option>
+            <option *ngFor="let course of courses" [ngValue]="course.id">{{course.title}}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>{{ 'chats.labelCustomGroupName' | transloco }}</label>
+          <input type="text" [(ngModel)]="newGroupName" [attr.placeholder]="'chats.customGroupPlaceholder' | transloco">
+        </div>
+        <div class="modal-actions full-width">
+          <button type="button" class="cancel-btn" (click)="closeCreateGroupModal()">{{ 'chats.cancel' | transloco
+            }}</button>
+          <button type="button" class="join-confirm-btn" (click)="createCourseGroup()"
+            [disabled]="!selectedCourseId || isCreating">
+            {{ isCreating ? ('chats.creating' | transloco) : ('chats.createGroupBtn' | transloco) }}
+          </button>
+        </div>
+
+        <hr class="section-divider">
+      </ng-container>
+
+      <h4 class="standalone-section-title">{{ 'chats.createStandaloneTitle' | transloco }}</h4>
       <div class="form-group">
-        <label>{{ 'chats.labelSelectCourse' | transloco }}</label>
-        <select [(ngModel)]="selectedCourseId">
-          <option [ngValue]="null">{{ 'chats.selectCoursePlaceholder' | transloco }}</option>
-          <option *ngFor="let course of courses" [ngValue]="course.id">{{course.title}}</option>
-        </select>
+        <label>{{ 'chats.labelStandaloneGroupName' | transloco }}</label>
+        <input type="text" [(ngModel)]="standaloneGroupName"
+          [attr.placeholder]="'chats.standaloneGroupPlaceholder' | transloco">
       </div>
-      <div class="form-group">
-        <label>{{ 'chats.labelCustomGroupName' | transloco }}</label>
-        <input type="text" [(ngModel)]="newGroupName" [attr.placeholder]="'chats.customGroupPlaceholder' | transloco">
+      <div class="modal-actions full-width">
+        <button type="button" class="cancel-btn" (click)="closeCreateGroupModal()">{{ 'chats.cancel' | transloco
+          }}</button>
+        <button type="button" class="join-confirm-btn" (click)="createStandaloneGroup()"
+          [disabled]="!standaloneGroupName.trim() || isCreatingStandalone">
+          {{ isCreatingStandalone ? ('chats.creating' | transloco) : ('chats.createStandaloneBtn' | transloco) }}
+        </button>
       </div>
-    </div>
-    <div class="modal-actions full-width">
-      <button type="button" class="cancel-btn" (click)="closeCreateGroupModal()">{{ 'chats.cancel' | transloco }}</button>
-      <button type="button" class="join-confirm-btn" (click)="createCourseGroup()" [disabled]="!selectedCourseId || isCreating">
-        {{ isCreating ? ('chats.creating' | transloco) : ('chats.createGroupBtn' | transloco) }}
-      </button>
     </div>
   </div>
 </div>

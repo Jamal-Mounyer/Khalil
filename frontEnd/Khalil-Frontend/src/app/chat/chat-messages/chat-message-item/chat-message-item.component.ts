@@ -16,14 +16,22 @@ export class ChatMessageItemComponent {
   @Input() currentUser: any;
   @Input() isSelected: boolean = false;
   @Input() isGroup: boolean = false;
+  @Input() repliedMessage: Message | null = null;
+  @Input() repliedSenderName: string = '';
 
   @Output() messageClicked = new EventEmitter<void>();
   @Output() reportClicked = new EventEmitter<Event>();
+  @Output() replyClicked = new EventEmitter<Message>();
 
   constructor(public identityService: IdentityService) {}
 
   onMessageClick() { this.messageClicked.emit(); }
   onReportClick(event: Event) {
     this.reportClicked.emit(event);
+  }
+
+  onReplyClick(event: Event) {
+    event.stopPropagation();
+    this.replyClicked.emit(this.msg);
   }
 }

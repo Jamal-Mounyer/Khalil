@@ -22,7 +22,7 @@ export class CuRequestComponent {
     private authService: AuthService,
     private router: Router,
     private transloco: TranslocoService
-  ) {}
+  ) { }
 
   onFileSelected(event: any): void {
     const file = event.target.files[0];
@@ -47,8 +47,6 @@ export class CuRequestComponent {
         this.successMessage = this.transloco.translate('cuRequest.successMessage');
         this.loading = false;
         this.selectedFile = null;
-        // Optionally redirect after a delay
-        setTimeout(() => this.router.navigate(['/profile']), 3000);
       },
       error: (err) => {
         console.error('Error submitting request:', err);

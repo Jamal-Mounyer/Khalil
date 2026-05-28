@@ -22,7 +22,10 @@
                         </div>
                         <div class="lesson-info">
                             <h4>{{ el.title }}</h4>
-                            <span class="lesson-type">{{ elementTypeLabel(el.type) }}</span>
+                            <div class="lesson-meta">
+                                <span class="lesson-type">{{ elementTypeLabel(el.type) }}</span>
+                                <span class="lesson-status">{{ lessonStatusLabel(el.status) }}</span>
+                            </div>
                         </div>
                         <div class="btn-play">
                             <span>▶</span>

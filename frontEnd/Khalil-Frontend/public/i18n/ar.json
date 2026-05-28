@@ -47,6 +47,7 @@
     "linkBecomeCertified": "كن مستخدماً معتمداً",
     "linkReport": "إبلاغ",
     "linkPrivacy": "سياسة الخصوصية",
+    "linkAbout": "من نحن",
     "stayConnectedText": "انضم إلى مجتمعنا للحصول على آخر التحديثات.",
     "newsletterPlaceholder": "البريد الإلكتروني",
     "newsletterJoin": "انضم",
@@ -73,6 +74,12 @@
     "genderFemale": "أنثى",
     "fieldRequired": "مطلوب",
     "fieldInvalidPhone": "رقم هاتف غير صالح",
+    "ageMinError": "يجب أن يكون عمرك {{ min }} سنة على الأقل",
+    "ageMaxError": "لا يمكن أن يتجاوز العمر {{ max }} سنة",
+    "fieldMinLength": "يجب أن يكون الاسم حرفين على الأقل",
+    "fieldMaxLength": "لا يمكن أن يتجاوز الاسم 25 حرفاً",
+    "fieldInvalidNamePattern": "يجب أن يحتوي الاسم على أحرف ومسافات فقط",
+    "fieldFutureDateError": "لا يمكن أن يكون تاريخ الميلاد في المستقبل",
     "settingsTitle": "إعدادات متقدمة",
     "settingsSubtitle": "خصّص تجربتك",
     "labelTheme": "تفضيل المظهر",
@@ -99,6 +106,62 @@
       "deleteFailed": "فشل حذف الحساب. حاول مرة أخرى."
     }
   },
+  "auth": {
+    "signup": {
+      "title": "إنشاء حساب",
+      "subtitle": "انضم إلى مجتمع خليل اليوم",
+      "firstName": "الاسم الأول",
+      "placeholderFirstName": "سارة",
+      "middleName": "اسم الأب",
+      "placeholderMiddleName": "يوسف",
+      "lastName": "اسم العائلة",
+      "placeholderLastName": "عبدالله",
+      "emailAddress": "عنوان البريد الإلكتروني",
+      "placeholderEmail": "email@example.com",
+      "emailInvalid": "صيغة البريد الإلكتروني غير صحيحة",
+      "username": "اسم المستخدم",
+      "placeholderUsername": "johndoe2026",
+      "required": "مطلوب",
+      "usernameMinLength": "حرفين على الأقل",
+      "usernameMaxLength": "20 حرفاً كحد أقصى",
+      "usernamePattern": "لا توجد مسافات أو أحرف خاصة مسموح بها، يمكنك استخدام الشرطة السفلية فقط _",
+      "nameMinLength": "حرفين على الأقل",
+      "nameMaxLength": "25 حرفاً كحد أقصى",
+      "namePattern": "يجب أن يحتوي الاسم على أحرف ومسافات فقط",
+      "phone": "رقم الهاتف",
+      "placeholderPhone": "+962 791234567",
+      "phoneInvalid": "رقم هاتف غير صالح (يجب أن يحتوي على 9 إلى 15 رقماً)",
+      "gender": "الجنس",
+      "selectGender": "اختر الجنس",
+      "male": "ذكر",
+      "female": "أنثى",
+      "dob": "تاريخ الميلاد",
+      "ageMinError": "يجب أن يكون عمرك 10 سنوات على الأقل",
+      "ageMaxError": "لا يمكن أن يتجاوز العمر 130 سنة",
+      "futureDateError": "لا يمكن أن يكون تاريخ الميلاد في المستقبل",
+      "password": "كلمة المرور",
+      "placeholderPassword": "••••••••",
+      "passwordInvalid": "يجب أن تحتوي على 8 أحرف على الأقل، حرف كبير وصغير، رقم وحرف خاص",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "passwordMismatch": "تطابق كلمات المرور مطلوب",
+      "submitButton": "إنشاء حساب",
+      "haveAccount": "هل لديك حساب بالفعل؟",
+      "signinLink": "تسجيل الدخول"
+    },
+    "signin": {
+      "title": "أهلا بك مجددا",
+      "subtitle": "سجّل الدخول إلى حسابك في خليل",
+      "usernamePlaceholder": "اسم المستخدم أو البريد الإلكتروني",
+      "required": "مطلوب",
+      "password": "كلمة المرور",
+      "placeholderPassword": "••••••••",
+      "forgotPassword": "هل نسيت كلمة المرور؟",
+      "submitButton": "تسجيل الدخول",
+      "submitting": "جاري تسجيل الدخول...",
+      "noAccount": "ليس لديك حساب؟",
+      "signupLink": "إنشاء حساب"
+    }
+  },
   "calendar": {
     "titleIslamic": "التقويم ",
     "titleCalendar": "الإسلامي",
@@ -113,6 +176,30 @@
       "thu": "الخميس",
       "fri": "الجمعة",
       "sat": "السبت"
+    },
+    "months": {
+      "1": "محرّم",
+      "2": "صفر",
+      "3": "ربيع الأول",
+      "4": "ربيع الثاني",
+      "5": "جمادى الأولى",
+      "6": "جمادى الثاني",
+      "7": "رجب",
+      "8": "شعبان",
+      "9": "رمضان",
+      "10": "شوّال",
+      "11": "ذو القعدة",
+      "12": "ذو الحجة"
+    },
+    "events": {
+      "Hajj": "الحج",
+      "Eid-ul-Adha": "عيد الأضحى",
+      "Lailat-ul-Qadr": "ليلة القدر",
+      "Eid-ul-Fitr": "عيد الفطر",
+      "firstDayOfRamadan": "أول أيام رمضان",
+      "beginningOfHolyMonths": "بداية الأشهر الحرم",
+      "endOfHolyMonths": "نهاية الأشهر الحرم",
+      "Ashura": "عاشوراء"
     }
   },
   "chats": {
@@ -167,6 +254,11 @@
     "toastGroupCreated": "تم إنشاء مجموعة محادثة المساق بنجاح!",
     "errorCreateGroup": "فشل إنشاء المجموعة.",
     "errorGroupExists": "المجموعة موجودة مسبقاً",
+    "createStandaloneTitle": "إنشاء مجموعة",
+    "labelStandaloneGroupName": "اسم المجموعة",
+    "standaloneGroupPlaceholder": "مثال: حلقة دراسة الأخوات",
+    "createStandaloneBtn": "إنشاء مجموعة",
+    "errorGroupNameRequired": "يرجى إدخال اسم المجموعة.",
     "errorLoadBlocklist": "تعذّر تحميل قائمة الحظر.",
     "errorUnblock": "تعذّر إلغاء حظر المستخدم.",
     "messages": {
@@ -178,6 +270,7 @@
       "loadingHistory": "جاري تحميل السجل...",
       "emptyPrivateHint": "ابدأ محادثة خاصة.",
       "welcomeGroup": "مرحباً بك في {{name}}!",
+      "unreadDivider": "لديك {{ count }} رسائل غير مقروءة",
       "messagePlaceholder": "اكتب رسالة...",
       "report": "إبلاغ",
       "announcementOnly": "يمكن للمسؤولين فقط إرسال الرسائل إلى هذه المجموعة.",
@@ -193,6 +286,8 @@
       "settingsAdminOnly": "يمكن لمالك المجموعة أو المسؤولين فقط تغيير الإعدادات.",
       "settingClosedEnroll": "التسجيل مغلق",
       "settingAdminOnlyChat": "محادثة للمسؤولين فقط",
+      "labelGroupThumbnail": "صورة المجموعة",
+      "uploadThumbnail": "انقر للتحميل",
       "labelRenameGroup": "إعادة تسمية المجموعة",
       "renamePlaceholder": "اسم المجموعة",
       "saveSettings": "حفظ الإعدادات",
@@ -237,6 +332,9 @@
     "btnEnroll": "سجّل",
     "btnStartLearning": "ابدأ التعلّم",
     "btnUnenroll": "إلغاء التسجيل",
+    "courseChats": "مجموعات نقاش المساق",
+    "joinGroupTitle": "الانضمام لمجموعة النقاش",
+    "joinGroupConfirm": "هل ترغب في الانضمام لمجموعة النقاش الخاصة بهذا المساق؟",
     "detailsLoading": "جاري تحميل تفاصيل المساق...",
     "syllabusTitle": "دروس المساق",
     "syllabusIconAlt": "المنهج",
@@ -249,6 +347,13 @@
     "typeQuiz": "اختبار",
     "lessonLoading": "جاري تحميل الدرس...",
     "backToCourse": "← العودة إلى المساق",
+    "lessonStatusLabel": "حالة الدرس",
+    "status": {
+      "notStarted": "لم يبدأ",
+      "inProgress": "قيد التقدّم",
+      "finished": "مكتمل",
+      "skipped": "تم تخطيه"
+    },
     "videoNotSupported": "متصفحك لا يدعم تشغيل الفيديو.",
     "audioNotSupported": "متصفحك لا يدعم عنصر الصوت.",
     "documentCardTitle": "مورد مستند",
@@ -361,5 +466,17 @@
     "welcomeMessage": "مرحباً! أنا خليل AI. كيف يمكنني مساعدتك اليوم؟",
     "errorMessage": "عذراً، أواجه مشكلة في الاتصال بالخادم الآن. يرجى المحاولة مرة أخرى لاحقاً.",
     "reportSuccess": "تم الإبلاغ بنجاح"
+  },
+  "about": {
+    "title": "من نحن",
+    "subtitle": "مهمة المنصة والمطورون",
+    "mission": {
+      "title": "رسالتنا",
+      "content": "خليل هي منصّة رقمية حديثة مصممة لتعزيز النمو الروحي، والتعلّم الإسلامي العميق، وبناء علاقات مجتمعية حقيقية. هدفنا هو جعل التعليم الديني والدعم المجتمعي في متناول الجميع، في أي مكان وفي أي وقت."
+    },
+    "developers": {
+      "title": "مطورون التطبيقات",
+      "subtitle": "مصمم للفرق الحديثة على الويب والهاتف المحمول، ويقدّم تجربة تعلم إسلامي قابلة للتوسع."
+    }
   }
 }

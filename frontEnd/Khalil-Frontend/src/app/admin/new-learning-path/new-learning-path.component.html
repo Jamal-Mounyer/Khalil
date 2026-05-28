@@ -11,6 +11,13 @@
                 <textarea [(ngModel)]="form.description" rows="3"
                     placeholder="Describe the learning path..."></textarea>
             </div>
+            <div class="form-field">
+                <label>Image</label>
+                <input type="file" accept="image/*" (change)="onFileSelected($event)">
+                <div class="image-preview" *ngIf="imagePreview">
+                    <img [src]="getImagePreview()" alt="Selected thumbnail preview">
+                </div>
+            </div>
         </div>
         <div class="modal-footer">
             <button class="btn btn-outline" (click)="onCancel()">Cancel</button>

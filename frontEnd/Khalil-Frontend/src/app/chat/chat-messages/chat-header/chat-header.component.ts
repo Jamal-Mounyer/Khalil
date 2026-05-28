@@ -23,6 +23,19 @@ export class ChatHeaderComponent {
 
   constructor(public identityService: IdentityService) {}
 
+  public getGroupAvatarUrl(): string {
+    if (!this.activeChat || !this.activeChat.group_name) {
+      return this.identityService.getGroupAvatarUrl('');
+    }
+
+    const groupImage = this.activeChat.group_icon_url || this.activeChat.group_icon;
+    if (groupImage) {
+      return groupImage.startsWith('http') ? groupImage : `http://127.0.0.1:8000${groupImage}`;
+    }
+
+    return this.identityService.getGroupAvatarUrl(this.activeChat.group_name);
+  }
+
   onBack() { this.backClicked.emit(); }
   onToggleGroupInfo() { this.toggleGroupInfo.emit(); }
   onTogglePrivateOptions() { this.togglePrivateOptions.emit(); }

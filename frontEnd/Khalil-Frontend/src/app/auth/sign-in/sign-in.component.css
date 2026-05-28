@@ -267,6 +267,21 @@
     }
 }
 
+.input-wrapper i.toggle-password {
+    left: auto;
+    right: 1.25rem;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.input-wrapper i.toggle-password:hover {
+    color: #016b47;
+}
+
+.input-wrapper input.password-input {
+    padding-right: 3rem;
+}
+
 @media (max-width: 640px) {
     .auth-card {
         padding: 2rem;

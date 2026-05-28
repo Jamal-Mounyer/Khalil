@@ -16,13 +16,32 @@
     </label>
   </div>
   <div class="setting-row">
-    <label>{{ 'chats.messages.labelRenameGroup' | transloco }}</label>
-    <input type="text" [(ngModel)]="groupNameInput" [attr.placeholder]="'chats.messages.renamePlaceholder' | transloco" />
+    <label>{{ 'chats.messages.labelGroupThumbnail' | transloco }}</label>
+    <div class="image-upload-wrapper">
+      <div class="image-preview-container" (click)="fileInput.click()">
+        <img *ngIf="groupThumbnailPreview" [src]="groupThumbnailPreview" [attr.alt]="'Group Thumbnail'" class="thumbnail-preview">
+        <div *ngIf="!groupThumbnailPreview" class="placeholder-thumbnail">
+          <i class="fas fa-image"></i>
+          <p>{{ 'chats.messages.uploadThumbnail' | transloco }}</p>
+        </div>
+        <div class="image-overlay">
+          <i class="fas fa-camera"></i>
+        </div>
+      </div>
+      <input #fileInput type="file" (change)="onGroupThumbnailSelected($event)" accept="image/*" style="display: none;">
+    </div>
   </div>
   <div class="setting-actions">
     <button type="button" class="save-btn" (click)="saveGroupSettings()" [disabled]="isSavingGroupSettings">
       {{ isSavingGroupSettings ? ('chats.messages.savingSettings' | transloco) : ('chats.messages.saveSettings' | transloco) }}
     </button>
+  </div>
+  <hr />
+  <div class="setting-row">
+    <label>{{ 'chats.messages.labelRenameGroup' | transloco }}</label>
+    <input type="text" [(ngModel)]="groupNameInput" [attr.placeholder]="'chats.messages.renamePlaceholder' | transloco" />
+  </div>
+  <div class="setting-actions">
     <button type="button" class="rename-btn" (click)="renameGroup()" [disabled]="groupNameInput.trim().length === 0">
       {{ 'chats.messages.renameGroupBtn' | transloco }}
     </button>

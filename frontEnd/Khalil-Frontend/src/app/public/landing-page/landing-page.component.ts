@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { Subscription } from 'rxjs';
 import { applyDocumentLangDir } from '../../i18n/profile-language';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-landing-page',
@@ -22,6 +23,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   constructor(
     private http: HttpClient,
     private transloco: TranslocoService,
+    public authService: AuthService,
   ) {}
 
   ngOnInit() {

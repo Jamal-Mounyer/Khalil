@@ -43,6 +43,15 @@
     margin-bottom: 2rem;
 }
 
+.search-card {
+    margin-bottom: 1rem;
+}
+
+.search-input:focus {
+    border-color: #014d33;
+    box-shadow: 0 0 0 3px rgba(1, 77, 51, 0.12);
+}
+
 .create-form-card h3 {
     margin: 0 0 1rem 0;
     font-size: 1rem;

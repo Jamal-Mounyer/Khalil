@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, EMPTY } from 'rxjs';
+import { Observable, EMPTY, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Chat, GroupChat, Message } from './chat.service';
 
@@ -70,6 +70,14 @@ export class ChatApiService {
     return this.http.post<any>(`${this.apiUrl}/group-chat/${groupId}/join/`, {}, { headers: this.getHeaders() });
   }
 
+  public leaveGroup(groupId: number): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/group-chat/${groupId}/quit/`, { headers: this.getHeaders() });
+  }
+
+  public createGroup(groupName: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/group-chat/`, { group_name: groupName, type: 'group' }, { headers: this.getHeaders() });
+  }
+
   public getPrivateChatById(id: number): Observable<Chat> {
     return this.http.get<Chat>(`${this.apiUrl}/private-chat/${id}/`, { headers: this.getHeaders() });
   }
@@ -102,5 +110,30 @@ export class ChatApiService {
 
   public fetchBlockedMembers(groupId: number): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/group-chat/${groupId}/blocked-members/`, { headers: this.getHeaders() });
+  }
+
+  public fetchPrivateUnreadMessages(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/private-chat/unread-messages/`, { headers: this.getHeaders() });
+  }
+
+  public fetchGroupUnreadMessages(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/group-chat/unread-messages/`, { headers: this.getHeaders() });
+  }
+
+  public markPrivateMessageAsRead(chatId: number, messageId: number): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/private-chat/${chatId}/mark-read/`, { message_id: messageId }, { headers: this.getHeaders() });
+  }
+
+  public markGroupMessageAsRead(groupId: number, messageId: number): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/group-chat/${groupId}/mark-read/`, { message_id: messageId }, { headers: this.getHeaders() });
+  }
+
+  public getGroupSettings(groupId: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/group-chat/${groupId}/settings/`, { headers: this.getHeaders() }).pipe(
+      catchError(err => {
+        console.error(`Error fetching settings for group ${groupId}:`, err);
+        return of(null);
+      })
+    );
   }
 }

@@ -25,13 +25,13 @@ export class ChatsComponent implements OnInit, OnDestroy {
 
   showNewChatModal: boolean = false;
   searchType: 'user' | 'group' = 'user';
-  
+
   newChatRecipientId: number | null = null;
   isCreating: boolean = false;
 
   searchQuery: string = '';
   searchResults: any[] = [];
-  private searchSubject = new Subject<{query: string, type: 'user' | 'group'}>();
+  private searchSubject = new Subject<{ query: string, type: 'user' | 'group' }>();
 
   constructor(
     private chatService: ChatService,
@@ -46,6 +46,7 @@ export class ChatsComponent implements OnInit, OnDestroy {
     });
 
     this.chatService.connect();
+    this.chatService.refreshChatLists();
 
     this.subscriptions.add(
       this.chatService.chats$.subscribe(chats => {
@@ -58,7 +59,7 @@ export class ChatsComponent implements OnInit, OnDestroy {
       this.searchSubject.pipe(
         debounceTime(300),
         distinctUntilChanged((prev, curr) => prev.query === curr.query && prev.type === curr.type),
-        switchMap(({query, type}) => {
+        switchMap(({ query, type }) => {
           if (query.length < 2) return [];
           return type === 'user' ? this.chatApiService.searchUsers(query) : this.chatApiService.searchGroups(query);
         })
@@ -98,11 +99,11 @@ export class ChatsComponent implements OnInit, OnDestroy {
     this.searchType = type;
     this.searchQuery = '';
     this.searchResults = [];
-    this.searchSubject.next({query: '', type: this.searchType});
+    this.searchSubject.next({ query: '', type: this.searchType });
   }
 
   onSearchChange(): void {
-    this.searchSubject.next({query: this.searchQuery, type: this.searchType});
+    this.searchSubject.next({ query: this.searchQuery, type: this.searchType });
   }
 
   selectItem(item: any): void {

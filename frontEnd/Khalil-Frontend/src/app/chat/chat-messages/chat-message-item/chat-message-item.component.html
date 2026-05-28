@@ -9,14 +9,19 @@
     <div class="sender-name" *ngIf="isGroup && msg.sender !== currentUser?.id">
       {{ msg.sender_username || identityService.getUserName(msg.sender) }}
     </div>
+    <div class="reply-context" *ngIf="repliedMessage">
+      <span class="reply-context-name">{{ repliedSenderName }}</span>
+      <p>{{ repliedMessage.content }}</p>
+    </div>
     <div class="message-content">
       <p>{{msg.content}}</p>
     </div>
     <div class="msg-footer">
       <span class="msg-time">{{msg.created_at | date:'shortTime'}}</span>
-      <svg *ngIf="msg.sender === currentUser?.id" width="14" height="14" fill="none" stroke="currentColor"
-        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-      </svg>
+      <button type="button" class="reply-btn" (click)="onReplyClick($event)">
+        <img *ngIf="msg.sender !== currentUser?.id" src="/undo.svg" alt="reply">
+        <img *ngIf="msg.sender === currentUser?.id" src="/redo.svg" alt="reply">
+      </button>
     </div>
     <button type="button" *ngIf="isSelected && msg.sender !== currentUser?.id" class="report-btn" (click)="onReportClick($event)">
       {{ 'chats.messages.report' | transloco }}

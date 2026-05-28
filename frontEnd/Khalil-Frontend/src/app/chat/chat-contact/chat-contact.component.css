@@ -31,8 +31,8 @@
 }
 
 .new-chat-btn {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
   border: none;
   background: var(--accent-color);
@@ -132,6 +132,7 @@
   overflow-y: auto;
   padding: 8px 0;
   min-height: 0;
+  max-height: 60vh;
 }
 
 .empty-state {
@@ -233,6 +234,7 @@
   flex-direction: column;
   align-items: flex-end;
   margin-left: 12px;
+  position: relative;
 }
 
 .time {
@@ -241,28 +243,32 @@
   font-weight: 500;
 }
 
-@media (max-width: 768px) {
-  .sidebar-header {
-    padding: 16px 20px;
-  }
-
-  .sidebar-header h2 {
-    font-size: 18px;
-  }
-
-  .tabs-container {
-    padding: 0 20px;
-  }
-
-  .contact-item {
-    padding: 12px 20px;
-  }
-
-  .avatar {
-    width: 42px;
-    height: 42px;
-  }
+.unread-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ee2400;
+  display: inline-block;
+  margin-top: 6px;
 }
+
+.sidebar-header h2 {
+  font-size: 18px;
+}
+
+.tabs-container {
+  padding: 0 20px;
+}
+
+.contact-item {
+  padding: 12px 20px;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+}
+
 
 .scrollable-list::-webkit-scrollbar {
   width: 4px;
@@ -394,7 +400,7 @@
 }
 
 .create-group-icon-btn {
-  background: rgba(1, 77, 51, 0.05);
+  background-color: white;
   border: 1px solid rgba(1, 77, 51, 0.1);
   color: var(--primary-color);
   width: 34px;
@@ -408,13 +414,11 @@
 }
 
 .create-group-icon-btn:hover {
-  background: var(--primary-color);
   color: white;
   transform: translateY(-2px);
   box-shadow: 0 4px 10px rgba(1, 77, 51, 0.2);
 }
 
-/* Create Modal Styling */
 .modal-content.create-modal {
   background: var(--bg-primary);
   color: var(--text-primary);
@@ -453,7 +457,6 @@
   line-height: 1;
 }
 
-/* Premium Blocklist Modal Styles */
 .modal-content.blocklist-modal {
   background: var(--bg-primary);
   color: var(--text-primary);
@@ -636,6 +639,20 @@
   gap: 12px;
 }
 
+.section-divider {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 8px 0 20px;
+}
+
+.standalone-section-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary-color);
+  margin: 0 0 16px;
+}
+
 .error-modal-overlay {
   position: fixed;
   top: 0;
@@ -725,5 +742,31 @@
   to {
     transform: translateY(0);
     opacity: 1;
+  }
+}
+
+.loading-skeleton {
+  background: linear-gradient(90deg, var(--border-color) 25%, var(--bg-secondary) 50%, var(--border-color) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 14px;
+}
+
+.skeleton-text {
+  height: 16px;
+  width: 70%;
+  background: linear-gradient(90deg, var(--border-color) 25%, var(--bg-secondary) 50%, var(--border-color) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 4px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
   }
 }

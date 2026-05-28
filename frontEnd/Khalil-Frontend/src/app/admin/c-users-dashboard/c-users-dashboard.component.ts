@@ -15,6 +15,8 @@ export class CUsersDashboardComponent implements OnInit {
   pendingRequests: any[] = [];
   reviewedRequests: any[] = [];
   certifiedUsers: any[] = [];
+  usersById: Record<number, any> = {};
+  currentUserUsername: string = '';
   
   activeTab: 'requests' | 'users' = 'requests';
   loading: boolean = false;
@@ -29,7 +31,17 @@ export class CUsersDashboardComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.getCurrentUser();
     this.loadData();
+  }
+
+  getCurrentUser(): void {
+    this.authService.getProfile().subscribe({
+      next: (profile) => {
+        this.currentUserUsername = profile.username;
+      },
+      error: (err) => console.error('Error fetching current user:', err)
+    });
   }
 
   loadData(): void {
@@ -57,15 +69,36 @@ export class CUsersDashboardComponent implements OnInit {
   loadCertifiedUsers(): void {
     this.authService.getAllUsers().subscribe({
       next: (users) => {
+        this.usersById = users.reduce((acc, user) => {
+          acc[user.id] = user;
+          return acc;
+        }, {} as Record<number, any>);
         this.certifiedUsers = users.filter(u => u.role === 'cu');
       },
       error: (err) => console.error('Error fetching certified users:', err)
     });
   }
 
+  getReviewerUsername(request: any): string {
+    if (request.reviewed_by_username) {
+      return request.reviewed_by_username;
+    }
+
+    if (request.reviewed_by?.username) {
+      return request.reviewed_by.username;
+    }
+
+    const reviewerId = typeof request.reviewed_by === 'number' ? request.reviewed_by : null;
+    if (reviewerId && this.usersById[reviewerId]?.username) {
+      return this.usersById[reviewerId].username;
+    }
+
+    return 'System';
+  }
+
   approveRequest(id: number): void {
     if (confirm('Are you sure you want to approve this certification request?')) {
-      this.adminService.reviewCertificationRequest(id, 'approved').subscribe({
+      this.adminService.reviewCertificationRequest(id, 'approved', '', this.currentUserUsername).subscribe({
         next: () => {
           this.loadData();
           alert('Request approved successfully!');
@@ -93,7 +126,7 @@ export class CUsersDashboardComponent implements OnInit {
       return;
     }
 
-    this.adminService.reviewCertificationRequest(this.selectedRequestId, 'rejected', this.rejectionReason).subscribe({
+    this.adminService.reviewCertificationRequest(this.selectedRequestId, 'rejected', this.rejectionReason, this.currentUserUsername).subscribe({
       next: () => {
         this.loadData();
         this.closeRejectModal();

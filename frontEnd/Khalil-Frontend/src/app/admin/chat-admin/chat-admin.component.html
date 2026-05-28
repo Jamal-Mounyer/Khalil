@@ -7,6 +7,15 @@
         </button>
     </div>
 
+    <div class="search-card">
+        <input
+            type="text"
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="onSearchChange()"
+            placeholder="Search by group name..."
+            class="form-input search-input">
+    </div>
+
     <!-- Create Group Form -->
     <div *ngIf="showCreateForm" class="create-form-card">
         <h3>Create New Community Group</h3>
@@ -77,7 +86,7 @@
     </div>
 
     <div *ngIf="!isLoading && groups.length === 0" class="empty-state">
-        <p>No group chats found.</p>
+        <p>{{ searchQuery.trim() ? 'No group chats match your search.' : 'No group chats found.' }}</p>
     </div>
 
     <!-- Participants Modal -->

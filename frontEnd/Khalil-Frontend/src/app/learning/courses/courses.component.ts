@@ -29,6 +29,7 @@ export class CoursesComponent implements OnInit {
   allCourses: Course[] = [];
   displayedCourses: Course[] = [];
   enrolledCourseIds: Set<number> = new Set();
+  enrolledCourseProgress: Record<number, number> = {};
   isLoading = true;
   activeTab: 'enrolled' | 'explore' = 'explore';
 
@@ -46,16 +47,18 @@ export class CoursesComponent implements OnInit {
   loadCoursesAndEnrollments(): void {
     this.isLoading = true;
 
-    //try to load enrollments (if user is logged in)
     this.learningService.getMyEnrollments().subscribe({
       next: (enrollments) => {
         console.log('Enrollments loaded:', enrollments);
         this.enrolledCourseIds = new Set(enrollments.map(e => e.course));
+        this.enrolledCourseProgress = enrollments.reduce((map, enrollment) => {
+          map[enrollment.course] = enrollment.progress_percentage;
+          return map;
+        }, {} as Record<number, number>);
         console.log('Enrolled course IDs Set:', this.enrolledCourseIds);
         this.fetchCourses();
       },
       error: (err) => {
-        //if not logged in or error just fetch courses normally
         console.error('Error loading enrollments (user might not be logged in or token expired)', err);
         this.fetchCourses();
       }
@@ -110,7 +113,8 @@ export class CoursesComponent implements OnInit {
         }, 3000);
 
         this.enrolledCourseIds.add(courseId);
-        this.filterCourses(); //update UI 
+        this.enrolledCourseProgress[courseId] = 0;
+        this.filterCourses();
       },
       error: (err) => {
         console.error('Error during registration', err);
@@ -140,7 +144,8 @@ export class CoursesComponent implements OnInit {
       this.learningService.unEnrollUser(courseId).subscribe({
         next: () => {
           this.enrolledCourseIds.delete(courseId);
-          this.filterCourses(); //remove course from enrolled tab
+          delete this.enrolledCourseProgress[courseId];
+          this.filterCourses();
           this.courseToDrop = null;
         },
         error: (err) => {

@@ -28,6 +28,16 @@
     </div>
   </div>
 
+  <div class="leave-group-section" *ngIf="currentUser?.id && !hasLeftGroup">
+    <button type="button" class="leave-group-btn" (click)="leaveGroup()" [disabled]="isLeavingGroup">
+      {{ isLeavingGroup ? 'Leaving...' : 'Leave Group' }}
+    </button>
+  </div>
+
+  <p class="leave-group-note" *ngIf="hasLeftGroup">
+    You left this group.
+  </p>
+
   <div class="blocked-section" *ngIf="canManageGroup() && blockedMembers.length > 0">
     <h4>{{ 'chats.messages.blockedInGroupTitle' | transloco }}</h4>
     <div class="members-list">

@@ -33,7 +33,52 @@
     cursor: default;
 }
 
+.course-image-wrapper {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    overflow: hidden;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+}
 
+.course-image-wrapper:not(.has-custom-img) {
+    background: linear-gradient(135deg, var(--accent-green) 0%, #013b27 100%);
+}
+
+:host-context([data-theme='dark']) .course-image-wrapper:not(.has-custom-img) {
+    background: linear-gradient(135deg, #013b27 0%, #0a0f1d 100%);
+}
+
+.course-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.course-image.default-logo {
+    object-fit: contain;
+    width: 40%;
+    height: 40%;
+    margin: auto;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+}
+
+.course-card:not(.unclickable):hover .course-image {
+    transform: scale(1.06);
+}
+
+.course-card:not(.unclickable):hover .course-image.default-logo {
+    transform: scale(1.1);
+}
 
 .card-content {
     padding: 32px 32px 1px;
@@ -124,4 +169,117 @@
     background: #e2e8f0;
     color: #dc2626;
     transform: scale(1.05);
+}
+
+/* Course Chat Groups List */
+.course-chats-section {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--border-color);
+}
+
+.course-progress-section {
+    margin-top: 20px;
+    padding: 18px 0 0;
+    border-top: 1px dashed var(--border-color);
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+}
+
+.progress-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.progress-value {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.progress-track {
+    width: 100%;
+    height: 10px;
+    background: var(--border-color);
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0;
+    background: var(--primary-gradient);
+    border-radius: inherit;
+    transition: width 0.3s ease;
+}
+
+.chats-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chats-title i {
+    color: var(--primary-green);
+}
+
+.chats-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.chat-group-badge {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 9999px;
+    padding: 6px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 550;
+    color: var(--primary-green);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chat-icon {
+    color: var(--accent-gold);
+    transition: color 0.3s ease;
+}
+
+.chat-group-badge:hover {
+    background: var(--primary-green);
+    border-color: var(--primary-green);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(1, 77, 51, 0.15);
+}
+
+.chat-group-badge:hover .chat-icon {
+    color: #ffffff;
+}
+
+:host-context([data-theme='dark']) .chat-group-badge {
+    background: #0f172a;
+    border-color: #334155;
+    color: #34d399;
+}
+
+:host-context([data-theme='dark']) .chat-group-badge:hover {
+    background: #059669;
+    border-color: #059669;
+    color: #ffffff;
 }

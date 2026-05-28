@@ -65,6 +65,6 @@ body {
   font-family: 'Outfit', sans-serif;
 }
 
-[dir="rtl"], [dir="rtl"] body {
+html[dir="rtl"], body[dir="rtl"], [dir="rtl"], [dir="rtl"] * {
   font-family: 'ThmanyahSans', sans-serif !important;
 }

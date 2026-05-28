@@ -214,13 +214,25 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes pulse {
-  from { transform: scale(1); opacity: 0.1; }
-  to { transform: scale(1.1); opacity: 0.2; }
+  from {
+    transform: scale(1);
+    opacity: 0.1;
+  }
+
+  to {
+    transform: scale(1.1);
+    opacity: 0.2;
+  }
 }
 
 [dir="rtl"] .policy-section h2::after {
@@ -240,4 +252,85 @@
     max-height: 100vh;
     border-radius: 0;
   }
+}
+
+/* --- Dark Theme Styles --- */
+:host-context([data-theme='dark']) .modal-overlay {
+  background: rgba(15, 23, 42, 0.85);
+}
+
+:host-context([data-theme='dark']) .modal-card {
+  background: #1e293b;
+  box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+:host-context([data-theme='dark']) .modal-header {
+  background: rgba(30, 41, 59, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+:host-context([data-theme='dark']) .header-content h1 {
+  color: #10b981;
+}
+
+:host-context([data-theme='dark']) .last-updated {
+  color: #94a3b8;
+}
+
+:host-context([data-theme='dark']) .close-btn {
+  background: rgba(255, 255, 255, 0.05);
+  color: #10b981;
+}
+
+:host-context([data-theme='dark']) .close-btn:hover {
+  background: #10b981;
+  color: #0f172a;
+}
+
+:host-context([data-theme='dark']) .policy-section h2 {
+  color: #10b981;
+}
+
+:host-context([data-theme='dark']) .policy-section h2::after {
+  background: linear-gradient(to right, rgba(16, 185, 129, 0.2), transparent);
+}
+
+:host-context([data-theme='dark']) [dir="rtl"] .policy-section h2::after {
+  background: linear-gradient(to left, rgba(16, 185, 129, 0.2), transparent);
+}
+
+:host-context([data-theme='dark']) .policy-section p {
+  color: #94a3b8;
+}
+
+:host-context([data-theme='dark']) .benefit-list li {
+  color: #e2e8f0;
+}
+
+:host-context([data-theme='dark']) .bullet {
+  background: #10b981;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+:host-context([data-theme='dark']) .modal-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(30, 41, 59, 0.9);
+}
+
+:host-context([data-theme='dark']) .btn-primary {
+  background: #10b981;
+  color: #0f172a;
+}
+
+:host-context([data-theme='dark']) .btn-primary:hover {
+  background: #059669;
+}
+
+:host-context([data-theme='dark']) .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+:host-context([data-theme='dark']) .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #10b981;
 }

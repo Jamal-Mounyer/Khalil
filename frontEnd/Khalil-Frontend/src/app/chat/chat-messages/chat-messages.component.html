@@ -16,15 +16,22 @@
   </div>
 
   <div class="messages-container" [class.loading-blur]="isLoadingHistory">
-    <app-chat-message-item
-      *ngFor="let msg of messages"
-      [msg]="msg"
-      [currentUser]="currentUser"
-      [isGroup]="!!activeChat.group_name"
-      [isSelected]="selectedMessage === msg"
-      (messageClicked)="toggleReportButton(msg)"
-      (reportClicked)="reportMessage(msg, $event)">
-    </app-chat-message-item>
+    <ng-container *ngFor="let msg of messages; let i = index">
+      <div *ngIf="i === firstUnreadIndex" class="unread-messages-divider">
+        <span class="unread-messages-text">{{ 'chats.messages.unreadDivider' | transloco: { count: unreadCount } }}</span>
+      </div>
+      <app-chat-message-item
+        [msg]="msg"
+        [currentUser]="currentUser"
+        [isGroup]="!!activeChat.group_name"
+        [isSelected]="selectedMessage === msg"
+        [repliedMessage]="getReplyTarget(msg)"
+        [repliedSenderName]="getReplySenderName(msg)"
+        (messageClicked)="toggleReportButton(msg)"
+        (replyClicked)="selectReplyMessage($event)"
+        (reportClicked)="reportMessage(msg, $event)">
+      </app-chat-message-item>
+    </ng-container>
 
     <div *ngIf="messages.length === 0" class="empty-messages">
       <p *ngIf="!activeChat.group_name">{{ 'chats.messages.emptyPrivateHint' | transloco }}</p>
@@ -37,6 +44,8 @@
   <app-chat-input 
     *ngIf="canSendMessages(); else announcementOnly"
     [(message)]="newMessage"
+    [replyToMessage]="replyingToMessage"
+    (cancelReply)="cancelReply()"
     (send)="onSendMessage()">
   </app-chat-input>
 

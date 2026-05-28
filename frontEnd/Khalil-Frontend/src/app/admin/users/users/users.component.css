@@ -18,6 +18,26 @@
     padding-bottom: 1rem;
 }
 
+.search-card {
+    margin-bottom: 1rem;
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    outline: none;
+    font-size: 0.95rem;
+}
+
+.search-input:focus {
+    border-color: #014d33;
+    box-shadow: 0 0 0 3px rgba(1, 77, 51, 0.12);
+}
+
 .header-section h1 {
     color: var(--primary-green);
     margin: 0;
@@ -137,7 +157,7 @@
 .btn-action:hover {
     background: #013b27;
     transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .detail-overlay {
@@ -320,7 +340,8 @@
 
 /* Block/Unblock Buttons */
 .btn-block {
-    background: #ef4444 !important; /* Red */
+    background: #ef4444 !important;
+    /* Red */
 }
 
 .btn-block:hover {
@@ -328,7 +349,8 @@
 }
 
 .btn-unblock {
-    background: #3b82f6 !important; /* Blue */
+    background: #3b82f6 !important;
+    /* Blue */
 }
 
 .btn-unblock:hover {

@@ -78,11 +78,15 @@ export class AdminService {
     return this.http.get<any[]>(url, { headers: this.getHeaders() });
   }
 
-  public reviewCertificationRequest(id: number, status: string, reason: string = ''): Observable<any> {
-    return this.http.post<any>(`${this.accountApiUrl}/certification/request/${id}/review/`, {
+  public reviewCertificationRequest(id: number, status: string, reason: string = '', reviewerUsername?: string): Observable<any> {
+    const payload: any = {
       status: status,
       rejection_reason: reason
-    }, { headers: this.getHeaders() });
+    };
+    if (reviewerUsername) {
+      payload.reviewed_by_username = reviewerUsername;
+    }
+    return this.http.post<any>(`${this.accountApiUrl}/certification/request/${id}/review/`, payload, { headers: this.getHeaders() });
   }
 
   public downgradeUser(userId: number): Observable<any> {

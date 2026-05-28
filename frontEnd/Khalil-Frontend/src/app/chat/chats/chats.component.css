@@ -29,7 +29,7 @@
   text-align: center;
   color: white;
   overflow: hidden;
-  margin-bottom: -60px;
+  margin-bottom: -15vh;
   z-index: 1;
 }
 
@@ -222,7 +222,7 @@
   animation: modalFadeIn 0.3s ease;
 }
 
-/* Search Results Styling */
+
 .search-container {
   display: flex;
   flex-direction: column;
@@ -417,4 +417,22 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+
+:host-context([data-theme='dark']) {
+  --primary-gradient: linear-gradient(135deg, #013b27 0%, #0f172a 100%);
+  --accent-color: #d4af37;
+  --accent-hover: #e5c05b;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --card-bg: rgba(30, 41, 59, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+:host-context([data-theme='dark']) .chats-page {
+  background: #0b0f19;
+  color: #f8fafc;
 }

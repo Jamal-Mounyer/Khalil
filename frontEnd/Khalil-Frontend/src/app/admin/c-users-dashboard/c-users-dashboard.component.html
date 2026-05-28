@@ -85,7 +85,7 @@
                                         {{request.status | titlecase}}
                                     </span>
                                 </td>
-                                <td>{{request.reviewed_by_username || 'System'}}</td>
+                                <td>{{getReviewerUsername(request)}}</td>
                                 <td>
                                     <span *ngIf="request.rejection_reason" class="reason"
                                         [title]="request.rejection_reason">

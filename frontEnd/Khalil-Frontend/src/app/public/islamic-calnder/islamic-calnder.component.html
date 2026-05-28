@@ -5,11 +5,11 @@
         <h1>{{ 'calendar.titleIslamic' | transloco }}<span class="accent">{{ 'calendar.titleCalendar' | transloco }}</span></h1>
 
         <div class="month-navigation">
-            <button (click)="previousMonth()" class="nav-btn" [attr.aria-label]="'calendar.prevMonthAria' | transloco">
+            <button (click)="onLeftClick()" class="nav-btn" [attr.aria-label]="'calendar.prevMonthAria' | transloco">
                 <img src="/arrow_back.svg" alt="Previous" width="24" height="24">
             </button>
             <p class="current-month">{{ monthName }} {{ year }}</p>
-            <button (click)="nextMonth()" class="nav-btn" [attr.aria-label]="'calendar.nextMonthAria' | transloco">
+            <button (click)="onRightClick()" class="nav-btn" [attr.aria-label]="'calendar.nextMonthAria' | transloco">
                 <img src="/arrow_forward.svg" alt="Next" width="24" height="24">
             </button>
         </div>
@@ -33,10 +33,14 @@
                             @if (day) {
                             <div class="day-content">
                                 <span class="gregorian-date">{{ day.gregorian }}</span>
-                                <span class="hijri-date">{{ day.hijri }}</span>
+                                <span class="hijri-date">{{ day.hijriDay }} {{ 'calendar.months.' + day.hijriMonthNumber | transloco }}</span>
 
                                 @if (day.holiday) {
-                                <span class="holiday-name">{{ day.holiday }}</span>
+                                  @if (getHolidayKey(day.holiday); as key) {
+                                    <span class="holiday-name">{{ 'calendar.events.' + key | transloco }}</span>
+                                  } @else {
+                                    <span class="holiday-name">{{ day.holiday }}</span>
+                                  }
                                 }
 
                                 @if (day.isToday) {

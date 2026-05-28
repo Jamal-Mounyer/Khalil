@@ -68,3 +68,39 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* --- Dark Theme Styles --- */
+:host-context([data-theme='dark']) .chat-footer {
+  background: #1e293b;
+}
+
+:host-context([data-theme='dark']) .input-container {
+  background: #0f172a;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:host-context([data-theme='dark']) .search-icon {
+  filter: invert(1) brightness(0.8) opacity(0.5);
+}
+
+:host-context([data-theme='dark']) .input-container:focus-within {
+  background: #0f172a;
+  border-color: #d4af37;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+:host-context([data-theme='dark']) .chat-input {
+  color: #f8fafc;
+}
+
+:host-context([data-theme='dark']) .chat-input::placeholder {
+  color: #64748b;
+}
+
+:host-context([data-theme='dark']) .send-btn {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+:host-context([data-theme='dark']) .send-btn:hover:not(:disabled) {
+  background: #d4af37;
+}

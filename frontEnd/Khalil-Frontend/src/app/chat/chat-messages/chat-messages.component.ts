@@ -39,9 +39,12 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
 
   messages: Message[] = [];
   newMessage: string = '';
+  firstUnreadIndex: number | null = null;
+  unreadCount: number = 0;
   currentUser: any = null;
   isLoadingHistory: boolean = false;
   currentUserMembership: any = null;
+  replyingToMessage: Message | null = null;
 
   errorMessage: string = '';
   showErrorModal: boolean = false;
@@ -72,6 +75,9 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
         if (this.activeChat && msg.chat == this.activeChat.id) {
           this.messages = [...this.messages, msg];
           this.scrollToBottom();
+          if (msg.id) {
+            this.chatService.markAsRead(this.activeChat.id, !!this.activeChat.group_name, msg.id);
+          }
         }
       })
     );
@@ -80,6 +86,16 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
       this.chatService.groupSettings$.subscribe(update => {
         if (this.activeChat && this.activeChat.group_name && this.activeChat.id === update.groupId) {
           this.activeChat.is_only_admins_chat = update.settings.is_only_admins_chat;
+          this.activeChat.settings = {
+            ...this.activeChat.settings,
+            ...update.settings
+          };
+
+          if (update.settings.group_icon_url) {
+            this.activeChat.group_icon_url = update.settings.group_icon_url;
+          } else if (update.settings.group_icon) {
+            this.activeChat.group_icon = update.settings.group_icon;
+          }
         }
       })
     );
@@ -116,6 +132,7 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
 
       this.isLoadingHistory = true;
       this.messages = [];
+      this.replyingToMessage = null;
 
       const fetchObs = this.activeChat.group_name
         ? this.chatApiService.fetchGroupMessages(this.activeChat.id)
@@ -131,7 +148,26 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
           this.messages = msgs.reverse();
           this.messages.forEach(msg => this.identityService.ensureUser(msg.sender));
           this.isLoadingHistory = false;
+          
+          this.firstUnreadIndex = null;
+          this.unreadCount = 0;
+          const firstUnreadId = this.chatService.getFirstUnreadMessageId(this.activeChat.id, !!this.activeChat.group_name);
+          if (firstUnreadId) {
+            const idx = this.messages.findIndex(m => m.id === firstUnreadId);
+            if (idx !== -1) {
+              this.firstUnreadIndex = idx;
+              this.unreadCount = this.messages.length - idx;
+            }
+          }
+
           this.scrollToBottom();
+          
+          if (this.messages.length > 0) {
+            const lastMsg = this.messages[this.messages.length - 1];
+            if (lastMsg && lastMsg.id) {
+              this.chatService.markAsRead(this.activeChat.id, !!this.activeChat.group_name, lastMsg.id);
+            }
+          }
         },
         error: (err) => {
           console.error('Error loading history:', err);
@@ -151,15 +187,42 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
 
   onSendMessage(): void {
     if (!this.newMessage.trim() || !this.activeChat || !this.currentUser) return;
+    const replyToMessageId = this.replyingToMessage?.id ?? null;
 
     if (this.activeChat.group_name) {
-      this.chatService.sendGroupMessage(this.activeChat.id, this.currentUser.id, this.newMessage);
+      this.chatService.sendGroupMessage(this.activeChat.id, this.currentUser.id, this.newMessage, replyToMessageId);
     } else {
-      this.chatService.sendMessage(this.activeChat.id, this.currentUser.id, this.newMessage);
+      this.chatService.sendMessage(this.activeChat.id, this.currentUser.id, this.newMessage, replyToMessageId);
     }
 
     this.newMessage = '';
+    this.replyingToMessage = null;
     this.scrollToBottom();
+  }
+
+  selectReplyMessage(msg: Message): void {
+    this.replyingToMessage = msg;
+  }
+
+  cancelReply(): void {
+    this.replyingToMessage = null;
+  }
+
+  getReplyTarget(msg: Message): Message | null {
+    if (!msg.reply_to_message) {
+      return null;
+    }
+
+    return this.messages.find(message => message.id === msg.reply_to_message) || null;
+  }
+
+  getReplySenderName(msg: Message): string {
+    const repliedMessage = this.getReplyTarget(msg);
+    if (!repliedMessage) {
+      return 'Original message';
+    }
+
+    return repliedMessage.sender_username || this.getUserName(repliedMessage.sender);
   }
 
   getChatPartnerName(): string {
@@ -231,8 +294,8 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
 
     if (!this.activeChat.group_name) return true;
 
-    const settings = this.activeChat.settings;
-    if (settings?.is_only_admins_chat) {
+    const isOnlyAdmins = this.activeChat.is_only_admins_chat || this.activeChat.settings?.is_only_admins_chat;
+    if (isOnlyAdmins) {
       return this.isCurrentUserAdmin();
     }
 
