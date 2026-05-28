@@ -49,7 +49,6 @@ INSTALLED_APPS = [
     'accounts.apps.AccountsConfig',
     'chat',
     'course_api.apps.CourseApiConfig',
-    # 'notifications.apps.NotificationsConfig',
     'report_api.apps.ReportApiConfig',
     'chatbot.apps.ChatbotConfig',
 ]
@@ -73,20 +72,6 @@ CHANNEL_LAYERS = {
 
 ROOT_URLCONF = 'khalil.urls'
 
-TEMPLATES = [
-    {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
-            ],
-        },
-    },
-]
 
 # WSGI_APPLICATION = 'khalil.wsgi.application'
 ASGI_APPLICATION = "khalil.asgi.application"
@@ -137,10 +122,6 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.0/howto/static-files/
-
-STATIC_URL = 'static/'
 
 # Project level permissions
 REST_FRAMEWORK = {
@@ -148,18 +129,18 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': [
-        # 'rest_framework.permissions.AllowAny',
         'rest_framework.permissions.IsAuthenticatedOrReadOnly',
     ],
 
-    # For automatically restricting the returned list to deny returning all instances at once
+    # For automatically restricting the returned list to deny returning 
+    # all instances at once (lazy load)
 
     # "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     # "PAGE_SIZE": 10,
 }
 
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=6),
     "REFRESH_TOKEN_LIFETIME": timedelta(hours=5),
     "ROTATE_REFRESH_TOKENS": False,
     "BLACKLIST_AFTER_ROTATION": False,

@@ -28,8 +28,13 @@ def notify_chat_user_new_room(user_id, room_type, room_id):
 
 class GroupChatListCreate(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated & CanCreateGroup | ReadOnly]
-    queryset = GroupChat.objects.select_related('settings').filter(settings__is_closed_enroll = False)
     serializer_class = GroupChatSerializer
+    
+    def get_queryset(self):
+        if self.request.user.role == 'au':
+            return GroupChat.objects.all()
+        
+        return GroupChat.objects.select_related('settings').filter(settings__is_closed_enroll = False)
     
     def post(self, request: Request, *args, **kwargs):
         # request.data['created_by'] = request.user.id

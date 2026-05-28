@@ -197,7 +197,7 @@ class ForgotPasswordView(APIView):
                 send_mail(
                     subject="Reset Password",
                     message=f"Reset your password using this link: {reset_link}",
-                    from_email="jamal.aldeen.almoner1@gmail.com",
+                    from_email="get it from the .env",
                     recipient_list=[email],
                 )
 
