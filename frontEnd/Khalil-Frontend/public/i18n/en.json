@@ -478,7 +478,11 @@
     },
     "developers": {
       "title": "Application Developers",
-      "subtitle": "Built for modern web and mobile teams, designed to power scalable Islamic learning experiences."
+      "subtitle": "Built for modern web and mobile teams, designed to power scalable Islamic learning experiences.",
+      "omar": "Omar Mohammed Ayman",
+      "mohanad": "Mohanad Ahmed Ba Mhraz",
+      "jamal": "Jamal Aden El Mouneyr",
+      "zaid": "Zaid Al-shanti"
     }
   }
 }
