@@ -8,11 +8,12 @@ import { ChatApiService } from '../../services/chat-api.service';
 import { IdentityService } from '../../services/identity.service';
 import { Subject, of } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
+import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
 
 @Component({
   selector: 'app-chat-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConfirmModalComponent],
   templateUrl: './chat-admin.component.html',
   styleUrl: './chat-admin.component.css'
 })
@@ -42,6 +43,18 @@ export class ChatAdminComponent implements OnInit {
   savingSettings = false;
   currentSettingsGroup: GroupChat | null = null;
 
+  currentUser: any = null;
+  adminGroupIds = new Set<number>();
+
+  confirmModalState = {
+    show: false,
+    title: '',
+    message: '',
+    confirmText: 'Confirm',
+    cancelText: 'Cancel',
+    confirmAction: null as (() => void) | null
+  };
+
   constructor(
     private chatService: ChatService,
     private authService: AuthService,
@@ -52,8 +65,18 @@ export class ChatAdminComponent implements OnInit {
 
   ngOnInit(): void {
     this.setupSearch();
-    this.loadGroups();
     this.identityService.fetchAllUsers();
+    
+    this.authService.getProfile().subscribe({
+      next: (user) => {
+        this.currentUser = user;
+        this.loadGroups();
+      },
+      error: (err) => {
+        console.error('Error fetching current user profile:', err);
+        this.loadGroups();
+      }
+    });
   }
 
   loadGroups(): void {
@@ -63,6 +86,7 @@ export class ChatAdminComponent implements OnInit {
         this.allGroups = data.sort((a, b) => a.id - b.id);
         this.groups = this.allGroups;
         this.isLoading = false;
+        this.fetchAdminsForGroups();
       },
       error: (err: any) => {
         console.error('Error loading groups:', err);
@@ -70,6 +94,29 @@ export class ChatAdminComponent implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  fetchAdminsForGroups(): void {
+    if (!this.currentUser) return;
+    this.adminGroupIds.clear();
+
+    this.groups.forEach(group => {
+      this.adminService.getGroupAdmins(group.id).subscribe({
+        next: (admins) => {
+          const isAdmin = admins.some(admin => admin.user === this.currentUser.id);
+          if (isAdmin) {
+            this.adminGroupIds.add(group.id);
+          }
+        },
+        error: (err) => console.error(`Error loading admins for group ${group.id}:`, err)
+      });
+    });
+  }
+
+  isGroupAdminOrOwner(group: GroupChat): boolean {
+    if (!this.currentUser) return false;
+    if (group.created_by === this.currentUser.id) return true;
+    return this.adminGroupIds.has(group.id);
   }
 
   private setupSearch(): void {
@@ -133,24 +180,57 @@ export class ChatAdminComponent implements OnInit {
     });
   }
 
-  deleteGroup(id: number): void {
-    if (confirm('Are you sure you want to delete this group? This will remove all messages.')) {
-      this.adminService.deleteGroupChat(id).subscribe({
-        next: () => {
-          this.successMessage = 'Group deleted successfully.';
-          this.refreshGroups();
-          setTimeout(() => this.successMessage = null, 3000);
-        },
-        error: (err) => {
-          console.error('Error deleting group:', err);
-          this.error = 'Failed to delete group.';
-          setTimeout(() => this.error = null, 3000);
-        }
-      });
+  openConfirmModal(title: string, message: string, confirmText: string, cancelText: string, action: () => void): void {
+    this.confirmModalState = {
+      show: true,
+      title,
+      message,
+      confirmText,
+      cancelText,
+      confirmAction: action
+    };
+  }
+
+  closeConfirmModal(): void {
+    this.confirmModalState.show = false;
+    this.confirmModalState.confirmAction = null;
+  }
+
+  onConfirmModalSubmit(): void {
+    if (this.confirmModalState.confirmAction) {
+      this.confirmModalState.confirmAction();
     }
+    this.closeConfirmModal();
+  }
+
+  deleteGroup(id: number): void {
+    const group = this.groups.find(g => g.id === id);
+    if (!group || !this.isGroupAdminOrOwner(group)) return;
+
+    this.openConfirmModal(
+      'Delete Group',
+      'Are you sure you want to delete this group? This will remove all messages.',
+      'Delete',
+      'Cancel',
+      () => {
+        this.adminService.deleteGroupChat(id).subscribe({
+          next: () => {
+            this.successMessage = 'Group deleted successfully.';
+            this.refreshGroups();
+            setTimeout(() => this.successMessage = null, 3000);
+          },
+          error: (err) => {
+            console.error('Error deleting group:', err);
+            this.error = 'Failed to delete group.';
+            setTimeout(() => this.error = null, 3000);
+          }
+        });
+      }
+    );
   }
 
   startEdit(group: GroupChat): void {
+    if (!this.isGroupAdminOrOwner(group)) return;
     this.editingGroupId = group.id;
     this.editName = group.group_name;
   }
@@ -162,6 +242,8 @@ export class ChatAdminComponent implements OnInit {
 
   saveName(id: number): void {
     if (!this.editName.trim()) return;
+    const group = this.groups.find(g => g.id === id);
+    if (!group || !this.isGroupAdminOrOwner(group)) return;
 
     this.adminService.updateGroupChatName(id, this.editName).subscribe({
       next: () => {
@@ -228,20 +310,26 @@ export class ChatAdminComponent implements OnInit {
 
   demoteAdmin(member: any): void {
     if (!this.currentGroup) return;
-    if (confirm(`Are you sure you want to demote ${this.getUserInfo(member.user).username} from Admin to Member?`)) {
-      this.adminService.demoteAdmin(this.currentGroup.id, member.user).subscribe({
-        next: () => {
-          this.successMessage = 'Admin successfully demoted to member.';
-          this.fetchMembersList(this.currentGroup!.id);
-          setTimeout(() => this.successMessage = null, 3000);
-        },
-        error: (err) => {
-          console.error('Error demoting admin:', err);
-          this.error = 'Failed to demote admin.';
-          setTimeout(() => this.error = null, 3000);
-        }
-      });
-    }
+    this.openConfirmModal(
+      'Demote Admin',
+      `Are you sure you want to demote ${this.getUserInfo(member.user).username} from Admin to Member?`,
+      'Demote',
+      'Cancel',
+      () => {
+        this.adminService.demoteAdmin(this.currentGroup!.id, member.user).subscribe({
+          next: () => {
+            this.successMessage = 'Admin successfully demoted to member.';
+            this.fetchMembersList(this.currentGroup!.id);
+            setTimeout(() => this.successMessage = null, 3000);
+          },
+          error: (err) => {
+            console.error('Error demoting admin:', err);
+            this.error = 'Failed to demote admin.';
+            setTimeout(() => this.error = null, 3000);
+          }
+        });
+      }
+    );
   }
 
   promoteToAdmin(member: any): void {
@@ -271,6 +359,7 @@ export class ChatAdminComponent implements OnInit {
   }
 
   openSettings(group: GroupChat): void {
+    if (!this.isGroupAdminOrOwner(group)) return;
     this.currentSettingsGroup = group;
     this.showSettingsModal = true;
     this.currentSettings = null;

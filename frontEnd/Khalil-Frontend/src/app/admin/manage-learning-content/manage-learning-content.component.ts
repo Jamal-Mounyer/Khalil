@@ -6,10 +6,12 @@ import { LearningContentService, Course, CourseElement } from '../../services/le
 import { LearningPathComponent } from '../learning-path/learning-path.component';
 import { NewLearningPathComponent } from '../new-learning-path/new-learning-path.component';
 
+import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
+
 @Component({
   selector: 'app-manage-learning-content',
   standalone: true,
-  imports: [CommonModule, FormsModule, LearningPathComponent, NewLearningPathComponent],
+  imports: [CommonModule, FormsModule, LearningPathComponent, NewLearningPathComponent, ConfirmModalComponent],
   templateUrl: './manage-learning-content.component.html',
   styleUrl: './manage-learning-content.component.css'
 })
@@ -30,6 +32,15 @@ export class ManageLearningContentComponent implements OnInit {
   elementForm: CourseElement = { course: 0, title: '', type: 'video', url: '', position_index: 0, brief_description: '', duration: '' };
   elementErrors: any = {};
   courseErrors: any = {};
+
+  confirmModalState = {
+    show: false,
+    title: '',
+    message: '',
+    confirmText: 'Confirm',
+    cancelText: 'Cancel',
+    confirmAction: null as (() => void) | null
+  };
 
   constructor(private learningService: LearningContentService) { }
 
@@ -127,10 +138,39 @@ export class ManageLearningContentComponent implements OnInit {
     }
   }
 
-  deleteCourse(id: number): void {
-    if (confirm('Are you sure you want to delete this course?')) {
-      this.learningService.deleteCourse(id).subscribe(() => this.loadCourses());
+  openConfirmModal(title: string, message: string, confirmText: string, cancelText: string, action: () => void): void {
+    this.confirmModalState = {
+      show: true,
+      title,
+      message,
+      confirmText,
+      cancelText,
+      confirmAction: action
+    };
+  }
+
+  closeConfirmModal(): void {
+    this.confirmModalState.show = false;
+    this.confirmModalState.confirmAction = null;
+  }
+
+  onConfirmModalSubmit(): void {
+    if (this.confirmModalState.confirmAction) {
+      this.confirmModalState.confirmAction();
     }
+    this.closeConfirmModal();
+  }
+
+  deleteCourse(id: number): void {
+    this.openConfirmModal(
+      'Delete Course',
+      'Are you sure you want to delete this course?',
+      'Delete',
+      'Cancel',
+      () => {
+        this.learningService.deleteCourse(id).subscribe(() => this.loadCourses());
+      }
+    );
   }
 
   // Element Actions
@@ -212,11 +252,17 @@ export class ManageLearningContentComponent implements OnInit {
   }
 
   deleteElement(id: number): void {
-    if (confirm('Are you sure you want to delete this lesson?')) {
-      this.learningService.deleteCourseElement(id).subscribe(() => {
-        if (this.selectedCourse?.id) this.loadElements(this.selectedCourse.id);
-      });
-    }
+    this.openConfirmModal(
+      'Delete Lesson',
+      'Are you sure you want to delete this lesson?',
+      'Delete',
+      'Cancel',
+      () => {
+        this.learningService.deleteCourseElement(id).subscribe(() => {
+          if (this.selectedCourse?.id) this.loadElements(this.selectedCourse.id);
+        });
+      }
+    );
   }
 
   updateElementPosition(element: CourseElement, newPositionStr: string): void {

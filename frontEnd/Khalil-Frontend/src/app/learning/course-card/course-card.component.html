@@ -8,7 +8,7 @@
 
         <div class="course-progress-section" *ngIf="activeTab === 'enrolled' && progressPercentage != null">
             <div class="progress-header">
-                <span class="progress-label">Progress</span>
+                <span class="progress-label">{{ 'learning.progress' | transloco }}</span>
                 <span class="progress-value">{{ progressPercentage | number:'1.0-0' }}%</span>
             </div>
             <div class="progress-track">

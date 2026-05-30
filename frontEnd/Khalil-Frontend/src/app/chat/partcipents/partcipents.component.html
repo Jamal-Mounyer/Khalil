@@ -59,3 +59,16 @@
     </div>
   </div>
 </ng-container>
+
+<app-confirm-modal
+  *ngIf="confirmModalState.show"
+  [title]="confirmModalState.title"
+  [message]="confirmModalState.message"
+  [confirmText]="confirmModalState.confirmText"
+  [cancelText]="confirmModalState.cancelText"
+  [confirmBtnColor]="confirmModalState.confirmBtnColor"
+  [iconType]="confirmModalState.iconType"
+  [iconBgColor]="confirmModalState.iconBgColor"
+  (confirm)="onConfirmModalSubmit()"
+  (cancel)="closeConfirmModal()">
+</app-confirm-modal>

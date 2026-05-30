@@ -5,11 +5,13 @@ import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { AdminService } from '../../services/admin.service';
 import { ChatService } from '../../services/chat.service';
 import { ChatApiService } from '../../services/chat-api.service';
+import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
+import { ToastNotificationComponent } from '../../shared/toast-notification/toast-notification.component';
 
 @Component({
   selector: 'app-chat-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoModule],
+  imports: [CommonModule, FormsModule, TranslocoModule, ConfirmModalComponent, ToastNotificationComponent],
   templateUrl: './chat-settings.component.html',
   styleUrl: './chat-settings.component.css'
 })
@@ -25,6 +27,9 @@ export class ChatSettingsComponent implements OnInit, OnChanges {
   groupNameInput: string = '';
   isSavingGroupSettings: boolean = false;
   isDeletingGroup: boolean = false;
+  showDeleteConfirmModal: boolean = false;
+  showToast: boolean = false;
+  toastMessage: string = '';
   groupMembers: any[] = [];
   groupThumbnailPreview: string | null = null;
   selectedThumbnailFile: File | null = null;
@@ -105,6 +110,14 @@ export class ChatSettingsComponent implements OnInit, OnChanges {
     }
   }
 
+  displayToast(message: string) {
+    this.toastMessage = message;
+    this.showToast = true;
+    setTimeout(() => {
+      this.showToast = false;
+    }, 3000);
+  }
+
   saveGroupSettings(): void {
     if (!this.activeChat) return;
     this.isSavingGroupSettings = true;
@@ -128,6 +141,7 @@ export class ChatSettingsComponent implements OnInit, OnChanges {
           this.activeChat.group_icon = updatedSettings.group_icon;
         }
         this.selectedThumbnailFile = null;
+        this.displayToast(this.transloco.translate('chats.messages.toastSaveSettingsSuccess'));
       },
       error: (err) => {
         console.error('Error saving group settings:', err);
@@ -152,7 +166,11 @@ export class ChatSettingsComponent implements OnInit, OnChanges {
 
   deleteGroup(): void {
     if (!this.activeChat) return;
-    if (!confirm(this.transloco.translate('chats.messages.confirmDeleteGroup'))) return;
+    this.showDeleteConfirmModal = true;
+  }
+
+  confirmDeleteGroup(): void {
+    this.showDeleteConfirmModal = false;
     this.isDeletingGroup = true;
     this.adminService.deleteGroupChat(this.activeChat.id).subscribe({
       next: () => {
@@ -166,5 +184,9 @@ export class ChatSettingsComponent implements OnInit, OnChanges {
         alert(this.transloco.translate('chats.messages.errorDeleteGroup'));
       }
     });
+  }
+
+  cancelDeleteGroup(): void {
+    this.showDeleteConfirmModal = false;
   }
 }

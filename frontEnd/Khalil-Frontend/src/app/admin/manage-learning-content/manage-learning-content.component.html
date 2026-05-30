@@ -133,3 +133,13 @@
         </div>
     </div>
 </div>
+
+<app-confirm-modal
+  *ngIf="confirmModalState.show"
+  [title]="confirmModalState.title"
+  [message]="confirmModalState.message"
+  [confirmText]="confirmModalState.confirmText"
+  [cancelText]="confirmModalState.cancelText"
+  (confirm)="onConfirmModalSubmit()"
+  (cancel)="closeConfirmModal()">
+</app-confirm-modal>

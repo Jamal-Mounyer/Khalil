@@ -53,3 +53,15 @@
     </button>
   </div>
 </div>
+
+<app-confirm-modal
+  *ngIf="showDeleteConfirmModal"
+  [title]="'chats.messages.deleteGroup' | transloco"
+  [message]="'chats.messages.confirmDeleteGroup' | transloco"
+  [confirmText]="'chats.messages.deleteGroup' | transloco"
+  [cancelText]="'chats.cancel' | transloco"
+  (confirm)="confirmDeleteGroup()"
+  (cancel)="cancelDeleteGroup()">
+</app-confirm-modal>
+
+<app-toast-notification [show]="showToast" [message]="toastMessage"></app-toast-notification>

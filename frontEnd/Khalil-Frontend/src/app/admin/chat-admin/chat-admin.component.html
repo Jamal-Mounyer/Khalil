@@ -65,7 +65,7 @@
                     </td>
                     <td>{{ group.created_at | date:'medium' }}</td>
                     <td>
-                        <div class="actions">
+                        <div class="actions" *ngIf="isGroupAdminOrOwner(group)">
                             <button class="btn-action btn-participants" (click)="viewParticipants(group)">
                                 Participants
                             </button>
@@ -204,3 +204,13 @@
         </div>
     </div>
 </div>
+
+<app-confirm-modal
+  *ngIf="confirmModalState.show"
+  [title]="confirmModalState.show ? confirmModalState.title : ''"
+  [message]="confirmModalState.show ? confirmModalState.message : ''"
+  [confirmText]="confirmModalState.show ? confirmModalState.confirmText : ''"
+  [cancelText]="confirmModalState.show ? confirmModalState.cancelText : ''"
+  (confirm)="onConfirmModalSubmit()"
+  (cancel)="closeConfirmModal()">
+</app-confirm-modal>

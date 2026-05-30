@@ -4,10 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../services/admin.service';
 import { AuthService } from '../../services/auth.service';
 
+import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
+
 @Component({
   selector: 'app-c-users-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ConfirmModalComponent],
   templateUrl: './c-users-dashboard.component.html',
   styleUrl: './c-users-dashboard.component.css'
 })
@@ -24,6 +26,18 @@ export class CUsersDashboardComponent implements OnInit {
   rejectionReason: string = '';
   showRejectionModal: boolean = false;
   selectedRequestId: number | null = null;
+
+  confirmModalState = {
+    show: false,
+    title: '',
+    message: '',
+    confirmText: 'Confirm',
+    cancelText: 'Cancel',
+    confirmBtnColor: '#ef4444',
+    iconType: 'warning' as 'warning' | 'info',
+    iconBgColor: '#fef2f2',
+    confirmAction: null as (() => void) | null
+  };
 
   constructor(
     private adminService: AdminService,
@@ -96,16 +110,51 @@ export class CUsersDashboardComponent implements OnInit {
     return 'System';
   }
 
-  approveRequest(id: number): void {
-    if (confirm('Are you sure you want to approve this certification request?')) {
-      this.adminService.reviewCertificationRequest(id, 'approved', '', this.currentUserUsername).subscribe({
-        next: () => {
-          this.loadData();
-          alert('Request approved successfully!');
-        },
-        error: (err) => alert('Error approving request: ' + (err.error?.detail || err.message))
-      });
+  openConfirmModal(title: string, message: string, confirmText: string, cancelText: string, action: () => void, color: string = '#ef4444', iconType: 'warning' | 'info' = 'warning', bg: string = '#fef2f2'): void {
+    this.confirmModalState = {
+      show: true,
+      title,
+      message,
+      confirmText,
+      cancelText,
+      confirmBtnColor: color,
+      iconType: iconType,
+      iconBgColor: bg,
+      confirmAction: action
+    };
+  }
+
+  closeConfirmModal(): void {
+    this.confirmModalState.show = false;
+    this.confirmModalState.confirmAction = null;
+  }
+
+  onConfirmModalSubmit(): void {
+    if (this.confirmModalState.confirmAction) {
+      this.confirmModalState.confirmAction();
     }
+    this.closeConfirmModal();
+  }
+
+  approveRequest(id: number): void {
+    this.openConfirmModal(
+      'Approve Request',
+      'Are you sure you want to approve this certification request?',
+      'Approve',
+      'Cancel',
+      () => {
+        this.adminService.reviewCertificationRequest(id, 'approved', '', this.currentUserUsername).subscribe({
+          next: () => {
+            this.loadData();
+            alert('Request approved successfully!');
+          },
+          error: (err) => alert('Error approving request: ' + (err.error?.detail || err.message))
+        });
+      },
+      '#059669',
+      'info',
+      '#ecfdf5'
+    );
   }
 
   openRejectModal(id: number): void {
@@ -137,15 +186,24 @@ export class CUsersDashboardComponent implements OnInit {
   }
 
   downgradeUser(userId: number, username: string): void {
-    if (confirm(`Are you sure you want to downgrade ${username} to a normal user? This will also remove any course chat groups they manage.`)) {
-      this.adminService.downgradeUser(userId).subscribe({
-        next: () => {
-          this.loadCertifiedUsers();
-          alert('User downgraded successfully.');
-        },
-        error: (err) => alert('Error downgrading user: ' + (err.error?.detail || err.message))
-      });
-    }
+    this.openConfirmModal(
+      'Downgrade User',
+      `Are you sure you want to downgrade ${username} to a normal user? This will also remove any course chat groups they manage.`,
+      'Downgrade',
+      'Cancel',
+      () => {
+        this.adminService.downgradeUser(userId).subscribe({
+          next: () => {
+            this.loadCertifiedUsers();
+            alert('User downgraded successfully.');
+          },
+          error: (err) => alert('Error downgrading user: ' + (err.error?.detail || err.message))
+        });
+      },
+      '#ef4444',
+      'warning',
+      '#fef2f2'
+    );
   }
 
   getAbsoluteUrl(relativeUrl: string): string {

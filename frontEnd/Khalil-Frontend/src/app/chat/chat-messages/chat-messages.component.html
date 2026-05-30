@@ -100,3 +100,13 @@
 </div>
 
 <app-toast-notification [show]="showToast" [message]="toastMessage"></app-toast-notification>
+
+<app-confirm-modal
+  *ngIf="showBlockPrivateConfirmModal"
+  [title]="'chats.messages.blockUser' | transloco"
+  [message]="'chats.messages.confirmBlockPrivate' | transloco"
+  [confirmText]="'chats.messages.blockUser' | transloco"
+  [cancelText]="'chats.cancel' | transloco"
+  (confirm)="confirmBlockPrivate()"
+  (cancel)="cancelBlockPrivate()">
+</app-confirm-modal>

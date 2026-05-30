@@ -8,10 +8,12 @@ import { ThemeService } from '../../services/theme.service';
 import { ToastNotificationComponent } from '../../shared/toast-notification/toast-notification.component';
 import { applyDocumentLangDir, translocoLangFromProfileSetting } from '../../i18n/profile-language';
 
+import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
+
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ToastNotificationComponent, TranslocoModule],
+  imports: [CommonModule, ReactiveFormsModule, ToastNotificationComponent, TranslocoModule, ConfirmModalComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
@@ -22,6 +24,7 @@ export class ProfileComponent implements OnInit {
   isDeleting = false;
   toastMessage = '';
   showToast = false;
+  showDeleteConfirmModal = false;
   
   selectedFile: File | null = null;
   imagePreview: string | null = null;
@@ -229,20 +232,27 @@ export class ProfileComponent implements OnInit {
   }
 
   onDeleteAccount() {
-    if (confirm(this.transloco.translate('profile.deleteConfirm'))) {
-      this.isDeleting = true;
-      this.authService.deleteAccount().subscribe({
-        next: () => {
-          this.authService.logout().subscribe({
-            next: () => this.router.navigate(['/']),
-            error: () => this.router.navigate(['/'])
-          });
-        },
-        error: (err) => {
-          this.displayToast(this.transloco.translate('profile.toast.deleteFailed'));
-          this.isDeleting = false;
-        }
-      });
-    }
+    this.showDeleteConfirmModal = true;
+  }
+
+  confirmDeleteAccount() {
+    this.showDeleteConfirmModal = false;
+    this.isDeleting = true;
+    this.authService.deleteAccount().subscribe({
+      next: () => {
+        this.authService.logout().subscribe({
+          next: () => this.router.navigate(['/']),
+          error: () => this.router.navigate(['/'])
+        });
+      },
+      error: (err) => {
+        this.displayToast(this.transloco.translate('profile.toast.deleteFailed'));
+        this.isDeleting = false;
+      }
+    });
+  }
+
+  cancelDeleteAccount() {
+    this.showDeleteConfirmModal = false;
   }
 }

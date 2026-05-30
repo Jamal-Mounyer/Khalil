@@ -15,6 +15,7 @@ import { ChatSettingsComponent } from '../chat-settings/chat-settings.component'
 import { ChatHeaderComponent } from './chat-header/chat-header.component';
 import { ChatMessageItemComponent } from './chat-message-item/chat-message-item.component';
 import { ChatInputComponent } from './chat-input/chat-input.component';
+import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
 
 @Component({
   selector: 'app-chat-messages',
@@ -28,7 +29,8 @@ import { ChatInputComponent } from './chat-input/chat-input.component';
     ChatSettingsComponent,
     ChatHeaderComponent,
     ChatMessageItemComponent,
-    ChatInputComponent
+    ChatInputComponent,
+    ConfirmModalComponent
   ],
   templateUrl: './chat-messages.component.html',
   styleUrl: './chat-messages.component.css'
@@ -48,6 +50,7 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
 
   errorMessage: string = '';
   showErrorModal: boolean = false;
+  showBlockPrivateConfirmModal: boolean = false;
 
   private subscriptions: Subscription = new Subscription();
 
@@ -314,14 +317,17 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
     const partnerId = this.getOtherPartnerId();
     if (partnerId === -1) return;
 
-    if (!confirm(this.transloco.translate('chats.messages.confirmBlockPrivate'))) {
-      this.showPrivateOptions = false;
-      return;
-    }
+    this.showPrivateOptions = false;
+    this.showBlockPrivateConfirmModal = true;
+  }
 
+  confirmBlockPrivate(): void {
+    const partnerId = this.getOtherPartnerId();
+    if (partnerId === -1) return;
+
+    this.showBlockPrivateConfirmModal = false;
     this.authService.blockUser(partnerId).subscribe({
       next: () => {
-        this.showPrivateOptions = false;
         alert(this.transloco.translate('chats.messages.alertBlockedSuccess'));
         this.goBack();
       },
@@ -329,9 +335,12 @@ export class ChatMessagesComponent implements OnInit, OnChanges, OnDestroy {
         console.error('Error blocking user:', err);
         const errorMsg = err.error?.error || err.error?.detail || err.error?.message || 'Unknown error';
         this.showError(this.transloco.translate('chats.messages.errorBlockPrivatePrefix') + errorMsg);
-        this.showPrivateOptions = false;
       }
     });
+  }
+
+  cancelBlockPrivate(): void {
+    this.showBlockPrivateConfirmModal = false;
   }
 
   ngOnDestroy(): void {

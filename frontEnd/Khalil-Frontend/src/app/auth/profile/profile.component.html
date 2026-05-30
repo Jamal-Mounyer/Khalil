@@ -214,3 +214,13 @@
 </section>
 
 <app-toast-notification [show]="showToast" [message]="toastMessage"></app-toast-notification>
+
+<app-confirm-modal
+  *ngIf="showDeleteConfirmModal"
+  [title]="'profile.deleteAccount' | transloco"
+  [message]="'profile.deleteConfirm' | transloco"
+  [confirmText]="'profile.deleteAccount' | transloco"
+  [cancelText]="'chats.cancel' | transloco"
+  (confirm)="confirmDeleteAccount()"
+  (cancel)="cancelDeleteAccount()">
+</app-confirm-modal>
