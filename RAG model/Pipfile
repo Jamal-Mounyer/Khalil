@@ -1,0 +1,19 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+fastapi = "*"
+uvicorn = "*"
+numpy = "*"
+faiss-cpu = "*"
+requests = "*"
+rank-bm25 = "*"
+sentence-transformers = "*"
+pydantic = "*"
+
+[dev-packages]
+
+[requires]
+python_version = "3.14"

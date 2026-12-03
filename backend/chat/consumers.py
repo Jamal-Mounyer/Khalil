@@ -182,14 +182,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 }
             }))
         
-        # except:
-        #     await self.send(text_data=json.dumps({
-        #         'type': 'error',
-        #         'error':{
-        #             'code': 'Bad request',
-        #             'message': 'Data is not correct.'
-        #         }
-        #     }))
         
     async def private_sent_message_handler(self, data: dict):
         content = data.get('content')
